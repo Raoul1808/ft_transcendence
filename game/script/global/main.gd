@@ -87,6 +87,8 @@ func start_round(b: bool):
 		Network.not_client_player_ins.show()
 	#load map
 	var map_ins = map.instantiate()
+	if (night_mode == true):
+		map_ins.dark_mode()
 	get_tree().current_scene.get_node("map_container").add_child(map_ins)
 	
 	#setup player

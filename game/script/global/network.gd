@@ -106,6 +106,12 @@ func _process(_delta: float) -> void:
 				player_list = data["list"]
 				load_player()
 			
+			if (data["type"] == "change_night"):
+				Main.night_mode = data["night"]
+			
+			if (data["type"] == "change_mode"):
+				Main.game_mode = data["mode"]
+			
 			if (data["type"] == "start_game"):
 				Main.game_mode = data["mode"]
 				Main.infinit_time = data["time"]
