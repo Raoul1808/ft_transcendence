@@ -6,10 +6,9 @@ function Controls({ username }) {
 
     useEffect(
         () =>
-            on("test", (payload) => {
-                console.log("test reveived", payload.test)
-                emit("test", { test: 5 })
-                emit("user-info", { username: username })
+            on("ready", () => {
+                console.log("Game launched")
+                emit("user-info", { 'username': username })
             }),
         [on, username, emit],
     )
