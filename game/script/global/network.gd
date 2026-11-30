@@ -55,7 +55,7 @@ func _ready():
 		
 		player_list.push_back(client_player_ins.player_id)
 		player_ins_list.push_back(client_player_ins)
-		send_text(JSON.stringify({"type": "new_connection"}))
+		send_text(JSON.stringify({"type": "joined"}))
 	else:
 		print("failed to connect :(")
 		set_process(false)
@@ -186,7 +186,7 @@ func _process(_delta: float) -> void:
 			#====================================
 			#from server
 			#====================================
-			if (data["type"] == "player_disconected"):
+			if (data["type"] == "opponent_left"):
 				for child in get_tree().current_scene.get_node("not_client_player").get_children():
 					child.queue_free()
 				client_player_ins.player_id = 1
