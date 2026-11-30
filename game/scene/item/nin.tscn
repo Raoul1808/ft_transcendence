@@ -1,8 +1,22 @@
 [gd_scene format=3 uid="uid://4xxesuamodr2"]
 
+[ext_resource type="Script" uid="uid://b3y6pf2rwvmqa" path="res://script/player/nin.gd" id="1_o1fny"]
+[ext_resource type="Texture2D" uid="uid://e5pyegmf2yar" path="res://assets/img/nin.png" id="1_vm8br"]
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_2m5q5"]
+radius = 16.0
 
 [node name="nin" type="Area2D" unique_id=575329872]
+script = ExtResource("1_o1fny")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2068170389]
 shape = SubResource("CircleShape2D_2m5q5")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1614388426]
+texture = ExtResource("1_vm8br")
+
+[node name="Timer" type="Timer" parent="." unique_id=105112250]
+wait_time = 2.0
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

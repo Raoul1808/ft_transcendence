@@ -59,6 +59,20 @@ func interact_with_loot_not_client():
 		
 
 #============================================================================
+#spawn nin
+#============================================================================
+
+var nin_left = 3
+
+func spawn_nin():
+	if (nin_left > 0):
+		var nin = load("res://scene/item/nin.tscn")
+		var nin_ins : Area2D = nin.instantiate()
+		nin_ins.global_position = global_position
+		get_tree().current_scene.get_node("nin").add_child(nin_ins)
+		nin_left -=1
+
+#============================================================================
 #light update
 #============================================================================
 
@@ -127,7 +141,7 @@ func shoot_particule(pos : Vector2):
 		
 		$GPUParticles2D.process_material.emission_box_extents.x = pos.distance_to(position) / 4# - gap.x
 		$GPUParticles2D.process_material.emission_shape_offset.x = pos.distance_to(position) / 4
-		$GPUParticles2D.amount = pos.distance_to(position) / 5
+		$GPUParticles2D.amount = pos.distance_to(position) / 8
 		$GPUParticles2D.emitting = true
 
 func shoot_particule_network(data: Dictionary):
@@ -260,6 +274,8 @@ func client_proc(delta):
 	if (Main.can_move == true):
 		if Input.is_action_just_pressed("shoot"):
 			use_weapon()
+		if Input.is_action_just_pressed("look"):
+			spawn_nin()
 		if Input.is_action_just_pressed("loot"):
 			GlobalEvent.map_action.emit(global_position, $".", true)
 		if (Input.is_action_just_pressed("drop_weapon")):

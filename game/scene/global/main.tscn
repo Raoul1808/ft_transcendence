@@ -20,3 +20,5 @@ player_id = 1
 
 [node name="menu" parent="." unique_id=1183571336 instance=ExtResource("5_132e1")]
 visible = false
+
+[node name="nin" type="Node" parent="." unique_id=827958049]
