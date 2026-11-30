@@ -55,7 +55,7 @@ func _ready():
 		
 		player_list.push_back(client_player_ins.player_id)
 		player_ins_list.push_back(client_player_ins)
-		#send_text(JSON.stringify({"type": "joined"}))
+		send_text(JSON.stringify({"type": "joined"}))
 	else:
 		print("failed to connect :(")
 		set_process(false)
@@ -124,7 +124,7 @@ func _process(_delta: float) -> void:
 				if (data["sender"] == "player"):
 					get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), Network.not_client_player_ins, false)
 				else:
-					var lie: Node = Node.new()
+					var lie: Node2D = Node2D.new()
 					lie.name = "RayBullet"
 					get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), lie, false)
 			
