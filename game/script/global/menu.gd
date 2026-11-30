@@ -31,12 +31,33 @@ func display_map_prev():
 		cell.size = Vector2(10, 10)
 		cell.color = Color(0.155, 0.377, 0.092, 1.0)
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 0):
-			cell.color = Color(0.04, 0.054, 0.022, 1.0)
+			cell.color = Color(0.066, 0.154, 0.061, 1.0)
 		cell.position = Vector2(10 * Main.map.get_state().get_node_property_value(id_node, id_property)[t], 10 * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
 		cell.position.x += 50
 		cell.position.y += 50
 		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
-
+	
+	
+	for id in Main.map.get_state().get_node_count():
+		id_node = id
+		if (Main.map.get_state().get_node_name(id_node) == "plant"):
+				break
+	for id in Main.map.get_state().get_node_property_count(id_node):
+		id_property = id
+		if (Main.map.get_state().get_node_property_name(id_node, id_property) == "tile_map_data"):
+				break
+	#print(Main.map.get_state().get_node_property_value(id_node, id_property))
+	for t in range(2, Main.map.get_state().get_node_property_value(id_node, id_property).size(), 12):
+		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 1):
+			cell = ColorRect.new()
+			cell.size = Vector2(10, 10)
+			cell.color = Color(0.169, 0.0, 0.917, 1.0)
+			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 1):
+				cell.color = Color(0.554, 0.031, 0.422, 1.0)
+			cell.position = Vector2(10 * Main.map.get_state().get_node_property_value(id_node, id_property)[t], 10 * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
+			cell.position.x += 50
+			cell.position.y += 50
+			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	display_map_prev()

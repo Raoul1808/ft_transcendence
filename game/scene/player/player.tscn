@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bdhf3giuh3ys0"]
 
 [ext_resource type="Script" uid="uid://cbp20bsxwbdb6" path="res://script/player/player.gd" id="1_cm2cf"]
-[ext_resource type="Texture2D" uid="uid://xblgitniscvw" path="res://assets/img/playerlight.png" id="2_1wtbu"]
 [ext_resource type="Texture2D" uid="uid://iqmyals4g0lj" path="res://assets/img/wizard.png" id="2_cm2cf"]
 [ext_resource type="Shader" uid="uid://itjx4j1w02ls" path="res://assets/shader/palette_normal_map_player.tres" id="3_p3aiu"]
 [ext_resource type="Texture2D" uid="uid://dwsiktkipyu5m" path="res://assets/palette/player/wizard_palette.png" id="4_f5r2w"]
@@ -24,6 +23,18 @@ gradient = SubResource("Gradient_oypl4")
 fill = 1
 fill_from = Vector2(0.52421653, 0.4985755)
 fill_to = Vector2(0.991453, 0.5940171)
+
+[sub_resource type="Gradient" id="Gradient_f5r2w"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sc4n2"]
+gradient = SubResource("Gradient_f5r2w")
+fill = 1
+fill_from = Vector2(0, 0.4882353)
+fill_to = Vector2(1, 0.5117647)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_f5r2w"]
+polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15, -15, 15, -15, -15)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_utu6x"]
 shader = ExtResource("3_p3aiu")
@@ -208,14 +219,12 @@ disable_mode = 2
 script = ExtResource("1_cm2cf")
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1202083955]
-energy = 0.34
 shadow_enabled = true
 shadow_item_cull_mask = 13
 texture = SubResource("GradientTexture2D_6skho")
 texture_scale = 1.92
 
 [node name="PointLight2D" type="PointLight2D" parent="PointLight2D" unique_id=1751405461]
-energy = 0.34
 range_item_cull_mask = 8
 shadow_enabled = true
 shadow_item_cull_mask = 13
@@ -223,19 +232,32 @@ texture = SubResource("GradientTexture2D_6skho")
 texture_scale = 1.92
 height = 512.0
 
-[node name="playerlight" type="PointLight2D" parent="PointLight2D" unique_id=315979277]
-visible = false
+[node name="bushlight" type="PointLight2D" parent="PointLight2D" unique_id=1700365021]
+scale = Vector2(3, 2)
+range_z_max = 1023
+range_item_cull_mask = 16392
 shadow_enabled = true
-shadow_item_cull_mask = 5
-texture = ExtResource("2_1wtbu")
-
-[node name="bushlight" type="PointLight2D" parent="PointLight2D" unique_id=2079888482]
-visible = false
-range_item_cull_mask = 8
-shadow_enabled = true
-shadow_item_cull_mask = 13
-texture = ExtResource("2_1wtbu")
+shadow_item_cull_mask = 16397
+texture = SubResource("GradientTexture2D_sc4n2")
+offset = Vector2(32.295, 0)
 height = 512.0
+
+[node name="LightOccluder2D2" type="LightOccluder2D" parent="PointLight2D/bushlight" unique_id=1888527063]
+occluder = SubResource("OccluderPolygon2D_f5r2w")
+occluder_light_mask = 16384
+
+[node name="playerlight" type="PointLight2D" parent="PointLight2D" unique_id=1106424802]
+scale = Vector2(3, 2)
+range_z_max = 1023
+range_item_cull_mask = 16385
+shadow_enabled = true
+shadow_item_cull_mask = 16389
+texture = SubResource("GradientTexture2D_sc4n2")
+offset = Vector2(32.295, 0)
+
+[node name="LightOccluder2D2" type="LightOccluder2D" parent="PointLight2D/playerlight" unique_id=1631848446]
+occluder = SubResource("OccluderPolygon2D_f5r2w")
+occluder_light_mask = 16384
 
 [node name="hand" type="Marker2D" parent="." unique_id=512112398]
 position = Vector2(6, 17.5)
