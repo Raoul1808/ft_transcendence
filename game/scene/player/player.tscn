@@ -183,14 +183,14 @@ frame_2/texture = ExtResource("12_1wtbu")
 frame_2/duration = 1.0
 
 [sub_resource type="Curve" id="Curve_p3aiu"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 2
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.16194332, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_1wtbu"]
 curve = SubResource("Curve_p3aiu")
 
 [sub_resource type="Curve" id="Curve_f5r2w"]
-_data = [Vector2(0, 0.17094022), 0.0, 0.0, 0, 0, Vector2(0.49322492, 0.70512825), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.6966293), 0.0, 0.0, 0, 0, Vector2(0.5, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_oen5c"]
@@ -204,15 +204,21 @@ point_count = 3
 curve = SubResource("Curve_1wtbu")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_pqh06"]
+lifetime_randomness = 0.3
 particle_flag_disable_z = true
 emission_shape = 3
 emission_box_extents = Vector3(100, 1, 1)
 angle_min = -44.99999
 angle_max = 45.00001
+spread = 90.0
+initial_velocity_min = 29.42
+initial_velocity_max = 46.219997
 angular_velocity_min = 9.999984
 angular_velocity_max = 9.999984
 gravity = Vector3(0, 0, 0)
 scale_curve = SubResource("CurveTexture_w2y0u")
+scale_over_velocity_min = 441.18
+scale_over_velocity_max = 441.18
 alpha_curve = SubResource("CurveTexture_1wtbu")
 emission_curve = SubResource("CurveTexture_oen5c")
 
@@ -241,6 +247,7 @@ scale = Vector2(3, 2)
 occluder = SubResource("OccluderPolygon2D_p3aiu")
 
 [node name="bushlight" type="PointLight2D" parent="PointLight2D" unique_id=1700365021]
+visible = false
 scale = Vector2(3, 2)
 range_z_max = 1023
 range_item_cull_mask = 16392
@@ -255,6 +262,7 @@ occluder = SubResource("OccluderPolygon2D_f5r2w")
 occluder_light_mask = 16384
 
 [node name="playerlight" type="PointLight2D" parent="PointLight2D" unique_id=1106424802]
+visible = false
 scale = Vector2(3, 2)
 range_z_max = 1023
 range_item_cull_mask = 16385
@@ -335,10 +343,11 @@ offset_bottom = 23.0
 z_index = 1
 position = Vector2(25, 0)
 emitting = false
-amount = 100
+amount = 50
 texture = SubResource("AnimatedTexture_2m5q5")
-lifetime = 0.15000000000000002
+lifetime = 0.3
 one_shot = true
+explosiveness = 0.75
 process_material = SubResource("ParticleProcessMaterial_pqh06")
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]
