@@ -11,6 +11,7 @@ var lobby_full = false
 
 @onready var client_player_ins: CharacterBody2D = get_tree().current_scene.get_node("player")
 var not_client_player_ins: CharacterBody2D
+var client_user_name: String
 
 func pick_random_child(parent_node):
 	var random_id = randi() % parent_node.get_child_count()
@@ -89,7 +90,7 @@ func _process(_delta: float) -> void:
 			#=========================================
 			#from other client
 			#=========================================
-			if (data["type"] == "new_connection"):
+			if (data["type"] == "joined"):
 				#var new_player = load("res://scene/player/player.tscn")
 				#var player_ins : CharacterBody2D = new_player.instantiate()
 				#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
