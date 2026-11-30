@@ -1,5 +1,5 @@
 extends Node2D
-
+@export var autumn : bool = false
 
 func delete():
 	print("map free")
@@ -7,6 +7,8 @@ func delete():
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if (autumn):
+		autumn_mode()
 	GlobalEvent.map_action.connect(interact_map)
 	var rng = RandomNumberGenerator.new()
 
@@ -85,7 +87,10 @@ func autumn_mode():
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass_red.png"))
 
 func dark_mode():
-	$Wall/plant/ground1.material = null
+	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_swap.tres")
+	$Wall/plant/ground1.material.set_shader_parameter("original_palettes", load("res://assets/palette/map/palette_grass.png"))
+	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
+	$Wall/plant/ground1.material.set_shader_parameter("colors_counts", 3)
 	$Wall/plant/ground1/ground0.material = null
 	$mapcenter.show()
 	$sun2.hide()

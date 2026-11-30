@@ -24,8 +24,11 @@ fill = 1
 fill_from = Vector2(0.52421653, 0.4985755)
 fill_to = Vector2(0.991453, 0.5940171)
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_p3aiu"]
+polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15)
+
 [sub_resource type="Gradient" id="Gradient_f5r2w"]
-colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+colors = PackedColorArray(0.47837836, 0.47837836, 0.47837836, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sc4n2"]
 gradient = SubResource("Gradient_f5r2w")
@@ -180,7 +183,7 @@ frame_2/texture = ExtResource("12_1wtbu")
 frame_2/duration = 1.0
 
 [sub_resource type="Curve" id="Curve_p3aiu"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_1wtbu"]
@@ -194,7 +197,7 @@ point_count = 3
 curve = SubResource("Curve_f5r2w")
 
 [sub_resource type="Curve" id="Curve_1wtbu"]
-_data = [Vector2(0, 0.22177422), 0.0, 0.0, 0, 0, Vector2(0.501355, 0.7419355), 0.0, 0.0, 0, 0, Vector2(0.99458, 0.25), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.7468354), 0.0, 0.0, 0, 0, Vector2(0.24867724, 0.7510548), 0.0, 0.0, 0, 0, Vector2(0.99458, 0.25), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_w2y0u"]
@@ -231,6 +234,11 @@ shadow_item_cull_mask = 13
 texture = SubResource("GradientTexture2D_6skho")
 texture_scale = 1.92
 height = 512.0
+
+[node name="LightOccluder2D3" type="LightOccluder2D" parent="PointLight2D/PointLight2D" unique_id=1798552041]
+visible = false
+scale = Vector2(3, 2)
+occluder = SubResource("OccluderPolygon2D_p3aiu")
 
 [node name="bushlight" type="PointLight2D" parent="PointLight2D" unique_id=1700365021]
 scale = Vector2(3, 2)
