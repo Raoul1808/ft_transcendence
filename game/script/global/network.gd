@@ -81,12 +81,6 @@ func _process(_delta: float) -> void:
 			packet_json = JSON.parse_string(packet_text)
 			var data: Dictionary = packet_json
 			
-			#=====================================================
-			#pars json packet
-			#=====================================================
-			#print("JSON reçu : ", data)
-			#print("Clés reçues : ", data.keys())
-			
 			#=========================================
 			#from other client
 			#=========================================
@@ -112,6 +106,14 @@ func _process(_delta: float) -> void:
 			
 			if (data["type"] == "change_mode"):
 				Main.game_mode = data["mode"]
+				if (data["mode"] == "bo3"):
+					Main.point_rec = 2
+			
+			if (data["type"] == "point_rec"):
+				Main.point_rec = data["point"]
+			
+			if (data["type"] == "nin"):
+				Main.nin = data["nin"]
 			
 			if (data["type"] == "start_game"):
 				Main.game_mode = data["mode"]

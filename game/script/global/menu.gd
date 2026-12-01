@@ -63,6 +63,7 @@ func _ready() -> void:
 	display_map_prev()
 	$CanvasLayer/not_client_info/player_connected/TextureRect.material = $CanvasLayer/not_client_info/player_connected/TextureRect.material.duplicate()
 	$CanvasLayer/not_client_info/player_connected/TextureRect.texture = $CanvasLayer/not_client_info/player_connected/TextureRect.texture.duplicate()
+	$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
@@ -116,12 +117,10 @@ func _on_mode_pressed() -> void:
 		mode = "inf"
 	else:
 		mode = "bo3"
+		Main.point_rec = 2
+	$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 	Main.change_mode(true, mode)
 	$CanvasLayer/game_leader/mode.text = "mode: "+Main.game_mode
-
-
-func _on_theme_pressed() -> void:
-	Main.change_theme(true, "spring")
 
 #map setting animation
 func _on_start_mouse_entered() -> void:
@@ -150,16 +149,6 @@ func _on_mode_mouse_entered() -> void:
 func _on_mode_mouse_exited() -> void:
 	$CanvasLayer/game_leader/mode/AnimatedSprite2D.play("in")
 	$CanvasLayer/game_leader/mode/AnimatedSprite2D.frame = 0
-
-
-func _on_theme_mouse_entered() -> void:
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.frame = 0
-
-
-func _on_theme_mouse_exited() -> void:
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.frame = 0
 
 #map animation
 func _on_map_1_mouse_entered() -> void:
@@ -336,3 +325,27 @@ func _on_forest_2_pressed() -> void:
 		"map": "forest2"}
 	))
 	display_map_prev()
+
+
+func _on_pprev_pressed() -> void:
+	if (Main.game_mode == "inf"):
+		Main.point_rec -= 1
+		$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
+		Network.send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+
+
+func _on_pnext_pressed() -> void:
+	if (Main.game_mode == "inf"):
+		Main.point_rec += 1
+		$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
+		Network.send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+
+
+func _on_nin_pressed() -> void:
+	if (Main.nin == true):
+		Main.nin = false
+		$CanvasLayer/game_leader/nin.text = "battle-gnom: off"
+	else:
+		Main.nin = true
+		$CanvasLayer/game_leader/nin.text = "battle-gnom: on"
+	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
