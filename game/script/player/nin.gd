@@ -6,8 +6,6 @@ var armed : bool
 func _ready() -> void:
 	$Timer.start()
 	$AnimatedSprite2D.play("default")
-	pass # Replace with function body.
-	
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

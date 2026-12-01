@@ -69,8 +69,11 @@ func spawn_nin():
 		var nin = load("res://scene/item/nin.tscn")
 		var nin_ins : RigidBody2D = nin.instantiate()
 		nin_ins.global_position = global_position
+		nin_ins.name = "nin_" + str(Main.nin_id)
+		Main.nin_id += 1
 		get_tree().current_scene.get_node("nin").add_child(nin_ins)
 		nin_left -=1
+		Network.send_text(JSON.stringify({"type": "nin_spawn","name": nin_ins.name, "pos": [global_position.x, global_position.y]}))
 
 #============================================================================
 #light update
@@ -89,7 +92,6 @@ func toggle_light():
 #============================================================================
 
 func update_skin():
-	print("update_skin")
 	#Network.client_player_ins.get_node("AnimatedSprite2D").
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))

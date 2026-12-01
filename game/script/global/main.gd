@@ -18,6 +18,8 @@ var timer: Timer
 var timer_label
 var can_move = false
 
+var nin_id = 0
+
 func change_theme(b: bool, theme: String):
 	if (b):
 		Network.send_text(JSON.stringify({"type":"change_theme", "theme": theme}))
