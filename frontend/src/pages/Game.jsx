@@ -8,7 +8,7 @@ function Controls({ username }) {
         () =>
             on("ready", () => {
                 console.log("Game launched")
-                emit("user-info", { 'username': username })
+                emit("user-info", { username: username })
             }),
         [on, username, emit],
     )
