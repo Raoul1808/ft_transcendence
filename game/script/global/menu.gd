@@ -175,6 +175,16 @@ func _on_forest_2_mouse_exited() -> void:
 	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
 	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
 
+func _on_nin_mouse_entered() -> void:
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("out")
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
+
+
+func _on_nin_mouse_exited() -> void:
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("in")
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
+
+
 
 func _on_next_pal_pressed() -> void:
 	player_palette_id += 1
@@ -344,8 +354,14 @@ func _on_pnext_pressed() -> void:
 func _on_nin_pressed() -> void:
 	if (Main.nin == true):
 		Main.nin = false
+		Network.client_player_ins.nin_left = 0
+		if (not Network.not_client_player_ins == null):
+			Network.not_client_player_ins.nin_left = 0
 		$CanvasLayer/game_leader/nin.text = "battle-gnom: off"
 	else:
 		Main.nin = true
+		Network.client_player_ins.nin_left = 3
+		if (not Network.not_client_player_ins == null):
+			Network.not_client_player_ins.nin_left = 3
 		$CanvasLayer/game_leader/nin.text = "battle-gnom: on"
 	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))

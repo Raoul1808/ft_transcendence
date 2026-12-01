@@ -114,6 +114,12 @@ func _process(_delta: float) -> void:
 			
 			if (data["type"] == "nin"):
 				Main.nin = data["nin"]
+				if (Main.nin):
+					Network.client_player_ins.nin_left = 3
+					Network.not_client_player_ins.nin_left = 3
+				else:
+					Network.client_player_ins.nin_left = 0
+					Network.not_client_player_ins.nin_left = 0
 			
 			if (data["type"] == "start_game"):
 				Main.game_mode = data["mode"]

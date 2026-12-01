@@ -29,6 +29,7 @@ func change_mode(b: bool, mode: String):
 
 func change_night(b: bool, night: bool):
 	night_mode = night
+	Network.client_player_ins.toggle_light()
 	if (b):
 		Network.send_text(JSON.stringify({"type":"change_night", "night": night}))
 
@@ -63,6 +64,8 @@ func end_round(point: int, b: bool):
 	await timer.timeout
 	timer_label.hide()
 	get_tree().current_scene.get_node("map_container").get_node("map").free()
+	for child in get_tree().current_scene.get_node("nin").get_children():
+		child.free()
 	if (p1_point == point_rec || p2_point == point_rec):
 		end_game(b)
 	else:

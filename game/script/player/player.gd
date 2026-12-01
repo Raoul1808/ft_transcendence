@@ -62,7 +62,7 @@ func interact_with_loot_not_client():
 #spawn nin
 #============================================================================
 
-@export var nin_left = 3
+@export var nin_left = 0
 
 func spawn_nin():
 	if (nin_left > 0):
