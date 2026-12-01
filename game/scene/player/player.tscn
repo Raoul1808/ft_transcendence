@@ -2,8 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cbp20bsxwbdb6" path="res://script/player/player.gd" id="1_cm2cf"]
 [ext_resource type="Texture2D" uid="uid://iqmyals4g0lj" path="res://assets/img/wizard.png" id="2_cm2cf"]
-[ext_resource type="Material" uid="uid://chswoisor8c3c" path="res://assets/shader/player_palettes.tres" id="2_qjg4s"]
+[ext_resource type="Shader" uid="uid://itjx4j1w02ls" path="res://assets/shader/palette_normal_map_player.tres" id="3_p3aiu"]
+[ext_resource type="Texture2D" uid="uid://dwsiktkipyu5m" path="res://assets/palette/player/wizard_palette.png" id="4_f5r2w"]
+[ext_resource type="Texture2D" uid="uid://dlt3741p3fts7" path="res://assets/img/wizard_hight_map.png" id="4_oen5c"]
 [ext_resource type="Texture2D" uid="uid://bgh74xiwh7jdg" path="res://assets/img/saruman.png" id="4_oypl4"]
+[ext_resource type="Texture2D" uid="uid://ilt30h05yggp" path="res://assets/img/mage.png" id="6_1wtbu"]
 [ext_resource type="Texture2D" uid="uid://bcihvvby2amxw" path="res://assets/img/heathbar-1.png" id="8_oypl4"]
 [ext_resource type="Texture2D" uid="uid://cmqi0xnubjtp1" path="res://assets/img/heathbar-2.png" id="9_pisg7"]
 [ext_resource type="FontFile" uid="uid://btrepff1y83ma" path="res://assets/font/KiwiSoda.ttf" id="10_oypl4"]
@@ -21,21 +24,33 @@ fill = 1
 fill_from = Vector2(0.52421653, 0.4985755)
 fill_to = Vector2(0.991453, 0.5940171)
 
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_p3aiu"]
+polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15)
+
+[sub_resource type="Gradient" id="Gradient_f5r2w"]
+colors = PackedColorArray(0.47837836, 0.47837836, 0.47837836, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sc4n2"]
+gradient = SubResource("Gradient_f5r2w")
+fill = 1
+fill_from = Vector2(0, 0.4882353)
+fill_to = Vector2(1, 0.5117647)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_f5r2w"]
+polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15, -15, 15, -15, -15)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_utu6x"]
+shader = ExtResource("3_p3aiu")
+shader_parameter/original_palettes = ExtResource("4_f5r2w")
+shader_parameter/new_palettes = ExtResource("4_f5r2w")
+shader_parameter/colors_counts = 8
+shader_parameter/normalmap = ExtResource("4_oen5c")
+shader_parameter/size = Vector2(96, 32)
+shader_parameter/tilesize = Vector2(32, 32)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_p3aiu"]
 atlas = ExtResource("2_cm2cf")
 region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qjg4s"]
-atlas = ExtResource("4_oypl4")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1wtbu"]
-atlas = ExtResource("4_oypl4")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5g408"]
-atlas = ExtResource("4_oypl4")
-region = Rect2(128, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f5r2w"]
 atlas = ExtResource("2_cm2cf")
@@ -45,6 +60,38 @@ region = Rect2(64, 0, 64, 64)
 atlas = ExtResource("2_cm2cf")
 region = Rect2(128, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_oypl4"]
+atlas = ExtResource("4_oypl4")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qjg4s"]
+atlas = ExtResource("4_oypl4")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1wtbu"]
+atlas = ExtResource("4_oypl4")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5g408"]
+atlas = ExtResource("6_1wtbu")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sc4n2"]
+atlas = ExtResource("6_1wtbu")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lrcci"]
+atlas = ExtResource("6_1wtbu")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fspl2"]
+atlas = ExtResource("6_1wtbu")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eeiom"]
+atlas = ExtResource("6_1wtbu")
+region = Rect2(256, 0, 64, 64)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_6skho"]
 animations = [{
 "frames": [{
@@ -52,26 +99,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_p3aiu")
 }],
 "loop": 1,
-"name": &"idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_qjg4s")
-}],
-"loop": 1,
-"name": &"s_idle",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_1wtbu")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_5g408")
-}],
-"loop": 1,
-"name": &"s_walk",
+"name": &"1",
 "speed": 5.0
 }, {
 "frames": [{
@@ -82,7 +110,51 @@ animations = [{
 "texture": SubResource("AtlasTexture_oen5c")
 }],
 "loop": 1,
-"name": &"walk",
+"name": &"2",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oypl4")
+}],
+"loop": 1,
+"name": &"3",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qjg4s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1wtbu")
+}],
+"loop": 1,
+"name": &"4",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5g408")
+}],
+"loop": 1,
+"name": &"5",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sc4n2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lrcci")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fspl2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eeiom")
+}],
+"loop": 1,
+"name": &"6",
 "speed": 5.0
 }]
 
@@ -111,36 +183,42 @@ frame_2/texture = ExtResource("12_1wtbu")
 frame_2/duration = 1.0
 
 [sub_resource type="Curve" id="Curve_p3aiu"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.16194332, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_1wtbu"]
 curve = SubResource("Curve_p3aiu")
 
 [sub_resource type="Curve" id="Curve_f5r2w"]
-_data = [Vector2(0, 0.17094022), 0.0, 0.0, 0, 0, Vector2(0.49322492, 0.70512825), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.6966293), 0.0, 0.0, 0, 0, Vector2(0.5, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_oen5c"]
 curve = SubResource("Curve_f5r2w")
 
 [sub_resource type="Curve" id="Curve_1wtbu"]
-_data = [Vector2(0, 0.22177422), 0.0, 0.0, 0, 0, Vector2(0.501355, 0.7419355), 0.0, 0.0, 0, 0, Vector2(0.99458, 0.25), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.7468354), 0.0, 0.0, 0, 0, Vector2(0.24867724, 0.7510548), 0.0, 0.0, 0, 0, Vector2(0.99458, 0.25), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_w2y0u"]
 curve = SubResource("Curve_1wtbu")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_pqh06"]
+lifetime_randomness = 0.3
 particle_flag_disable_z = true
 emission_shape = 3
 emission_box_extents = Vector3(100, 1, 1)
 angle_min = -44.99999
 angle_max = 45.00001
+spread = 90.0
+initial_velocity_min = 29.42
+initial_velocity_max = 46.219997
 angular_velocity_min = 9.999984
 angular_velocity_max = 9.999984
 gravity = Vector3(0, 0, 0)
 scale_curve = SubResource("CurveTexture_w2y0u")
+scale_over_velocity_min = 441.18
+scale_over_velocity_max = 441.18
 alpha_curve = SubResource("CurveTexture_1wtbu")
 emission_curve = SubResource("CurveTexture_oen5c")
 
@@ -150,9 +228,52 @@ disable_mode = 2
 script = ExtResource("1_cm2cf")
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1202083955]
-energy = 0.34
+shadow_enabled = true
+shadow_item_cull_mask = 13
 texture = SubResource("GradientTexture2D_6skho")
 texture_scale = 1.92
+
+[node name="PointLight2D" type="PointLight2D" parent="PointLight2D" unique_id=1751405461]
+range_item_cull_mask = 8
+shadow_enabled = true
+shadow_item_cull_mask = 13
+texture = SubResource("GradientTexture2D_6skho")
+texture_scale = 1.92
+height = 512.0
+
+[node name="LightOccluder2D3" type="LightOccluder2D" parent="PointLight2D/PointLight2D" unique_id=1798552041]
+visible = false
+scale = Vector2(3, 2)
+occluder = SubResource("OccluderPolygon2D_p3aiu")
+
+[node name="bushlight" type="PointLight2D" parent="PointLight2D" unique_id=1700365021]
+visible = false
+scale = Vector2(3, 2)
+range_z_max = 1023
+range_item_cull_mask = 16392
+shadow_enabled = true
+shadow_item_cull_mask = 16397
+texture = SubResource("GradientTexture2D_sc4n2")
+offset = Vector2(32.295, 0)
+height = 512.0
+
+[node name="LightOccluder2D2" type="LightOccluder2D" parent="PointLight2D/bushlight" unique_id=1888527063]
+occluder = SubResource("OccluderPolygon2D_f5r2w")
+occluder_light_mask = 16384
+
+[node name="playerlight" type="PointLight2D" parent="PointLight2D" unique_id=1106424802]
+visible = false
+scale = Vector2(3, 2)
+range_z_max = 1023
+range_item_cull_mask = 16385
+shadow_enabled = true
+shadow_item_cull_mask = 16389
+texture = SubResource("GradientTexture2D_sc4n2")
+offset = Vector2(32.295, 0)
+
+[node name="LightOccluder2D2" type="LightOccluder2D" parent="PointLight2D/playerlight" unique_id=1631848446]
+occluder = SubResource("OccluderPolygon2D_f5r2w")
+occluder_light_mask = 16384
 
 [node name="hand" type="Marker2D" parent="." unique_id=512112398]
 position = Vector2(6, 17.5)
@@ -164,10 +285,10 @@ rotation = 1.5707964
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=607882729]
 light_mask = 2
 z_index = 2
-material = ExtResource("2_qjg4s")
+material = SubResource("ShaderMaterial_utu6x")
 rotation = 1.5707964
 sprite_frames = SubResource("SpriteFrames_6skho")
-animation = &"s_walk"
+animation = &"1"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1968293382]
 scale = Vector2(2, 2)
@@ -222,10 +343,11 @@ offset_bottom = 23.0
 z_index = 1
 position = Vector2(25, 0)
 emitting = false
-amount = 100
+amount = 50
 texture = SubResource("AnimatedTexture_2m5q5")
-lifetime = 0.15000000000000002
+lifetime = 0.3
 one_shot = true
+explosiveness = 0.75
 process_material = SubResource("ParticleProcessMaterial_pqh06")
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]

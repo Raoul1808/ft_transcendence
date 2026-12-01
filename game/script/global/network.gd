@@ -1,6 +1,6 @@
 extends Node
 
-@export var websocket_url = "ws://localhost:9080"
+@export var websocket_url = "ws://localhost:8080"
 
 var socket = WebSocketPeer.new()
 
@@ -11,6 +11,7 @@ var lobby_full = false
 
 @onready var client_player_ins: CharacterBody2D = get_tree().current_scene.get_node("player")
 var not_client_player_ins: CharacterBody2D
+var client_user_name: String
 
 func pick_random_child(parent_node):
 	var random_id = randi() % parent_node.get_child_count()
@@ -39,7 +40,14 @@ func send_text(text: String):
 	if (state == WebSocketPeer.STATE_OPEN):
 		socket.send(text.to_utf8_buffer())
 
+func init_react_bridge():
+	ReactBridge.on_react_event.connect(_on_react_event)
+	ReactBridge.emit_to_react("ready", {})
+
 func _ready():
+	
+	init_react_bridge()
+	
 	var err = socket.connect_to_url(websocket_url)
 	if err == OK:
 		print("connecting to %s..." % websocket_url)
@@ -47,13 +55,18 @@ func _ready():
 		
 		player_list.push_back(client_player_ins.player_id)
 		player_ins_list.push_back(client_player_ins)
-		send_text(JSON.stringify({"type": "new_connection"}))
+		#send_text(JSON.stringify({"type": "joined"}))
 	else:
 		print("failed to connect :(")
 		set_process(false)
 
+func _on_react_event(event: String, data: Dictionary):
+	if (event == "user-info"):
+		client_player_ins.username = data["username"]
+		get_tree().current_scene.get_node("menu").update_player_info()
+
 func _process(_delta: float) -> void:
-	
+	#WEBSOCKET
 	socket.poll()
 	
 	var state = socket.get_ready_state()
@@ -77,7 +90,7 @@ func _process(_delta: float) -> void:
 			#=========================================
 			#from other client
 			#=========================================
-			if (data["type"] == "new_connection"):
+			if (data["type"] == "joined"):
 				#var new_player = load("res://scene/player/player.tscn")
 				#var player_ins : CharacterBody2D = new_player.instantiate()
 				#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
@@ -94,6 +107,12 @@ func _process(_delta: float) -> void:
 				player_list = data["list"]
 				load_player()
 			
+			if (data["type"] == "change_night"):
+				Main.night_mode = data["night"]
+			
+			if (data["type"] == "change_mode"):
+				Main.game_mode = data["mode"]
+			
 			if (data["type"] == "start_game"):
 				Main.game_mode = data["mode"]
 				Main.infinit_time = data["time"]
@@ -101,11 +120,38 @@ func _process(_delta: float) -> void:
 				get_tree().current_scene.get_node("menu").get_node("CanvasLayer").hide()
 				get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()
 			
+			if (data["type"] == "door_open"):
+				if (data["sender"] == "player"):
+					get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), Network.not_client_player_ins, false)
+				else:
+					var lie: Node2D = Node2D.new()
+					lie.name = "RayBullet"
+					get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), lie, false)
+			
 			#if (data["type"] == "start_round"):
 			#	Main.start_round(false)
 			
 			if (data["type"] == "end_round"):
 				Main.end_round(data["player_point"], false)
+			
+			if (data["type"] == "map_change"):
+				if (data["map"] == "map_1"):
+					Main.map = load("res://scene/map/map.tscn")
+				elif (data["map"] == "map_2"):
+					Main.map = load("res://scene/map/map_2.tscn")
+				elif (data["map"] == "forest2"):
+					Main.map = load("res://scene/map/forest_2.tscn")
+			
+			if (data["type"] == "player_skin_update"):
+				not_client_player_ins.player_palette_id = int(data["pal"])
+				not_client_player_ins.player_skin_id = int(data["skin_id"])
+				not_client_player_ins.update_skin()
+				if (Main.game_state == "lobby"):
+					var tex_rec: TextureRect = get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("not_client_info").get_node("player_connected").get_node("TextureRect")
+					tex_rec.texture.atlas = load(PlayerSkin.player_skin[int(data["skin_id"])][0])
+					tex_rec.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][1]))
+					tex_rec.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][2]))
+					tex_rec.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][3])
 			
 			if (data["type"] == "hitmarker"):
 				var hit = load("res://scene/item/hit_marker.tscn")
@@ -140,7 +186,7 @@ func _process(_delta: float) -> void:
 			#====================================
 			#from server
 			#====================================
-			if (data["type"] == "player_disconected"):
+			if (data["type"] == "opponent_left"):
 				for child in get_tree().current_scene.get_node("not_client_player").get_children():
 					child.queue_free()
 				client_player_ins.player_id = 1
