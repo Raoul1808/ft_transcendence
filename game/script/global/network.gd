@@ -55,7 +55,7 @@ func _ready():
 		
 		player_list.push_back(client_player_ins.player_id)
 		player_ins_list.push_back(client_player_ins)
-		send_text(JSON.stringify({"type": "joined"}))
+		#send_text(JSON.stringify({"type": "joined"}))
 	else:
 		print("failed to connect :(")
 		set_process(false)
