@@ -70,8 +70,24 @@ services:
       - ssl_cert
       - ssl_key
     networks:
-      -tr-net
+      - tr-net
     restart: unless-stopped
+  prometheus:
+    image: prom/prometheus
+    depends_on:
+      - backend
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  grafana:
+    image: grafana/grafana
+    depends_on:
+      - backend
+      - prometheus
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana:/etc/grafana/provisioning:ro
 
 networks:
   tr-net:
@@ -79,6 +95,7 @@ networks:
 
 volumes:
   db-data:
+  grafana-data:
 
 secrets:
   postgres_pass:
