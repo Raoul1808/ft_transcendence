@@ -30,6 +30,9 @@ func _process(delta: float) -> void:
 				GlobalEvent.map_action.emit(ray2D.get_collision_point(), $".", true)
 			get_tree().current_scene.add_child(mark_ins)
 			GlobalEvent.shoot_action.emit(ray2D.get_collision_point())
+			print(ray2D.get_collider().get_class())
+			if ("RigidBody2D" == ray2D.get_collider().get_class()):
+				ray2D.get_collider().free()
 	else:
 		GlobalEvent.shoot_action.emit($point.global_position)
 	

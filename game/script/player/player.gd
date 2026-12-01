@@ -67,7 +67,7 @@ var nin_left = 3
 func spawn_nin():
 	if (nin_left > 0):
 		var nin = load("res://scene/item/nin.tscn")
-		var nin_ins : Area2D = nin.instantiate()
+		var nin_ins : RigidBody2D = nin.instantiate()
 		nin_ins.global_position = global_position
 		get_tree().current_scene.get_node("nin").add_child(nin_ins)
 		nin_left -=1

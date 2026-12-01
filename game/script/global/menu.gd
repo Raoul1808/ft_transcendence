@@ -52,7 +52,7 @@ func display_map_prev():
 			cell = ColorRect.new()
 			cell.size = Vector2(8, 8)
 			cell.color = Color(0.169, 0.0, 0.917, 1.0)
-			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 1):
+			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 3):
 				cell.color = Color(0.554, 0.031, 0.422, 1.0)
 			cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
 			cell.position.x += 50

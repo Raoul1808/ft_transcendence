@@ -54,6 +54,7 @@ emission_curve = SubResource("CurveTexture_cdwmt")
 script = ExtResource("1_l6d8u")
 
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=2128252311]
+collision_mask = 17
 
 [node name="Sprite2D" type="Sprite2D" parent="RayCast2D" unique_id=216833986]
 visible = false
