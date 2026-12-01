@@ -14,7 +14,7 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
         }
 
         setIsLoggedIn(false)
-        navigate("/signin")
+        navigate("/Auth")
         alert("You're logged out!")
     }
 
@@ -44,15 +44,9 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
                         </button>
                     </li>
                 ) : (
-                    <>
-                        <li className="ml-auto p-[8px_20px] font-kiwi-soda text-white hover:text-gray-300">
-                            <Link to="/Signin">Sign in</Link>
-                        </li>
-                        |
-                        <li className="p-[8px_20px] font-kiwi-soda text-white hover:text-gray-300">
-                            <Link to="/Signup">Sign up</Link>
-                        </li>
-                    </>
+                    <li className="ml-auto p-[8px_20px] font-kiwi-soda text-white hover:text-gray-300">
+                        <Link to="/Auth">Sign in / Sign Up</Link>
+                    </li>
                 )}
             </ul>
         </nav>

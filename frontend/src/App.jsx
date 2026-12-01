@@ -6,9 +6,8 @@ import Home from "./pages/Home.jsx"
 import Test from "./pages/Test.jsx"
 import Game from "./pages/Game.jsx"
 import Friends from "./pages/Friends.jsx"
-import Signin from "./pages/Signin.jsx"
-import Signup from "./pages/Signup.jsx"
 import Profile from "./pages/Profile.jsx"
+import Auth from "./pages/Auth.jsx"
 
 const RoutingTable = ({ setIsLoggedIn }) => {
     return (
@@ -19,13 +18,8 @@ const RoutingTable = ({ setIsLoggedIn }) => {
             <Route exact path="/Friends" element={<Friends />}></Route>
             <Route
                 exact
-                path="/Signin"
-                element={<Signin onLoginSuccess={() => setIsLoggedIn(true)} />}
-            ></Route>
-            <Route
-                exact
-                path="/Signup"
-                element={<Signup onLoginSuccess={() => setIsLoggedIn(true)} />}
+                path="/Auth"
+                element={<Auth onLoginSuccess={() => setIsLoggedIn(true)} />}
             ></Route>
             <Route exact path="/Profile" element={<Profile />}></Route>
         </Routes>
