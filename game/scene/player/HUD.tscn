@@ -155,7 +155,7 @@ offset_top = -40.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="p2" type="Label" parent="CanvasLayer/Control3" unique_id=1047670907]
+[node name="ninleft" type="Label" parent="CanvasLayer/Control3" unique_id=1047670907]
 layout_mode = 0
 offset_left = -35.0
 offset_top = -33.0
