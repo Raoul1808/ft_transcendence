@@ -13,6 +13,7 @@ use crate::AppState;
 
 pub mod auth;
 mod game;
+mod intra42;
 
 #[derive(Serialize)]
 struct Message {
@@ -40,6 +41,11 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/register", post(auth::register))
         .route("/login", post(auth::login))
         .route("/logout", post(auth::logout))
+        .route("/oauth/42/login", get(intra42::login))
+        .route(
+            "/oauth/42/callback",
+            get(intra42::callback_get).post(intra42::callback),
+        )
         .route("/me", get(auth::me))
         .layer(from_fn(jsonize))
 }
