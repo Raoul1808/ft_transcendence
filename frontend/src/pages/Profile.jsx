@@ -67,13 +67,13 @@ const Profile = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 px-4 flex-1 min-h-0">
                     <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-4/5 relative flex flex-col transform-gpu">
                         <h2 className="text-4xl my-3">Friends</h2>
-                        <div className="overflow-y-auto h-[initial] mb-[10px_!important]">
+                        <div className="overflow-y-auto h-[initial] scrollbar-none rounded-lg p-2 bg-black/25 my-[10px_!important]">
                             <FriendApiFetch compact={true} />
                         </div>
                     </div>
                     <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-4/5 relative flex flex-col transform-gpu">
                         <h2 className="text-4xl my-3">Match History</h2>
-                        <div className="overflow-y-auto h-[initial] mb-[10px_!important]">
+                        <div className="overflow-y-auto h-[initial] scrollbar-none rounded-lg p-2 bg-black/25 my-[10px_!important]">
                             uwu
                         </div>
                     </div>
