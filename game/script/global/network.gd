@@ -129,6 +129,7 @@ func _process(_delta: float) -> void:
 				nin_ins.name = data["name"]
 				Main.nin_id += 1
 				get_tree().current_scene.get_node("nin").add_child(nin_ins)
+				print(nin_ins.name)
 			
 			if (data["type"] == "del_nin"):
 				for child in get_tree().current_scene.get_node("body").get_children():

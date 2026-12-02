@@ -32,6 +32,7 @@ func _process(delta: float) -> void:
 			GlobalEvent.shoot_action.emit(ray2D.get_collision_point())
 			if ("RigidBody2D" == ray2D.get_collider().get_class()):
 				Network.send_text(JSON.stringify({"type":"del_nin", "name": ray2D.get_collider().name}))
+				print(ray2D.get_collider().name)
 				ray2D.get_collider().free()
 	else:
 		GlobalEvent.shoot_action.emit($point.global_position)
