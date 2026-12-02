@@ -54,7 +54,7 @@ pub struct AccountRow {
 
     // TODO: remove dead_code suppression
     #[allow(dead_code)]
-    pub intra_42_id: Option<i64>,
+    pub intra_42_id: Option<i32>,
 }
 
 pub async fn create_account_with_password(
@@ -78,7 +78,7 @@ pub async fn create_account_with_password(
 pub async fn create_account_with_intra_id(
     pool: &PgPool,
     username: &str,
-    intra_42_id: i64,
+    intra_42_id: i32,
 ) -> Result<Option<i64>, sqlx::Error> {
     let row: Option<(i64,)> = sqlx::query_as(
         "INSERT INTO players (username, intra_42_id) VALUES ($1, $2)
@@ -105,7 +105,7 @@ pub async fn find_account_by_username(
 
 pub async fn find_account_by_intra_id(
     pool: &PgPool,
-    intra_42_id: i64,
+    intra_42_id: i32,
 ) -> Result<Option<AccountRow>, sqlx::Error> {
     sqlx::query_as("SELECT * FROM players WHERE intra_42_id = $1")
         .bind(intra_42_id)

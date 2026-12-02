@@ -77,7 +77,7 @@ pub async fn callback(
         .await?;
 
     // TODO: change errors!!!!
-    let user_id = user_info["id"].as_i64().ok_or(crate::Error::NotFound)?;
+    let user_id = user_info["id"].as_i64().ok_or(crate::Error::NotFound)? as i32;
     let login = user_info["login"].as_str().ok_or(crate::Error::NotFound)?;
 
     let account = db::find_account_by_intra_id(&state.db, user_id).await?;
