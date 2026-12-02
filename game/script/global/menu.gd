@@ -33,8 +33,8 @@ func display_map_prev():
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 0):
 			cell.color = Color(0.066, 0.154, 0.061, 1.0)
 		cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-		cell.position.x += 50
-		cell.position.y += 50
+		cell.position.x += 35
+		cell.position.y += 35
 		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
 	
 	
@@ -55,8 +55,8 @@ func display_map_prev():
 			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 3):
 				cell.color = Color(0.554, 0.031, 0.422, 1.0)
 			cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-			cell.position.x += 50
-			cell.position.y += 50
+			cell.position.x += 35
+			cell.position.y += 35
 			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
