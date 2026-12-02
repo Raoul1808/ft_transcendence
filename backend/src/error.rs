@@ -34,6 +34,12 @@ pub enum Error {
 
     #[error("no access token")]
     NoAccessToken,
+
+    #[error("no associated password")]
+    NoPassword,
+
+    #[error("no associated 42 profile")]
+    No42Profile,
 }
 
 impl Error {

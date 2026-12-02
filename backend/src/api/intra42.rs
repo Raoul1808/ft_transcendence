@@ -1,10 +1,19 @@
+use std::sync::Arc;
+
 use axum::{
     Json,
-    extract::Query,
+    extract::{Query, State},
     response::{Html, IntoResponse},
 };
 use serde::Deserialize;
 use serde_json::json;
+use tower_sessions::Session;
+
+use crate::{
+    AppState,
+    auth::{SESSION_USER_KEY, SessionUser},
+    db,
+};
 
 #[inline]
 fn var(name: &str) -> String {
@@ -30,7 +39,11 @@ pub struct Callback {
     code: String,
 }
 
-pub async fn callback(Json(callback): Json<Callback>) -> Result<impl IntoResponse, crate::Error> {
+pub async fn callback(
+    session: Session,
+    State(state): State<Arc<AppState>>,
+    Json(callback): Json<Callback>,
+) -> Result<impl IntoResponse, crate::Error> {
     let Callback { code } = callback;
     let client_id = var("FT_CLIENT_ID");
     let client_secret = var("FT_CLIENT_SECRET");
@@ -63,10 +76,28 @@ pub async fn callback(Json(callback): Json<Callback>) -> Result<impl IntoRespons
         .json()
         .await?;
 
-    // TODO: change error maybe
-    let user_id = user_info["id"].as_u64().ok_or(crate::Error::NotFound)?;
+    // TODO: change errors!!!!
+    let user_id = user_info["id"].as_i64().ok_or(crate::Error::NotFound)?;
+    let login = user_info["login"].as_str().ok_or(crate::Error::NotFound)?;
 
-    // TODO: insert in database
+    let account = db::find_account_by_intra_id(&state.db, user_id).await?;
+    let account = if let Some(account) = account {
+        account
+    } else {
+        db::create_account_with_intra_id(&state.db, login, user_id).await?;
+        db::find_account_by_intra_id(&state.db, user_id)
+            .await?
+            .ok_or(crate::Error::NotFound)?
+    };
 
-    Ok(user_id.to_string())
+    let session_user = SessionUser {
+        id: account.id,
+        username: account.username,
+    };
+
+    session.cycle_id().await?;
+    session
+        .insert(SESSION_USER_KEY, session_user.clone())
+        .await?;
+    Ok(Json(session_user).into_response())
 }

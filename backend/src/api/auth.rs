@@ -12,7 +12,7 @@ use tower_sessions::Session;
 use crate::{
     AppState,
     auth::{SESSION_USER_KEY, SessionUser, current_user, hash_password, verify_password},
-    db,
+    db::{self, AccountRow},
 };
 
 #[derive(Deserialize)]
@@ -37,7 +37,7 @@ pub async fn register(
     let password = creds.password;
     let hash = tokio::task::spawn_blocking(move || hash_password(&password)).await??;
 
-    let res = match db::create_account(&state.db, &username, &hash).await? {
+    let res = match db::create_account_with_password(&state.db, &username, &hash).await? {
         Some(id) => (StatusCode::CREATED, Json(SessionUser { id, username })).into_response(),
         None => (StatusCode::CONFLICT, "username already taken").into_response(),
     };
@@ -49,10 +49,20 @@ pub async fn login(
     session: Session,
     Json(creds): Json<Credentials>,
 ) -> Result<Response, crate::Error> {
-    let account = db::find_account(&state.db, creds.username.trim()).await?;
+    let account = db::find_account_by_username(&state.db, creds.username.trim()).await?;
 
-    let Some((id, username, Some(stored_hash))) = account else {
+    let Some(account) = account else {
         return Err(crate::Error::Unauthorized);
+    };
+
+    let AccountRow {
+        id,
+        username,
+        password_hash,
+        ..
+    } = account;
+    let Some(stored_hash) = password_hash else {
+        return Err(crate::Error::NoPassword);
     };
 
     let password = creds.password;
