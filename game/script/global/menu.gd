@@ -33,8 +33,8 @@ func display_map_prev():
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 0):
 			cell.color = Color(0.066, 0.154, 0.061, 1.0)
 		cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-		cell.position.x += 50
-		cell.position.y += 50
+		cell.position.x += 35
+		cell.position.y += 35
 		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
 	
 	
@@ -52,17 +52,18 @@ func display_map_prev():
 			cell = ColorRect.new()
 			cell.size = Vector2(8, 8)
 			cell.color = Color(0.169, 0.0, 0.917, 1.0)
-			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 1):
+			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 3):
 				cell.color = Color(0.554, 0.031, 0.422, 1.0)
 			cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-			cell.position.x += 50
-			cell.position.y += 50
+			cell.position.x += 35
+			cell.position.y += 35
 			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	display_map_prev()
 	$CanvasLayer/not_client_info/player_connected/TextureRect.material = $CanvasLayer/not_client_info/player_connected/TextureRect.material.duplicate()
 	$CanvasLayer/not_client_info/player_connected/TextureRect.texture = $CanvasLayer/not_client_info/player_connected/TextureRect.texture.duplicate()
+	$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
@@ -116,12 +117,10 @@ func _on_mode_pressed() -> void:
 		mode = "inf"
 	else:
 		mode = "bo3"
+		Main.point_rec = 2
+	$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 	Main.change_mode(true, mode)
 	$CanvasLayer/game_leader/mode.text = "mode: "+Main.game_mode
-
-
-func _on_theme_pressed() -> void:
-	Main.change_theme(true, "spring")
 
 #map setting animation
 func _on_start_mouse_entered() -> void:
@@ -151,16 +150,6 @@ func _on_mode_mouse_exited() -> void:
 	$CanvasLayer/game_leader/mode/AnimatedSprite2D.play("in")
 	$CanvasLayer/game_leader/mode/AnimatedSprite2D.frame = 0
 
-
-func _on_theme_mouse_entered() -> void:
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.frame = 0
-
-
-func _on_theme_mouse_exited() -> void:
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/theme/AnimatedSprite2D.frame = 0
-
 #map animation
 func _on_map_1_mouse_entered() -> void:
 	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("out")
@@ -185,6 +174,16 @@ func _on_forest_2_mouse_entered() -> void:
 func _on_forest_2_mouse_exited() -> void:
 	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
 	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
+
+func _on_nin_mouse_entered() -> void:
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("out")
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
+
+
+func _on_nin_mouse_exited() -> void:
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("in")
+	$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
+
 
 
 func _on_next_pal_pressed() -> void:
@@ -336,3 +335,33 @@ func _on_forest_2_pressed() -> void:
 		"map": "forest2"}
 	))
 	display_map_prev()
+
+
+func _on_pprev_pressed() -> void:
+	if (Main.game_mode == "inf"):
+		Main.point_rec -= 1
+		$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
+		Network.send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+
+
+func _on_pnext_pressed() -> void:
+	if (Main.game_mode == "inf"):
+		Main.point_rec += 1
+		$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
+		Network.send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+
+
+func _on_nin_pressed() -> void:
+	if (Main.nin == true):
+		Main.nin = false
+		Network.client_player_ins.nin_left = 0
+		if (not Network.not_client_player_ins == null):
+			Network.not_client_player_ins.nin_left = 0
+		$CanvasLayer/game_leader/nin.text = "battle-gnom: off"
+	else:
+		Main.nin = true
+		Network.client_player_ins.nin_left = 3
+		if (not Network.not_client_player_ins == null):
+			Network.not_client_player_ins.nin_left = 3
+		$CanvasLayer/game_leader/nin.text = "battle-gnom: on"
+	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))

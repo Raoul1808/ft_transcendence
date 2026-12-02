@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d4dm6uk5v4csx"
-path="res://.godot/imported/hight_map_water_test.png-39d5ce4a0146e99a2eb9c196a2df71dd.ctex"
+uid="uid://ckrd3u6suhkmc"
+path="res://.godot/imported/star_wallpaper.png-e4ffcd07fcb915ecc01172bda63930e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/hight_map_water_test.png"
-dest_files=["res://.godot/imported/hight_map_water_test.png-39d5ce4a0146e99a2eb9c196a2df71dd.ctex"]
+source_file="res://assets/img/star_wallpaper.png"
+dest_files=["res://.godot/imported/star_wallpaper.png-e4ffcd07fcb915ecc01172bda63930e6.ctex"]
 
 [params]
 

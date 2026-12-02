@@ -62,15 +62,18 @@ func interact_with_loot_not_client():
 #spawn nin
 #============================================================================
 
-var nin_left = 3
+@export var nin_left = 0
 
 func spawn_nin():
 	if (nin_left > 0):
 		var nin = load("res://scene/item/nin.tscn")
-		var nin_ins : Area2D = nin.instantiate()
+		var nin_ins : RigidBody2D = nin.instantiate()
 		nin_ins.global_position = global_position
+		nin_ins.name = "nin_" + str(Main.nin_id)
+		Main.nin_id += 1
 		get_tree().current_scene.get_node("nin").add_child(nin_ins)
 		nin_left -=1
+		Network.send_text(JSON.stringify({"type": "nin_spawn","name": nin_ins.name, "pos": [global_position.x, global_position.y]}))
 
 #============================================================================
 #light update
@@ -89,7 +92,6 @@ func toggle_light():
 #============================================================================
 
 func update_skin():
-	print("update_skin")
 	#Network.client_player_ins.get_node("AnimatedSprite2D").
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
@@ -142,7 +144,7 @@ func shoot_particule(pos : Vector2):
 		$GPUParticles2D.process_material.emission_box_extents.x = pos.distance_to(position) / 4# - gap.x
 		$GPUParticles2D.process_material.emission_shape_offset.x = pos.distance_to(position) / 4
 		$GPUParticles2D.amount = pos.distance_to(position) / 8
-		$GPUParticles2D.emitting = true
+		$GPUParticles2D.restart()
 
 func shoot_particule_network(data: Dictionary):
 	var pos : Vector2
@@ -157,7 +159,7 @@ func shoot_particule_network(data: Dictionary):
 	$GPUParticles2D.process_material.emission_shape_offset.x = data["proc_mat_emit_of_x"]
 	$GPUParticles2D.amount = data["amount"]
 	$GPUParticles2D.texture.current_frame = WeaponData.weapon_data[weapon][5]
-	$GPUParticles2D.emitting = true
+	$GPUParticles2D.restart()
 
 func use_weapon():
 	if (weapon != -1):

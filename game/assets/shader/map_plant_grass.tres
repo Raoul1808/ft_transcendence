@@ -1,15 +1,15 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://dp13wgui83q7g"]
 
 [ext_resource type="Shader" uid="uid://bfh1qujb0gdn5" path="res://assets/shader/map_plant_grass.gdshader" id="1_8todn"]
-[ext_resource type="Texture2D" uid="uid://davp2m57rllro" path="res://assets/palette/map/plant_hight_map.png" id="1_i8jmf"]
-[ext_resource type="Texture2D" uid="uid://d3dlklhw5e6qd" path="res://assets/palette/map/palette_plant.png" id="2_8todn"]
+[ext_resource type="Texture2D" uid="uid://s2asyprou8qs" path="res://assets/palette/map/plant_hight_map.png" id="1_i8jmf"]
+[ext_resource type="Texture2D" uid="uid://o3lk6uiheogd" path="res://assets/palette/map/palette_plant.png" id="2_8todn"]
 
 [resource]
 shader = ExtResource("1_8todn")
 shader_parameter/original_palettes = ExtResource("2_8todn")
 shader_parameter/new_palettes = ExtResource("2_8todn")
-shader_parameter/colors_counts = 34
+shader_parameter/colors_counts = 40
 shader_parameter/high_map = ExtResource("1_i8jmf")
 shader_parameter/side = Vector4(0, 0, 0, 0)
-shader_parameter/size = Vector2(128, 192)
+shader_parameter/size = Vector2(128, 224)
 shader_parameter/rotate = Vector3(0, 0, 0)

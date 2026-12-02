@@ -21,9 +21,9 @@ const Home = () => {
     return (
         <div className="rounded-lg self-center flex flex-col justify-between">
             <header>
-                <h1 className="mt-4 text-8xl">Transcendance</h1>
+                <h1 className="mt-4 text-8xl">WizArena</h1>
             </header>
-            <p>Dummy explicative game description</p>
+            <p>A game about wizards shooting each other deep in the forest.</p>
             <GameButton />
         </div>
     )

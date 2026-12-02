@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://cq0i0f4utlwr5"]
+
+[ext_resource type="Script" uid="uid://4qtmai4sotx7" path="res://scene/item/explotion.gd" id="1_6iqmq"]
+[ext_resource type="Texture2D" uid="uid://c872dkn8r64mb" path="res://assets/img/blue_particle.png" id="2_dxpra"]
+
+[sub_resource type="Gradient" id="Gradient_0m6jj"]
+offsets = PackedFloat32Array(0, 0.576, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.9783402, 0.20285356, 3.85046e-07, 1, 1, 1, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_wo8wg"]
+gradient = SubResource("Gradient_0m6jj")
+
+[sub_resource type="Curve" id="Curve_6b1ly"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_0mbny"]
+curve = SubResource("Curve_6b1ly")
+
+[sub_resource type="Curve" id="Curve_oywd8"]
+_data = [Vector2(0, 0.79775286), 0.0, 0.0, 0, 0, Vector2(0.5165563, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_7f5r7"]
+curve = SubResource("Curve_oywd8")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fcnit"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 38.7
+angle_min = -502.9
+angle_max = 129.50002
+direction = Vector3(0, 0, 0)
+spread = 50.0
+initial_velocity_min = -200.0
+initial_velocity_max = 200.0
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_7f5r7")
+color_ramp = SubResource("GradientTexture1D_wo8wg")
+emission_curve = SubResource("CurveTexture_0mbny")
+turbulence_enabled = true
+
+[node name="Explotion" type="Node2D" unique_id=544503117]
+script = ExtResource("1_6iqmq")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=73193587]
+emitting = false
+amount = 50
+texture = ExtResource("2_dxpra")
+one_shot = true
+speed_scale = 2.0
+explosiveness = 1.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_fcnit")
+
+[connection signal="finished" from="GPUParticles2D" to="." method="_on_gpu_particles_2d_finished"]

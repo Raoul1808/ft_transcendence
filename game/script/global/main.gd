@@ -3,10 +3,12 @@ extends Node
 var game_state = "lobby"
 var game_mode = "bo3"
 var night_mode: bool = false
-var theme: String = "spring"
 var p1_point = 0
 var p2_point = 0
-var round = 0
+var Round = 0
+
+var point_rec = 2
+var nin = false
 
 var infinit_time = 0
 
@@ -15,6 +17,8 @@ var map: PackedScene = load("res://scene/map/map.tscn")
 var timer: Timer
 var timer_label
 var can_move = false
+
+var nin_id = 0
 
 func change_theme(b: bool, theme: String):
 	if (b):
@@ -27,6 +31,7 @@ func change_mode(b: bool, mode: String):
 
 func change_night(b: bool, night: bool):
 	night_mode = night
+	Network.client_player_ins.toggle_light()
 	if (b):
 		Network.send_text(JSON.stringify({"type":"change_night", "night": night}))
 
@@ -61,7 +66,9 @@ func end_round(point: int, b: bool):
 	await timer.timeout
 	timer_label.hide()
 	get_tree().current_scene.get_node("map_container").get_node("map").free()
-	if (p1_point == 2 || p2_point == 2):
+	for child in get_tree().current_scene.get_node("nin").get_children():
+		child.free()
+	if (p1_point == point_rec || p2_point == point_rec):
 		end_game(b)
 	else:
 		start_round(b)
@@ -70,7 +77,7 @@ func start_game(b: bool):
 	game_state = "in_game"
 	for child in get_tree().current_scene.get_node("body").get_children():
 		child.free()
-	round = 1
+	Round = 1
 	if (b):
 		Network.send_text(JSON.stringify(
 			{

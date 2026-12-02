@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://mfpu7qdvfo40" path="res://assets/palette/UI/palette_healthbar_2.png" id="4_v1hmg"]
 [ext_resource type="Texture2D" uid="uid://dixy2cc2e26he" path="res://assets/img/heathbar-1-2.png" id="4_yku6q"]
 [ext_resource type="Texture2D" uid="uid://dfmmujx1kk1m0" path="res://assets/palette/UI/palette_healthbar.png" id="5_na530"]
-[ext_resource type="Texture2D" uid="uid://e5pyegmf2yar" path="res://assets/img/nin.png" id="8_v1hmg"]
+[ext_resource type="Texture2D" uid="uid://c7ksnb2kkjbfp" path="res://assets/img/mine.png" id="8_v1hmg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sacm7"]
 shader = ExtResource("3_yku6q")
@@ -22,6 +22,10 @@ colors = PackedColorArray(0.7529412, 0.16078432, 0.21960784, 1, 1, 1, 1, 1)
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_xlll8"]
 gradient = SubResource("Gradient_pqh06")
 width = 128
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o1fny"]
+atlas = ExtResource("8_v1hmg")
+region = Rect2(0, 0, 32, 32)
 
 [node name="HUD" type="Control" unique_id=641997604]
 layout_mode = 3
@@ -151,7 +155,7 @@ offset_top = -40.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="p2" type="Label" parent="CanvasLayer/Control3" unique_id=1047670907]
+[node name="ninleft" type="Label" parent="CanvasLayer/Control3" unique_id=1047670907]
 layout_mode = 0
 offset_left = -35.0
 offset_top = -33.0
@@ -165,10 +169,10 @@ vertical_alignment = 1
 
 [node name="TextureRect" type="TextureRect" parent="CanvasLayer/Control3" unique_id=1842984268]
 layout_mode = 0
-offset_left = -69.0
+offset_left = -73.0
 offset_top = -40.0
-offset_right = -29.0
-texture = ExtResource("8_v1hmg")
+offset_right = -33.0
+texture = SubResource("AtlasTexture_o1fny")
 
 [node name="timer" type="Label" parent="CanvasLayer" unique_id=1184040928]
 anchors_preset = 8

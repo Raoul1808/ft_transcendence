@@ -22,7 +22,7 @@ const Profile = () => {
                 }
             } catch (err) {
                 console.log(err)
-                setError("Profile couldn't loaad, try again later :(")
+                setError("Profile couldn't load, try again later :(")
             } finally {
                 setLoading(false)
             }
@@ -34,13 +34,13 @@ const Profile = () => {
     if (error) return <div>{error}</div>
 
     return (
-        <div className="self-center mx-auto max-w-5xl w-1/1 h-92/100 flex-[0_0_auto] bg-[rgba(0,0,0,0.5)]">
+        <div className="self-center mx-auto max-w-5xl w-1/1 h-[92svh] flex-[0_0_auto] bg-black/50">
             <div className="h-full relative flex flex-col w-1/1">
                 <div className="ppBackground rounded-2xl bg-[url(./src/assets/ducking_wizard.png)] [image-rendering:pixelated] relative bg-cover h-62.5 bg-position-[50%_center]">
                     <div className="bottom-2.5 grid justify-center absolute right-2.5 gap-2.5">
                         <button
                             type="button"
-                            className="items-center shadow-none inline-flex justify-center relative no-underline cursor-pointer h-8 w-8 bg-wizard-purple border-amber-500 border rounded-full"
+                            className="items-center shadow-none inline-flex justify-center relative no-underline cursor-pointer h-8 w-8 bg-wizard-purple border-amber-300 border rounded-full"
                         >
                             <img
                                 className="w-5 h-5 object-contain"
@@ -51,7 +51,7 @@ const Profile = () => {
                     </div>
                 </div>
                 <div className="ppMainInfo flex h-20 items-center p-[0_50px] relative">
-                    <div className="bg-wizard-purple border -mt-12 z-10 border-amber-500 self-start rounded-2xl shadow flex-none h-30 w-30 overflow-hidden transform-gpu">
+                    <div className="bg-wizard-purple border -mt-12 z-10 border-amber-300 self-start rounded-2xl shadow flex-none h-30 w-30 overflow-hidden transform-gpu">
                         <img
                             className="w-full h-full object-cover"
                             src="./src/assets/Wizard.png"
@@ -64,10 +64,18 @@ const Profile = () => {
                         </h1>
                     </div>
                 </div>
-                <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-1/2 relative flex flex-col transform-gpu">
-                    <h2 className="text-4xl my-3">Friends</h2>
-                    <div className="overflow-y-auto h-[initial] mb-[10px_!important]">
-                        <FriendApiFetch />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 px-4 flex-1 min-h-0">
+                    <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-4/5 relative flex flex-col transform-gpu">
+                        <h2 className="text-4xl my-3">Friends</h2>
+                        <div className="overflow-y-auto h-[initial] scrollbar-none rounded-lg p-2 bg-black/25 my-[10px_!important]">
+                            <FriendApiFetch compact={true} />
+                        </div>
+                    </div>
+                    <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-4/5 relative flex flex-col transform-gpu">
+                        <h2 className="text-4xl my-3">Match History</h2>
+                        <div className="overflow-y-auto h-[initial] scrollbar-none rounded-lg p-2 bg-black/25 my-[10px_!important]">
+                            uwu
+                        </div>
                     </div>
                 </div>
             </div>

@@ -73,7 +73,7 @@ const Game = () => {
     return (
         <div className="flex w-full h-[92svh]">
             <GameFrame username={username} />
-            <div className="flex flex-col h-1/1 w-1/4 bg-[rgba(0,0,0,0.75)] rounded border border-amber-300 text-white">
+            <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
                 <div className="p-3 text-center text-2xl"> Chat </div>
 
                 <div className="flex-1 overflow-y-auto p-3 flex flex-col scrollbar-none">
@@ -109,7 +109,7 @@ const Game = () => {
                     <button
                         type="submit"
                         disabled={!username}
-                        className="px-3 py-2 rounded-lg border border-amber-300 hover:bg-[rgba(0,0,0,0.5)] hover:cursor-pointer"
+                        className="px-3 py-2 rounded-lg border border-amber-300 hover:bg-black/50 hover:cursor-pointer"
                     >
                         <img
                             src="./src/assets/arrow.png"

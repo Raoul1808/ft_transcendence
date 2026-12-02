@@ -12,17 +12,17 @@ uniform vec3 rotate;
 
 void vertex() {
 	// Called for every vertex the material is visible on.
-	int seed = int((UV.y * 192.0) / 32.0) + int((UV.x * 128.0) / 32.0);
+	int seed = int((UV.y * size.y) / 32.0) + int((UV.x * size.x) / 32.0);
 	float balence = cos(TIME + float(seed));
 	//int((UV.y * 192.0) / 32);
-	VERTEX.x += balence * ((32.0 - float(int(UV.y * 192.0) % 32)) / 4.0);
+	VERTEX.x += balence * ((32.0 - float(int(UV.y * size.y) % 32)) / 4.0);
 }
 
 void fragment() {
 	// Called for every pixel the material is visible on.
 	//COLOR = vec4(normal_map(original_palettes, high_map, colors_counts, COLOR, UV, side, size, rotate), COLOR[3]);
-	COLOR = swap(original_palettes, new_palettes, colors_counts, COLOR);
 	NORMAL_MAP = normal_map(original_palettes, high_map, colors_counts, COLOR, UV, side, size, rotate);
+	COLOR = swap(original_palettes, new_palettes, colors_counts, COLOR);
 }
 
 //void light() {

@@ -1,22 +1,66 @@
 [gd_scene format=3 uid="uid://4xxesuamodr2"]
 
 [ext_resource type="Script" uid="uid://b3y6pf2rwvmqa" path="res://script/player/nin.gd" id="1_o1fny"]
-[ext_resource type="Texture2D" uid="uid://e5pyegmf2yar" path="res://assets/img/nin.png" id="1_vm8br"]
+[ext_resource type="Texture2D" uid="uid://c7ksnb2kkjbfp" path="res://assets/img/mine.png" id="2_o1fny"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_2m5q5"]
 radius = 16.0
 
-[node name="nin" type="Area2D" unique_id=575329872]
+[sub_resource type="AtlasTexture" id="AtlasTexture_tj8dq"]
+atlas = ExtResource("2_o1fny")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3ilgj"]
+atlas = ExtResource("2_o1fny")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bcjoy"]
+atlas = ExtResource("2_o1fny")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gidcy"]
+atlas = ExtResource("2_o1fny")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2m5q5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tj8dq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3ilgj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bcjoy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gidcy")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 3.0
+}]
+
+[node name="nin" type="RigidBody2D" unique_id=1337454433]
+collision_layer = 16
+collision_mask = 16
+gravity_scale = 0.0
 script = ExtResource("1_o1fny")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2068170389]
 shape = SubResource("CircleShape2D_2m5q5")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1614388426]
-texture = ExtResource("1_vm8br")
-
 [node name="Timer" type="Timer" parent="." unique_id=105112250]
 wait_time = 2.0
 
-[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[node name="Area2D" type="Area2D" parent="." unique_id=59644228]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=555227651]
+shape = SubResource("CircleShape2D_2m5q5")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=642351822]
+sprite_frames = SubResource("SpriteFrames_2m5q5")
+
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

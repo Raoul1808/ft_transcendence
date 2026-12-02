@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 
-export const FriendApiFetch = () => {
+export const FriendApiFetch = ({ compact = false }) => {
     const [items, setItems] = useState([])
     const [isLoaded, setIsLoaded] = useState(false)
 
@@ -20,6 +20,30 @@ export const FriendApiFetch = () => {
         )
     }
 
+    if (compact) {
+        return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {items.map((item) => (
+                    <div
+                        key={item.id}
+                        className="flex items-center gap-3 p-2.5 bg-black/40 border border-amber-300 rounded-lg transition"
+                    >
+                        <img
+                            src="./src/assets/Wizard.png"
+                            alt=""
+                            className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple"
+                        />
+                        <div className="min-w-0 flex-1">
+                            <p className="font-bold text-white truncate">
+                                {item.username}
+                            </p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        )
+    }
+
     return (
         <div className="m-0.5 grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] justify-self-center min-w-6/10">
             {items.map((item) => (
@@ -27,7 +51,7 @@ export const FriendApiFetch = () => {
                     className="UserCard border border-amber-300 rounded-lg inline-block h-30 relative w-1/1"
                     key={item.id}
                 >
-                    <a
+                    <div
                         className="left-0 top-0 absolute h-auto bg-black"
                         href="/Profile"
                     >
@@ -36,14 +60,14 @@ export const FriendApiFetch = () => {
                             src="./src/assets/ducking_wizard.png"
                             alt=""
                         />
-                    </a>
+                    </div>
                     <div className="flex flex-col h-1/1 justify-between pointer-events-none relative no-underline">
                         <div className="grid grid-cols-[minmax(min-content,auto)_1fr]">
                             <div className="items-center flex h-(--avatar-size)">
                                 <img src="./src/assets/Wizard.png" alt="" />
                             </div>
                         </div>
-                        <div className="flex items-center justify-center h-(--avatar-size) bg-[rgba(0,0,0,0.5)]">
+                        <div className="flex items-center justify-center h-(--avatar-size) bg-black/50">
                             <div className="items-center flex flex-wrap font-bold justify-self-center self-center text-white">
                                 {" "}
                                 {item.username}{" "}
