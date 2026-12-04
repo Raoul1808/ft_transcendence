@@ -53,7 +53,14 @@ function App() {
         <div className="flex flex-col border-box min-h-svh h-svh">
             <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
             <RoutingTable setIsLoggedIn={setIsLoggedIn} />
-            <ToastContainer position="bottom-right" autoClose="" theme="dark" />
+            <ToastContainer
+                position="bottom-right"
+                autoClose={3000}
+                hideProgressBar={false}
+                closeOnClick
+                pauseOnHover
+                toastClassName="!bg-wizard-purple !text-white border border-amber-300 rounded-lg shadow-lg !font-kiwi-soda"
+                />
         </div>
     )
 }

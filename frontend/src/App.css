@@ -5,3 +5,7 @@
     --card-item-spacing: 10px;
     overflow: hidden;
 }
+
+.Toastify__progress-bar {
+    background: #fcd34d !important;
+}
