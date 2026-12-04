@@ -69,10 +69,10 @@ shader_parameter/original_palettes = ExtResource("4_frf2m")
 shader_parameter/new_palettes = ExtResource("4_frf2m")
 shader_parameter/colors_counts = 12
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wiykp"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b5xf3"]
 shader = ExtResource("3_t8b78")
 shader_parameter/original_palettes = ExtResource("4_frf2m")
-shader_parameter/new_palettes = ExtResource("4_pdutf")
+shader_parameter/new_palettes = ExtResource("4_frf2m")
 shader_parameter/colors_counts = 12
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wiykp"]
@@ -139,6 +139,12 @@ shader_parameter/colors_counts = 8
 [sub_resource type="AtlasTexture" id="AtlasTexture_txlge"]
 atlas = ExtResource("2_vyxmg")
 region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wiykp"]
+shader = ExtResource("3_t8b78")
+shader_parameter/original_palettes = ExtResource("4_frf2m")
+shader_parameter/new_palettes = ExtResource("4_pdutf")
+shader_parameter/colors_counts = 12
 
 [node name="menu" type="Control" unique_id=1183571336]
 layout_mode = 3
@@ -410,7 +416,7 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("1_flhli")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/point_selector/pprev" unique_id=1310240272]
-material = SubResource("ShaderMaterial_wiykp")
+material = SubResource("ShaderMaterial_b5xf3")
 sprite_frames = SubResource("SpriteFrames_pqh06")
 animation = &"out"
 centered = false
@@ -430,7 +436,7 @@ grow_horizontal = 0
 grow_vertical = 2
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/point_selector/pnext" unique_id=1388183050]
-material = SubResource("ShaderMaterial_wiykp")
+material = SubResource("ShaderMaterial_b5xf3")
 sprite_frames = SubResource("SpriteFrames_pqh06")
 animation = &"out"
 centered = false
@@ -753,7 +759,11 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/mode" to="." method="_on_mode_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/mode" to="." method="_on_mode_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/mode" to="." method="_on_mode_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/game_leader/point_selector/pprev" to="." method="_on_pprev_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/game_leader/point_selector/pprev" to="." method="_on_pprev_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/point_selector/pprev" to="." method="_on_pprev_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/client_info/prev" to="." method="_on_prev_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/client_info/prev" to="." method="_on_prev_mouse_exited"]

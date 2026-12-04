@@ -29,9 +29,9 @@ func display_map_prev():
 	for t in range(2, Main.map.get_state().get_node_property_value(id_node, id_property).size(), 12):
 		cell = ColorRect.new()
 		cell.size = Vector2(8, 8)
-		cell.color = Color(0.155, 0.377, 0.092, 1.0)
+		cell.color = Color("1f773eff")
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 0):
-			cell.color = Color(0.066, 0.154, 0.061, 1.0)
+			cell.color = Color("0d3f42ff")
 		cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
 		cell.position.x += 35
 		cell.position.y += 35
@@ -51,9 +51,9 @@ func display_map_prev():
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 1):
 			cell = ColorRect.new()
 			cell.size = Vector2(8, 8)
-			cell.color = Color(0.169, 0.0, 0.917, 1.0)
+			cell.color = Color("2a57c9ff")
 			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 3):
-				cell.color = Color(0.554, 0.031, 0.422, 1.0)
+				cell.color = Color("b15ae8ff")
 			cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
 			cell.position.x += 35
 			cell.position.y += 35
@@ -97,6 +97,10 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/client_info/next/AnimatedSprite2D.pause()
 	if ($CanvasLayer/client_info/prev/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/client_info/prev/AnimatedSprite2D.pause()
+	if ($CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.frame == 2):
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.pause()
+	if ($CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame == 2):
+		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.pause()
 
 func _on_start_pressed() -> void:
 	Main.start_game(true)
@@ -307,6 +311,27 @@ func _on_prev_mouse_exited() -> void:
 	$CanvasLayer/client_info/prev/AnimatedSprite2D.play("in")
 	$CanvasLayer/client_info/prev/AnimatedSprite2D.frame = 0
 
+
+func _on_pprev_mouse_entered() -> void:
+	$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.play("out")
+	$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.frame = 0
+	
+
+func _on_pprev_mouse_exited() -> void:
+	$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.play("in")
+	$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.frame = 0
+
+
+func _on_pnext_mouse_entered() -> void:
+	$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.play("out")
+	$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame = 0
+
+
+func _on_pnext_mouse_exited() -> void:
+	$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.play("in")
+	$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame = 0
+
+
 #==============================================
 #map select
 #==============================================
@@ -340,6 +365,8 @@ func _on_forest_2_pressed() -> void:
 func _on_pprev_pressed() -> void:
 	if (Main.game_mode == "inf"):
 		Main.point_rec -= 1
+		if (Main.point_rec <= 0):
+			Main.point_rec = 1
 		$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 		Network.send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
 
