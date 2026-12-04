@@ -15,9 +15,11 @@ func _process(_delta: float) -> void:
 	
 	healt = Network.client_player_ins.healt
 	#var val : String = Network.client_player_ins.nin_left
-	#tes.]
+	#tes.
 	if (Network.client_player_ins.nin_left == 0):
 		$CanvasLayer/Control3.hide()
+	else:
+		$CanvasLayer/Control3.show()
 	$CanvasLayer/Control3/ninleft.text = "x" + type_convert(Network.client_player_ins.nin_left, TYPE_STRING)
 	$CanvasLayer/Control2/healthbar.material.set_shader_parameter("health", healt)
 	$CanvasLayer/Control/client_point.text = str(Main.p1_point)
