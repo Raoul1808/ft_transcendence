@@ -200,7 +200,7 @@ const Auth = ({ onLoginSuccess }) => {
 
             <button
                 type="button"
-                onClick={() => handle42Login()}
+                onClick={handle42Login}
                 className="w-80 py-3 px-4 bg-black text-white border-amber-300 border font-bold rounded-lg text-lg cursor-pointer hover:bg-gray-600 transition"
             >
                 Continue with 42
