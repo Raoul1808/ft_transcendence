@@ -95,7 +95,9 @@ func update_skin():
 	#Network.client_player_ins.get_node("AnimatedSprite2D").
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	self.get_node("AnimatedSprite2D").material.set_shader_parameter("normalmap", load(PlayerSkin.player_skin[player_skin_id][2]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
+	self.get_node("AnimatedSprite2D").material.set_shader_parameter("size", PlayerSkin.player_skin[player_skin_id][3] / 2.0)
 
 #============================================================================
 #weapon management

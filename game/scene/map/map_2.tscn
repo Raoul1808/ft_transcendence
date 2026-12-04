@@ -944,11 +944,11 @@ pattern_0 = SubResource("TileMapPattern_7e1d4")
 shader = ExtResource("28_gdie7")
 shader_parameter/original_palettes = ExtResource("29_144pg")
 shader_parameter/new_palettes = ExtResource("29_144pg")
-shader_parameter/colors_counts = 34
+shader_parameter/colors_counts = 40
 shader_parameter/normalmap = ExtResource("30_7uwar")
 shader_parameter/screenUV = false
 shader_parameter/side = Vector4(0, 0, 0, 0)
-shader_parameter/size = Vector2(128, 192)
+shader_parameter/size = Vector2(128, 224)
 shader_parameter/rotate = Vector3(0, 0, 0)
 shader_parameter/tilesize = Vector2(32, 32)
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xblgitniscvw"
-path="res://.godot/imported/playerlight.png-fa3f0dea98f6e3b00fd68e2d411da3b8.ctex"
+uid="uid://ct400aa1wsqnx"
+path="res://.godot/imported/mage_hight_map.png-579cb82972c312452e382a4a92306a79.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/playerlight.png"
-dest_files=["res://.godot/imported/playerlight.png-fa3f0dea98f6e3b00fd68e2d411da3b8.ctex"]
+source_file="res://assets/img/mage_hight_map.png"
+dest_files=["res://.godot/imported/mage_hight_map.png-579cb82972c312452e382a4a92306a79.ctex"]
 
 [params]
 

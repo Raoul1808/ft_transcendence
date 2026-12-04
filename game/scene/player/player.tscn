@@ -42,8 +42,6 @@ polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15, -15, 15, -15, -15)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_utu6x"]
 shader = ExtResource("3_p3aiu")
 shader_parameter/original_palettes = ExtResource("4_f5r2w")
-shader_parameter/new_palettes = ExtResource("4_f5r2w")
-shader_parameter/colors_counts = 8
 shader_parameter/normalmap = ExtResource("4_oen5c")
 shader_parameter/size = Vector2(96, 32)
 shader_parameter/tilesize = Vector2(32, 32)
