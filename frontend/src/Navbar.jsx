@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
 
 const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navigate = useNavigate()
@@ -9,13 +10,14 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
                 method: "POST",
                 credentials: "include",
             })
+            toast.success("You're logged out!")
         } catch (err) {
             console.log("Logout failed:", err)
+            toast.error("Logout failed, try again")
         }
 
         setIsLoggedIn(false)
         navigate("/Auth")
-        alert("You're logged out!")
     }
 
     return (
