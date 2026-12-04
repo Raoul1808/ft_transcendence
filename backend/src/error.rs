@@ -28,6 +28,18 @@ pub enum Error {
 
     #[error("tower session error")]
     Session(#[from] tower_sessions::session::Error),
+
+    #[error("reqwest error")]
+    Reqwest(#[from] reqwest::Error),
+
+    #[error("no access token")]
+    NoAccessToken,
+
+    #[error("no associated password")]
+    NoPassword,
+
+    #[error("no associated 42 profile")]
+    No42Profile,
 }
 
 impl Error {
@@ -55,6 +67,9 @@ impl IntoResponse for Error {
                 tracing::error!("{e}");
             }
             Self::Session(e) => {
+                tracing::error!("{e}");
+            }
+            Self::Reqwest(e) => {
                 tracing::error!("{e}");
             }
             _ => {}

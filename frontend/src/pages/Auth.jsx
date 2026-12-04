@@ -107,6 +107,12 @@ const Auth = ({ onLoginSuccess }) => {
         }
     }
 
+    const handle42Login = async () => {
+        await fetch("/api/oauth/42/login")
+            .then((res) => res.json())
+            .then((res) => (window.location.href = res.url))
+    }
+
     return (
         <div className="flex flex-col items-center justify-center flex-1">
             <h1 className="text-5xl mb-6">
@@ -194,7 +200,7 @@ const Auth = ({ onLoginSuccess }) => {
 
             <button
                 type="button"
-                onClick={() => alert("3rd party auth coming soon!")}
+                onClick={handle42Login}
                 className="w-80 py-3 px-4 bg-black text-white border-amber-300 border font-bold rounded-lg text-lg cursor-pointer hover:bg-gray-600 transition"
             >
                 Continue with 42
