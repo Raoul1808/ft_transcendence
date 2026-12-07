@@ -9,7 +9,6 @@ func update_player_info():
 
 func display_map_prev():
 	var cell
-	var i = 2
 	var id_property = 0
 	var id_node = 0
 	var max_x : float = 0.0
