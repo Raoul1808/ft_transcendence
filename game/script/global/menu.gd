@@ -8,11 +8,13 @@ func update_player_info():
 	$CanvasLayer/not_client_info/player_connected/player_name.text = Network.not_client_player_ins.username
 
 func display_map_prev():
-	var cell;
+	var cell
 	var i = 2
-	var id_property = 0;
-	var id_node = 0;
-	for clear in get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_children():
+	var id_property = 0
+	var id_node = 0
+	var max_x : float = 0.0
+	var max_y : float = 0.0
+	for clear in get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_node("map_pos").get_children():
 		clear.free()
 	for id in Main.map.get_state().get_node_count():
 		id_node = id
@@ -33,9 +35,11 @@ func display_map_prev():
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 0):
 			cell.color = Color("0d3f42ff")
 		cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-		cell.position.x += 35
-		cell.position.y += 35
-		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
+		if (cell.position.x > max_x):
+			max_x = cell.position.x
+		if (cell.position.y > max_y):
+			max_y = cell.position.y
+		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_node("map_pos").add_child(cell)
 	
 	
 	for id in Main.map.get_state().get_node_count():
@@ -55,9 +59,10 @@ func display_map_prev():
 			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 3):
 				cell.color = Color("b15ae8ff")
 			cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-			cell.position.x += 35
-			cell.position.y += 35
-			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
+			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_node("map_pos").add_child(cell)
+
+	$CanvasLayer/game_leader/map_select/map_preview/map_pos.position.x = ($CanvasLayer/game_leader/map_select/map_preview.size.x - max_x) / 2.0
+	$CanvasLayer/game_leader/map_select/map_preview/map_pos.position.y = ($CanvasLayer/game_leader/map_select/map_preview.size.y - max_y) / 2.0
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	display_map_prev()

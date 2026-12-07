@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" uid="uid://btrepff1y83ma" path="res://assets/font/KiwiSoda.ttf" id="1_flhli"]
 [ext_resource type="Texture2D" uid="uid://ckrd3u6suhkmc" path="res://assets/img/star_wallpaper.png" id="2_b5xf3"]
 [ext_resource type="Texture2D" uid="uid://iqmyals4g0lj" path="res://assets/img/wizard.png" id="2_vyxmg"]
+[ext_resource type="Texture2D" uid="uid://drfv4fhfbhmga" path="res://assets/img/title.png" id="3_0qjki"]
 [ext_resource type="Texture2D" uid="uid://d10d4qlmoi7qs" path="res://assets/img/panel.png" id="3_b5xf3"]
 [ext_resource type="Texture2D" uid="uid://dsky86ep17jm7" path="res://assets/img/button.png" id="3_u82at"]
 [ext_resource type="Shader" uid="uid://duab7l8wf8vb1" path="res://assets/shader/palette_swap.tres" id="5_0qjki"]
@@ -181,6 +182,17 @@ grow_vertical = 2
 texture = ExtResource("2_b5xf3")
 stretch_mode = 1
 
+[node name="TextureRect2" type="TextureRect" parent="CanvasLayer" unique_id=692985954]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -304.0
+offset_right = 304.0
+offset_bottom = 237.0
+grow_horizontal = 2
+texture = ExtResource("3_0qjki")
+stretch_mode = 5
+
 [node name="game_leader" type="Control" parent="CanvasLayer" unique_id=2124292821]
 layout_mode = 3
 anchors_preset = 15
@@ -267,6 +279,11 @@ patch_margin_left = 32
 patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
+
+[node name="map_pos" type="Control" parent="CanvasLayer/game_leader/map_select/map_preview" unique_id=118235743]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
 
 [node name="forest2" type="Button" parent="CanvasLayer/game_leader/map_select" unique_id=1282396308]
 z_index = 1
