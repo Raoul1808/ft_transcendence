@@ -18,15 +18,15 @@ const Settings = () => {
                             alt=""
                             className="w-24 h-24 rounded-xl border border-amber-300 object-cover bg-black/40"
                         />
-                        <div className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300">
+                        <button
+                            className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300"
+                            type="button"
+                            onClick={() => {
+                                toast.error("Coming soon")
+                            }}
+                        >
                             Change Avatar
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    toast.error("Coming soon")
-                                }}
-                            ></button>
-                        </div>
+                        </button>
                     </div>
                     <div className="flex-1 w-full flex flex-col mt-2 items-center gap-2">
                         <img
@@ -34,15 +34,15 @@ const Settings = () => {
                             alt=""
                             className="w-150 h-24 rounded-xl border border-amber-300 object-cover bg-black/40"
                         />
-                        <div className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300">
+                        <button
+                            className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300"
+                            type="button"
+                            onClick={() => {
+                                toast.error("Coming soon")
+                            }}
+                        >
                             Change Banner
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    toast.error("Coming soon")
-                                }}
-                            ></button>
-                        </div>
+                        </button>
                     </div>
                 </div>
 
