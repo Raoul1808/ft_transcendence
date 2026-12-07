@@ -31,7 +31,7 @@ const Callback = ({ onLoginSuccess }) => {
             return
         }
         if (onLoginSuccess) onLoginSuccess()
-        navigate("/")
+        navigate("/Profile")
     }
 
     // biome-ignore lint: no dependency
