@@ -46,15 +46,25 @@ async fn upsert_player(conn: &mut PgConnection, username: &str) -> Result<i64, s
     Ok(id)
 }
 
-pub async fn create_account(
+#[derive(sqlx::FromRow)]
+pub struct AccountRow {
+    pub id: i64,
+    pub username: String,
+    pub password_hash: Option<String>,
+
+    // TODO: remove dead_code suppression
+    #[allow(dead_code)]
+    pub intra_42_id: Option<i32>,
+}
+
+pub async fn create_account_with_password(
     pool: &PgPool,
     username: &str,
     password_hash: &str,
 ) -> Result<Option<i64>, sqlx::Error> {
     let row: Option<(i64,)> = sqlx::query_as(
         "INSERT INTO players (username, password_hash) VALUES ($1, $2)
-         ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash
-         WHERE players.password_hash IS NULL
+         ON CONFLICT (username) DO NOTHING
          RETURNING id",
     )
     .bind(username)
@@ -64,12 +74,77 @@ pub async fn create_account(
     Ok(row.map(|(id,)| id))
 }
 
-pub async fn find_account(
+pub async fn create_account_with_intra_id(
     pool: &PgPool,
     username: &str,
-) -> Result<Option<(i64, String, Option<String>)>, sqlx::Error> {
-    sqlx::query_as("SELECT id, username, password_hash FROM players WHERE username = $1")
+    intra_42_id: i32,
+) -> Result<Option<i64>, sqlx::Error> {
+    let row: Option<(i64,)> = sqlx::query_as(
+        "INSERT INTO players (username, intra_42_id) VALUES ($1, $2)
+        ON CONFLICT (username) DO NOTHING
+        RETURNING id",
+    )
+    .bind(username)
+    .bind(intra_42_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(|(id,)| id))
+}
+
+pub async fn find_account_by_id(pool: &PgPool, id: i64) -> Result<Option<AccountRow>, sqlx::Error> {
+    sqlx::query_as("SELECT * FROM players WHERE id = $1")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+}
+
+pub fn is_unique_violation(e: &sqlx::Error) -> bool {
+    matches!(e, sqlx::Error::Database(db) if db.code().as_deref() == Some("23505"))
+}
+
+pub async fn rename_player(
+    pool: &PgPool,
+    user_id: i64,
+    new_username: &str,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query("UPDATE players SET username = $2 WHERE id = $1")
+        .bind(user_id)
+        .bind(new_username)
+        .execute(pool)
+        .await?;
+    Ok(res.rows_affected() == 1)
+}
+
+pub async fn find_account_by_username(
+    pool: &PgPool,
+    username: &str,
+) -> Result<Option<AccountRow>, sqlx::Error> {
+    sqlx::query_as("SELECT * FROM players WHERE username = $1")
         .bind(username)
+        .fetch_optional(pool)
+        .await
+}
+
+pub async fn link_intra_id(
+    pool: &PgPool,
+    user_id: i64,
+    intra_42_id: i32,
+) -> Result<bool, sqlx::Error> {
+    let res =
+        sqlx::query("UPDATE players SET intra_42_id = $2 WHERE id = $1 AND intra_42_id IS NULL")
+            .bind(user_id)
+            .bind(intra_42_id)
+            .execute(pool)
+            .await?;
+    Ok(res.rows_affected() == 1)
+}
+
+pub async fn find_account_by_intra_id(
+    pool: &PgPool,
+    intra_42_id: i32,
+) -> Result<Option<AccountRow>, sqlx::Error> {
+    sqlx::query_as("SELECT * FROM players WHERE intra_42_id = $1")
+        .bind(intra_42_id)
         .fetch_optional(pool)
         .await
 }

@@ -5,7 +5,7 @@ use axum::{
     extract::Request,
     middleware::{Next, from_fn},
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use serde::Serialize;
 
@@ -13,6 +13,7 @@ use crate::AppState;
 
 pub mod auth;
 mod game;
+mod intra42;
 
 #[derive(Serialize)]
 struct Message {
@@ -40,6 +41,14 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/register", post(auth::register))
         .route("/login", post(auth::login))
         .route("/logout", post(auth::logout))
+        .route("/oauth/42/login", get(intra42::login))
+        .route(
+            "/oauth/42/callback",
+            get(intra42::callback_get).post(intra42::callback),
+        )
+        .route("/oauth/42/link", post(intra42::link))
+        .route("/oauth/42/complete", post(intra42::complete))
         .route("/me", get(auth::me))
+        .route("/me/username", put(auth::update_username))
         .layer(from_fn(jsonize))
 }
