@@ -2291,7 +2291,7 @@ visible = false
 
 [node name="mapcenter" type="Node2D" parent="." unique_id=1748405899]
 visible = false
-position = Vector2(544, 672)
+position = Vector2(1824, 800)
 
 [node name="lightwall" type="PointLight2D" parent="mapcenter" unique_id=650258112]
 scale = Vector2(2, 2)
