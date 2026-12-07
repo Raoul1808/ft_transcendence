@@ -3,31 +3,74 @@ use std::sync::Arc;
 use axum::{
     Json,
     extract::{Query, State},
-    response::{Html, IntoResponse},
+    http::StatusCode,
+    response::{Html, IntoResponse, Response},
 };
 use serde::Deserialize;
 use serde_json::json;
 use tower_sessions::Session;
 
+use super::auth::validate_username;
 use crate::{
     AppState,
-    auth::{SESSION_USER_KEY, SessionUser},
+    auth::{SESSION_USER_KEY, SessionUser, current_user},
     db,
 };
+
+const PENDING_INTRA_KEY: &str = "pending_intra_id";
+const MODE_KEY: &str = "oauth_mode";
+const MODE_LINK: &str = "link";
 
 #[inline]
 fn var(name: &str) -> String {
     std::env::var(name).unwrap()
 }
 
-pub async fn login() -> impl IntoResponse {
+fn authorize_url() -> String {
     let client_id = var("FT_CLIENT_ID");
     let redirect_url = var("FT_REDIRECT_URL");
-    let auth_url = format!(
+    format!(
         "https://api.intra.42.fr/oauth/authorize?client_id={}&redirect_uri={}&response_type=code",
         client_id, redirect_url
-    );
-    Json(json!({"url": auth_url}))
+    )
+}
+
+pub async fn login(session: Session) -> impl IntoResponse {
+    let _ = session.remove::<String>(MODE_KEY).await;
+    Json(json!({"url": authorize_url()}))
+}
+
+pub async fn link(session: Session) -> Result<Response, crate::Error> {
+    current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    session.insert(MODE_KEY, MODE_LINK).await?;
+    Ok(Json(json!({"url": authorize_url()})).into_response())
+}
+
+pub async fn link_account(
+    state: &AppState,
+    session: &Session,
+    intra_id: i32,
+) -> Result<Response, crate::Error> {
+    let me = current_user(session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+
+    if let Some(owner) = db::find_account_by_intra_id(&state.db, intra_id).await? {
+        return if owner.id == me.id {
+            Ok(Json(me).into_response())
+        } else {
+            Err(crate::Error::IntraTaken)
+        };
+    }
+
+    match db::link_intra_id(&state.db, me.id, intra_id).await {
+        Ok(true) => Ok(Json(me).into_response()),
+        Ok(false) => Err(crate::Error::AlreadyLinked),
+        Err(e) if db::is_unique_violation(&e) => Err(crate::Error::IntraTaken),
+        Err(e) => Err(e.into()),
+    }
 }
 
 pub async fn callback_get(Query(callback): Query<Callback>) -> impl IntoResponse {
@@ -45,6 +88,7 @@ pub async fn callback(
     Json(callback): Json<Callback>,
 ) -> Result<impl IntoResponse, crate::Error> {
     let Callback { code } = callback;
+    let linking = session.remove::<String>(MODE_KEY).await?.as_deref() == Some(MODE_LINK);
     let client_id = var("FT_CLIENT_ID");
     let client_secret = var("FT_CLIENT_SECRET");
     let redirect_url = var("FT_REDIRECT_URL");
@@ -78,16 +122,14 @@ pub async fn callback(
 
     // TODO: change errors!!!!
     let user_id = user_info["id"].as_i64().ok_or(crate::Error::NotFound)? as i32;
-    let login = user_info["login"].as_str().ok_or(crate::Error::NotFound)?;
 
-    let account = db::find_account_by_intra_id(&state.db, user_id).await?;
-    let account = if let Some(account) = account {
-        account
-    } else {
-        db::create_account_with_intra_id(&state.db, login, user_id).await?;
-        db::find_account_by_intra_id(&state.db, user_id)
-            .await?
-            .ok_or(crate::Error::NotFound)?
+    if linking {
+        return link_account(&state, &session, user_id).await;
+    }
+
+    let Some(account) = db::find_account_by_intra_id(&state.db, user_id).await? else {
+        session.insert(PENDING_INTRA_KEY, user_id).await?;
+        return Ok((StatusCode::ACCEPTED, Json(json!({"needs_username": true}))).into_response());
     };
 
     let session_user = SessionUser {
@@ -100,4 +142,34 @@ pub async fn callback(
         .insert(SESSION_USER_KEY, session_user.clone())
         .await?;
     Ok(Json(session_user).into_response())
+}
+
+#[derive(Deserialize)]
+pub struct Complete {
+    username: String,
+}
+
+pub async fn complete(
+    session: Session,
+    State(state): State<Arc<AppState>>,
+    Json(body): Json<Complete>,
+) -> Result<Response, crate::Error> {
+    let intra_id: i32 = session
+        .get(PENDING_INTRA_KEY)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+    let username = validate_username(&body.username)?;
+
+    let id = match db::create_account_with_intra_id(&state.db, &username, intra_id).await {
+        Ok(Some(id)) => id,
+        Ok(None) => return Err(crate::Error::UsernameTaken),
+        Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::IntraTaken),
+        Err(e) => return Err(e.into()),
+    };
+
+    session.remove::<i32>(PENDING_INTRA_KEY).await?;
+    session.cycle_id().await?;
+    let user = SessionUser { id, username };
+    session.insert(SESSION_USER_KEY, user.clone()).await?;
+    Ok((StatusCode::CREATED, Json(user)).into_response())
 }

@@ -40,6 +40,18 @@ pub enum Error {
 
     #[error("no associated 42 profile")]
     No42Profile,
+
+    #[error("username already taken")]
+    UsernameTaken,
+
+    #[error("wrong password")]
+    WrongPassword,
+
+    #[error("this 42 account is linked to another player")]
+    IntraTaken,
+
+    #[error("this account is already linked to a 42 account")]
+    AlreadyLinked,
 }
 
 impl Error {
@@ -48,6 +60,8 @@ impl Error {
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::InvalidUsernameLength | Self::InvalidPasswordLength => StatusCode::BAD_REQUEST,
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
+            Self::UsernameTaken | Self::IntraTaken | Self::AlreadyLinked => StatusCode::CONFLICT,
+            Self::WrongPassword => StatusCode::FORBIDDEN,
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }

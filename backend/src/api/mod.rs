@@ -5,7 +5,7 @@ use axum::{
     extract::Request,
     middleware::{Next, from_fn},
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::{get, post, put},
 };
 use serde::Serialize;
 
@@ -46,6 +46,9 @@ pub fn build_router() -> Router<Arc<AppState>> {
             "/oauth/42/callback",
             get(intra42::callback_get).post(intra42::callback),
         )
+        .route("/oauth/42/link", post(intra42::link))
+        .route("/oauth/42/complete", post(intra42::complete))
         .route("/me", get(auth::me))
+        .route("/me/username", put(auth::update_username))
         .layer(from_fn(jsonize))
 }

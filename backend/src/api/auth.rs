@@ -12,6 +12,7 @@ use tower_sessions::Session;
 use crate::{
     AppState,
     auth::{SESSION_USER_KEY, SessionUser, current_user, hash_password, verify_password},
+    cache,
     db::{self, AccountRow},
 };
 
@@ -21,14 +22,19 @@ pub struct Credentials {
     password: String,
 }
 
+pub fn validate_username(raw: &str) -> Result<String, crate::Error> {
+    let username = raw.trim().to_string();
+    if username.is_empty() || username.chars().count() > 32 {
+        return Err(crate::Error::InvalidUsernameLength);
+    }
+    Ok(username)
+}
+
 pub async fn register(
     State(state): State<Arc<AppState>>,
     Json(creds): Json<Credentials>,
 ) -> Result<Response, crate::Error> {
-    let username = creds.username.trim().to_string();
-    if username.is_empty() || username.chars().count() > 32 {
-        return Err(crate::Error::InvalidUsernameLength);
-    }
+    let username = validate_username(&creds.username)?;
     let len = creds.password.chars().count();
     if !(8..=128).contains(&len) {
         return Err(crate::Error::InvalidPasswordLength);
@@ -37,11 +43,10 @@ pub async fn register(
     let password = creds.password;
     let hash = tokio::task::spawn_blocking(move || hash_password(&password)).await??;
 
-    let res = match db::create_account_with_password(&state.db, &username, &hash).await? {
-        Some(id) => (StatusCode::CREATED, Json(SessionUser { id, username })).into_response(),
-        None => (StatusCode::CONFLICT, "username already taken").into_response(),
-    };
-    Ok(res)
+    match db::create_account_with_password(&state.db, &username, &hash).await? {
+        Some(id) => Ok((StatusCode::CREATED, Json(SessionUser { id, username })).into_response()),
+        None => Err(crate::Error::UsernameTaken),
+    }
 }
 
 pub async fn login(
@@ -89,4 +94,50 @@ pub async fn me(session: Session) -> Result<Response, crate::Error> {
         Some(user) => Ok(Json(user).into_response()),
         None => Err(crate::Error::Unauthorized),
     }
+}
+
+#[derive(Deserialize)]
+pub struct UpdateUsername {
+    username: String,
+    current_password: Option<String>,
+}
+
+pub async fn update_username(
+    State(state): State<Arc<AppState>>,
+    session: Session,
+    Json(body): Json<UpdateUsername>,
+) -> Result<Response, crate::Error> {
+    let me = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    let new_username = validate_username(&body.username)?;
+
+    let account = db::find_account_by_id(&state.db, me.id)
+        .await?
+        .ok_or(crate::Error::NotFound)?;
+
+    if let Some(stored_hash) = account.password_hash {
+        let password = body.current_password.ok_or(crate::Error::WrongPassword)?;
+        let ok = tokio::task::spawn_blocking(move || verify_password(&password, &stored_hash))
+            .await
+            .unwrap_or(false);
+        if !ok {
+            return Err(crate::Error::WrongPassword);
+        }
+    }
+
+    match db::rename_player(&state.db, me.id, &new_username).await {
+        Ok(true) => {}
+        Ok(false) => return Err(crate::Error::NotFound),
+        Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::UsernameTaken),
+        Err(e) => return Err(e.into()),
+    }
+
+    let user = SessionUser {
+        id: me.id,
+        username: new_username,
+    };
+    session.insert(SESSION_USER_KEY, user.clone()).await?;
+    cache::invalidate(&state.redis, cache::MATCHES_KEY).await;
+    Ok(Json(user).into_response())
 }
