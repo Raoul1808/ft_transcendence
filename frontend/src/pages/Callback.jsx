@@ -20,10 +20,14 @@ const Callback = ({ onLoginSuccess }) => {
             body: JSON.stringify({ code: code }),
         })
         if (response.status !== 200) {
-            alert("error")
-            const text = await response.text()
-            console.log(text)
-            navigate("/Auth")
+            if (response.status === 202) {
+                navigate("/ChooseUser")
+            } else {
+                alert("error")
+                const text = await response.text()
+                console.log(text)
+                navigate("/Auth")
+            }
             return
         }
         if (onLoginSuccess) onLoginSuccess()

@@ -9,6 +9,7 @@ import Friends from "./pages/Friends.jsx"
 import Profile from "./pages/Profile.jsx"
 import Auth from "./pages/Auth.jsx"
 import Callback from "./pages/Callback.jsx"
+import ChooseUser from "./pages/ChooseUser.jsx"
 
 const RoutingTable = ({ setIsLoggedIn }) => {
     return (
@@ -17,6 +18,7 @@ const RoutingTable = ({ setIsLoggedIn }) => {
             <Route exact path="/test" element={<Test />}></Route>
             <Route exact path="/Game" element={<Game />}></Route>
             <Route exact path="/Friends" element={<Friends />}></Route>
+            <Route exact path="/Profile" element={<Profile />}></Route>
             <Route
                 exact
                 path="/Auth"
@@ -29,7 +31,11 @@ const RoutingTable = ({ setIsLoggedIn }) => {
                     <Callback onLoginSuccess={() => setIsLoggedIn(true)} />
                 }
             ></Route>
-            <Route exact path="/Profile" element={<Profile />}></Route>
+            <Route
+                exact
+                path="/ChooseUser"
+                element={<ChooseUser onComplete={() => setIsLoggedIn(true)} />}
+            ></Route>
         </Routes>
     )
 }
