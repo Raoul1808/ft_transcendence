@@ -54,7 +54,12 @@ const Settings = () => {
                         <div className="text-sm text-gray-200">Username</div>
                         <input
                             type="text"
-                            placeholder="New Username.."
+                            placeholder="New Username..."
+                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                        />
+                        <input
+                            type="text"
+                            placeholder="Current Password..."
                             className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                     </div>
@@ -75,6 +80,11 @@ const Settings = () => {
                     </h2>
                     <div className="flex flex-col gap-1">
                         <div className="text-sm text-gray-200">Password</div>
+                        <input
+                            type="text"
+                            placeholder="Current password.."
+                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                        />
                         <input
                             type="text"
                             placeholder="New password.."
