@@ -2344,6 +2344,7 @@ tile_set = SubResource("TileSet_rnf5r")
 [node name="weapons" type="Node" parent="." unique_id=1069073597]
 
 [node name="sun2" type="DirectionalLight2D" parent="." unique_id=272513641]
+position = Vector2(0, 1)
 rotation = -0.7853982
 scale = Vector2(100, 99.99999)
 color = Color(0.99999994, 0.58130115, 0.13904852, 1)

@@ -89,7 +89,7 @@ func dark_mode():
 	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_swap.tres")
 	$Wall/plant/ground1.material.set_shader_parameter("original_palettes", load("res://assets/palette/map/palette_grass.png"))
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
-	$Wall/plant/ground1.material.set_shader_parameter("colors_counts", 3)
+	$Wall/plant/ground1.material.set_shader_parameter("colors_counts", 5)
 	$Wall/plant/ground1/ground0.material = null
 	$mapcenter.show()
 	$sun2.hide()
