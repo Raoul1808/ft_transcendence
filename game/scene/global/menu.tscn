@@ -77,6 +77,12 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0qjki"]
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("7_ryan0")
+shader_parameter/new_palettes = ExtResource("7_ryan0")
+shader_parameter/colors_counts = 15
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tp5ri"]
 shader = ExtResource("5_0qjki")
 shader_parameter/original_palettes = ExtResource("7_ryan0")
@@ -353,7 +359,7 @@ flat = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/start" unique_id=744116978]
 z_index = -1
-material = SubResource("ShaderMaterial_tp5ri")
+material = SubResource("ShaderMaterial_0qjki")
 position = Vector2(0.36999893, 1.048996)
 sprite_frames = SubResource("SpriteFrames_2m5q5")
 animation = &"out"

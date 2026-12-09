@@ -75,10 +75,12 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
 		$CanvasLayer/not_client_info/waiting_for_player.hide()
+		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button.png"))
 	else:
 		$CanvasLayer/game_leader/start.disabled = true
 		$CanvasLayer/not_client_info/player_connected.hide()
 		$CanvasLayer/not_client_info/waiting_for_player.show()
+		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button_3.png"))
 	if (Network.client_player_ins.player_id == 2):
 		$CanvasLayer/not_game_leader.show()
 		$CanvasLayer/not_client_info/player_connected.show()
