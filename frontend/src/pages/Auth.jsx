@@ -13,8 +13,11 @@ const Auth = ({ onLoginSuccess }) => {
     const [submitted, setSubmitted] = useState(false)
     const [error, setError] = useState("")
 
+    const usernameTooShort = isSignUp && name.length > 0 && name.length < 3
+    const usernameTooLong = isSignUp && name.length > 32
     const passwordTooShort =
         isSignUp && password.length > 0 && password.length < 8
+    const passwordTooLong = isSignUp && password.length > 32
     const passwordsDoNotMatch =
         isSignUp && passcheckstr.length > 0 && password !== passcheckstr
 
@@ -30,10 +33,11 @@ const Auth = ({ onLoginSuccess }) => {
         e.preventDefault()
         if (isSignUp) {
             if (
-                name === "" ||
-                password === "" ||
+                name.length < 3 ||
+                name.length > 32 ||
                 passcheckstr === "" ||
                 password.length < 8 ||
+                password.length > 32 ||
                 password !== passcheckstr
             ) {
                 setSubmitted(false)
@@ -122,8 +126,17 @@ const Auth = ({ onLoginSuccess }) => {
             <div className="text-center mb-3 min-h-6">
                 {submitted && <div>Success!</div>}
                 {error && <div>{error}</div>}
+                {usernameTooShort && (
+                    <div>Username must be at least 3 characters...</div>
+                )}
+                {usernameTooLong && (
+                    <div>Username must be less than 32 characters...</div>
+                )}
                 {passwordTooShort && (
                     <div>Password must be at least 8 characters...</div>
+                )}
+                {passwordTooLong && (
+                    <div>Password must be less than 32 characters...</div>
                 )}
                 {passwordsDoNotMatch && <div>Password not identical...</div>}
             </div>
