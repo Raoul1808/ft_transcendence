@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react"
 import { FriendApiFetch } from "./Friends"
+import { useNavigate } from "react-router-dom"
 
 const Profile = () => {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
+    const navigate = useNavigate()
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -40,6 +42,9 @@ const Profile = () => {
                     <div className="bottom-2.5 grid justify-center absolute right-2.5 gap-2.5">
                         <button
                             type="button"
+                            onClick={() => {
+                                navigate("/Settings")
+                            }}
                             className="items-center shadow-none inline-flex justify-center relative no-underline cursor-pointer h-8 w-8 bg-wizard-purple border-amber-300 border rounded-full"
                         >
                             <img

@@ -12,6 +12,7 @@ import Profile from "./pages/Profile.jsx"
 import Auth from "./pages/Auth.jsx"
 import Callback from "./pages/Callback.jsx"
 import ChooseUser from "./pages/ChooseUser.jsx"
+import Settings from "./pages/Settings.jsx"
 
 const RoutingTable = ({ setIsLoggedIn }) => {
     return (
@@ -21,6 +22,7 @@ const RoutingTable = ({ setIsLoggedIn }) => {
             <Route exact path="/Game" element={<Game />}></Route>
             <Route exact path="/Friends" element={<Friends />}></Route>
             <Route exact path="/Profile" element={<Profile />}></Route>
+            <Route exact path="/Settings" element={<Settings />}></Route>
             <Route
                 exact
                 path="/Auth"
