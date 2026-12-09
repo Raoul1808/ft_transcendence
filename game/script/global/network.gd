@@ -229,7 +229,8 @@ func _process(_delta: float) -> void:
 			#====================================
 			if (data["type"] == "opponent_left"):
 				lobby_full = false
-				get_tree().current_scene.get_node("map_container").get_node("map").free()
+				for child in get_tree().current_scene.get_node("map_container").get_children():
+					child.free()
 				for child in get_tree().current_scene.get_node("nin").get_children():
 					child.free()
 				Main.end_game()
