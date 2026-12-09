@@ -48,7 +48,7 @@ TODO: features list
 
 ## Modules
 
-TODO: modules
+See [MODULES.md](MODULES.md)
 
 ## Individual Contributions
 
