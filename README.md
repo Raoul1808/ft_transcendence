@@ -14,7 +14,7 @@ TODO: instructions
 
 ## Resources
 
-TODO: resources
+See [RESOURCES.md](RESOURCES.md)
 
 ## Team Information
 
