@@ -94,11 +94,12 @@ func _process(_delta: float) -> void:
 				lobby_full = true
 				player_list.push_back(2)
 				load_player()
-				send_text(JSON.stringify({"type": "player_list", "list": player_list}))
+				send_text(JSON.stringify({"type": "player_ping"}))
 				
-			if (data["type"] == "player_list"):
+			if (data["type"] == "player_ping"):
+				lobby_full = true
 				client_player_ins.player_id = 2
-				player_list = data["list"]
+				#player_list = data["list"]
 				load_player()
 			
 			if (data["type"] == "change_night"):
@@ -210,6 +211,8 @@ func _process(_delta: float) -> void:
 			#from server
 			#====================================
 			if (data["type"] == "opponent_left"):
+				lobby_full = false
+				Main.end_game(false)
 				for child in get_tree().current_scene.get_node("not_client_player").get_children():
 					child.queue_free()
 				client_player_ins.player_id = 1

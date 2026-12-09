@@ -75,6 +75,10 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
 		$CanvasLayer/not_client_info/waiting_for_player.hide()
+	else:
+		$CanvasLayer/game_leader/start.disabled = true
+		$CanvasLayer/not_client_info/player_connected.hide()
+		$CanvasLayer/not_client_info/waiting_for_player.show()
 	if (Network.client_player_ins.player_id == 2):
 		$CanvasLayer/not_game_leader.show()
 		$CanvasLayer/not_client_info/player_connected.show()
