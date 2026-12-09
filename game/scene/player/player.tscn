@@ -286,7 +286,7 @@ occluder_light_mask = 16384
 position = Vector2(6, 17.5)
 
 [node name="Sprite2D" type="Sprite2D" parent="hand" unique_id=950505858]
-light_mask = 3
+light_mask = 2
 z_index = 1
 rotation = 1.5707964
 
