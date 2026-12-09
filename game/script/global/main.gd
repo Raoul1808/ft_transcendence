@@ -39,7 +39,7 @@ func _ready() -> void:
 	timer = get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("timer").get_node("Timer")
 	timer_label = get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("timer")
 
-func end_game(b: bool):
+func end_game():
 	game_state = "lobby"
 	p1_point = 0
 	p2_point = 0
@@ -69,9 +69,11 @@ func end_round(point: int, b: bool):
 	for child in get_tree().current_scene.get_node("nin").get_children():
 		child.free()
 	if (p1_point == point_rec || p2_point == point_rec):
-		end_game(b)
+		if (b):
+			ReactBridge.emit_to_react("end_match", {"p1": p1_point, "p2": p2_point})
+		end_game()
 	else:
-		start_round(b)
+		start_round()
 
 func start_game(b: bool):
 	game_state = "in_game"
@@ -86,9 +88,9 @@ func start_game(b: bool):
 				"time": infinit_time
 			}
 		))
-	start_round(b)
+	start_round()
 
-func start_round(b: bool):
+func start_round():
 	Network.client_player_ins.show()
 	if (not Network.not_client_player_ins == null):
 		Network.not_client_player_ins.show()

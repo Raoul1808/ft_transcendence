@@ -72,12 +72,12 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	if (Network.lobby_full == true):
-		$CanvasLayer/game_leader/start.disabled = false
+		#$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
 		$CanvasLayer/not_client_info/waiting_for_player.hide()
 		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button.png"))
 	else:
-		$CanvasLayer/game_leader/start.disabled = true
+		#$CanvasLayer/game_leader/start.disabled = true
 		$CanvasLayer/not_client_info/player_connected.hide()
 		$CanvasLayer/not_client_info/waiting_for_player.show()
 		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button_3.png"))

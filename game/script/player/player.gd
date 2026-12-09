@@ -199,9 +199,6 @@ func _ready() -> void:
 	GlobalEvent.shoot_action.connect(shoot_particule)
 	if (client_player == false):
 		$Camera2D.enabled = false
-	else:
-		Network.set_client_player(self)
-		#player_id = Network.socket.
 	$AnimatedSprite2D.material = $AnimatedSprite2D.material.duplicate()
 	update_skin()
 

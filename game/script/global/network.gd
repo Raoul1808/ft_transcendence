@@ -32,9 +32,6 @@ func spawn_player():
 	var spawn: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
 	client_player_ins.position = spawn.position
 
-func set_client_player(client_player: CharacterBody2D):
-	pass#client_player_ins = client_player
-
 func send_text(text: String):
 	var state = socket.get_ready_state()
 	if (state == WebSocketPeer.STATE_OPEN):
@@ -212,7 +209,7 @@ func _process(_delta: float) -> void:
 			#====================================
 			if (data["type"] == "opponent_left"):
 				lobby_full = false
-				Main.end_game(false)
+				Main.end_game()
 				for child in get_tree().current_scene.get_node("not_client_player").get_children():
 					child.queue_free()
 				client_player_ins.player_id = 1
