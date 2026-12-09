@@ -259,8 +259,8 @@ polygon = PackedVector2Array(1.7777777, 16, -1.7777786, 16, -1.7777786, -1.77777
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_mu5c1"]
 polygon = PackedVector2Array(16, -1.7777777, 16, 1.7777786, -1.7777786, 1.7777786, -1.7777786, -1.7777777)
 
-[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_dknis"]
-polygon = PackedVector2Array(1.7777786, -1.6350794, 1.7777786, 1.7777786, -1.7777777, 1.7777786, -1.7777777, -1.7777786)
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_xq3t8"]
+polygon = PackedVector2Array(5.333334, -5.333333, 5.333334, 5.333334, -5.333333, 5.333334, -5.333333, -5.333333)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_fhtf7"]
 polygon = PackedVector2Array(1.7777777, 16, -1.7777786, 16, -1.7777786, -16, 1.7777777, -16)
@@ -313,8 +313,8 @@ polygon = PackedVector2Array(1.7777777, 16, -1.7777786, 16, -1.7777786, -1.77777
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_jyuan"]
 polygon = PackedVector2Array(16, -1.7777777, 16, 1.7777786, -1.7777786, 1.7777786, -1.7777786, -1.7777777)
 
-[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_tnlap"]
-polygon = PackedVector2Array(1.7777786, -1.6350794, 1.7777786, 1.7777786, -1.7777777, 1.7777786, -1.7777777, -1.7777786)
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_kdqu7"]
+polygon = PackedVector2Array(5.333334, -5.333333, 5.333334, 5.333334, -5.333333, 5.333334, -5.333333, -5.333333)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_tubdv"]
 polygon = PackedVector2Array(1.7777777, 16, -1.7777786, 16, -1.7777786, -16, 1.7777777, -16)
@@ -367,8 +367,8 @@ polygon = PackedVector2Array(1.7777777, 16, -1.7777786, 16, -1.7777786, -1.77777
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_bwafj"]
 polygon = PackedVector2Array(16, -1.7777777, 16, 1.7777786, -1.7777786, 1.7777786, -1.7777786, -1.7777777)
 
-[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_nithe"]
-polygon = PackedVector2Array(1.7777786, -1.6350794, 1.7777786, 1.7777786, -1.7777777, 1.7777786, -1.7777777, -1.7777786)
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_6posj"]
+polygon = PackedVector2Array(5.333334, -5.333333, 5.333334, 5.333334, -5.333333, 5.333334, -5.333333, -5.333333)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_s3e5m"]
 texture = ExtResource("4_vlrwm")
@@ -553,14 +553,14 @@ texture_region_size = Vector2i(32, 32)
 0:5/0/z_index = 3
 0:5/0/terrain_set = 0
 0:5/0/terrain = 0
-0:5/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_dknis")
+0:5/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_xq3t8")
 0:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-5.333333, -5.333333, 5.333334, -5.333333, 5.333334, 5.333334, -5.333333, 5.333334)
 1:5/0 = 0
 1:5/0/material = ExtResource("25_e0v03")
 1:5/0/z_index = 3
 1:5/0/terrain_set = 0
 1:5/0/terrain = 0
-1:5/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_tnlap")
+1:5/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_kdqu7")
 1:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-5.333333, -5.333333, 5.333334, -5.333333, 5.333334, 5.333334, -5.333333, 5.333334)
 2:4/next_alternative_id = 4
 2:4/0 = 0
@@ -917,7 +917,7 @@ texture_region_size = Vector2i(32, 32)
 2:5/0/z_index = 3
 2:5/0/terrain_set = 0
 2:5/0/terrain = 0
-2:5/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_nithe")
+2:5/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_6posj")
 2:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-5.333333, -5.333333, 5.333334, -5.333333, 5.333334, 5.333334, -5.333333, 5.333334)
 
 [sub_resource type="TileSet" id="TileSet_k8dya"]
@@ -2346,7 +2346,7 @@ tile_set = SubResource("TileSet_rnf5r")
 
 [node name="sun2" type="DirectionalLight2D" parent="." unique_id=272513641]
 position = Vector2(0, 1)
-rotation = -0.7853982
+rotation = 0.7853982
 scale = Vector2(100, 99.99999)
 color = Color(0.99999994, 0.58130115, 0.13904852, 1)
 range_z_max = 1023

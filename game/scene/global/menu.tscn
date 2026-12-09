@@ -309,6 +309,30 @@ animation = &"out"
 centered = false
 offset = Vector2(-10, -16)
 
+[node name="hunt" type="Button" parent="CanvasLayer/game_leader/map_select" unique_id=2068452237]
+z_index = 1
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -459.0
+offset_top = 404.0
+offset_right = -159.0
+offset_bottom = 504.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("1_flhli")
+theme_override_font_sizes/font_size = 40
+text = "hunt"
+flat = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/map_select/hunt" unique_id=1125921094]
+z_index = -1
+material = SubResource("ShaderMaterial_u82at")
+sprite_frames = SubResource("SpriteFrames_2m5q5")
+animation = &"out"
+centered = false
+offset = Vector2(-10, -16)
+
 [node name="start" type="Button" parent="CanvasLayer/game_leader" unique_id=1430286076]
 layout_mode = 1
 anchors_preset = -1
@@ -777,6 +801,9 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/forest2" to="." method="_on_forest_2_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/forest2" to="." method="_on_forest_2_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/map_select/forest2" to="." method="_on_forest_2_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/hunt" to="." method="_on_hunt_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/hunt" to="." method="_on_hunt_mouse_exited"]
+[connection signal="pressed" from="CanvasLayer/game_leader/map_select/hunt" to="." method="_on_hunt_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/start" to="." method="_on_start_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/start" to="." method="_on_start_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/start" to="." method="_on_start_pressed"]

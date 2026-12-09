@@ -96,6 +96,8 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.pause()
 	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.pause()
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.frame == 2):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.pause()
 	
 	if ($CanvasLayer/client_info/skin_selection/next_pal/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/client_info/skin_selection/next_pal/AnimatedSprite2D.pause()
@@ -198,6 +200,17 @@ func _on_forest_2_mouse_exited() -> void:
 	if (Main.map.resource_path != "res://scene/map/forest_2.tscn"):
 		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
 		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
+
+func _on_hunt_mouse_entered() -> void:
+	if (Main.map.resource_path != "res://scene/map/map_3.tscn"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.frame = 0
+
+
+func _on_hunt_mouse_exited() -> void:
+	if (Main.map.resource_path != "res://scene/map/map_3.tscn"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.frame = 0
 
 func _on_nin_mouse_entered() -> void:
 	if (Main.nin == false):
@@ -373,6 +386,8 @@ func _on_map_1_pressed() -> void:
 		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
 	if ($CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
 	display_map_prev()
 
 func _on_map_2_pressed() -> void:
@@ -386,6 +401,8 @@ func _on_map_2_pressed() -> void:
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
 	if ($CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
 	display_map_prev()
 
 
@@ -400,6 +417,23 @@ func _on_forest_2_pressed() -> void:
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
 	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
+	display_map_prev()
+
+func _on_hunt_pressed() -> void:
+	Main.map = load("res://scene/map/map_3.tscn")
+	Network.send_text(JSON.stringify(
+		{"type": "map_change",
+		"map": "map_3"}
+	))
+	$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("lock")
+	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
 	display_map_prev()
 
 
