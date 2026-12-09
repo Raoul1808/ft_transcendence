@@ -28,7 +28,7 @@ func _ready() -> void:
 		player_spawn.global_position = cell * 64 + Vector2i(32.0, 32.0)
 		get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns").add_child(player_spawn)
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	pass
 
 func interact_map(pos: Vector2, sender : Node2D, b: bool):
@@ -74,8 +74,8 @@ func interact_map(pos: Vector2, sender : Node2D, b: bool):
 
 
 func autumn_mode():
-	for shader_name in DirAccess.get_files_at("res://assets/shader/shadermap/"):
-		var shader : ShaderMaterial = load("res://assets/shader/shadermap/" + shader_name)
+	for name in DirAccess.get_files_at("res://assets/shader/shadermap/"):
+		var shader : ShaderMaterial = load("res://assets/shader/shadermap/" + name)
 		var palette_name : String = shader.get_shader_parameter("original_palettes").resource_path
 		palette_name = palette_name.erase(palette_name.length() - 4, palette_name.length())
 		shader.set_shader_parameter("new_palettes", load(palette_name + "_red.png"))
@@ -89,7 +89,7 @@ func dark_mode():
 	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_swap.tres")
 	$Wall/plant/ground1.material.set_shader_parameter("original_palettes", load("res://assets/palette/map/palette_grass.png"))
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
-	$Wall/plant/ground1.material.set_shader_parameter("colors_counts", 5)
+	$Wall/plant/ground1.material.set_shader_parameter("colors_counts", 3)
 	$Wall/plant/ground1/ground0.material = null
 	$mapcenter.show()
 	$sun2.hide()

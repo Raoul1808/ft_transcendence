@@ -751,6 +751,7 @@ texture_region_size = Vector2i(32, 32)
 1:2/1 = 1
 1:2/1/transpose = true
 1:2/1/material = ExtResource("14_vrj3m")
+1:2/1/z_index = 3
 1:2/1/terrain_set = 0
 1:2/1/terrain = 0
 1:2/1/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_del5w")
