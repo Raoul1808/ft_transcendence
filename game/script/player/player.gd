@@ -345,7 +345,7 @@ func get_hit(dmg: int, b: bool):
 	$healthbar/Label.text = type_convert(type_convert(healt, TYPE_INT), TYPE_STRING) + "%"
 	$healthbar/Timer.start()
 
-	if (not b):
+	if (client_player == true):
 		get_tree().current_scene.get_node("HUD").healthbar_(dmg)
 
 	if (b):

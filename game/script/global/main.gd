@@ -17,12 +17,9 @@ var map: PackedScene = load("res://scene/map/map.tscn")
 var timer: Timer
 var timer_label
 var can_move = false
+var map_load = "map_1"
 
 var nin_id = 0
-
-func change_theme(b: bool, theme: String):
-	if (b):
-		Network.send_text(JSON.stringify({"type":"change_theme", "theme": theme}))
 
 func change_mode(b: bool, mode: String):
 	game_mode = mode

@@ -383,6 +383,7 @@ func _on_map_1_pressed() -> void:
 		{"type": "map_change",
 		"map": "map_1"}
 	))
+	Main.map_load = "map_1"
 	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("lock")
 	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
@@ -398,6 +399,7 @@ func _on_map_2_pressed() -> void:
 		{"type": "map_change",
 		"map": "map_2"}
 	))
+	Main.map_load = "map_2"
 	$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("lock")
 	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
@@ -414,6 +416,7 @@ func _on_forest_2_pressed() -> void:
 		{"type": "map_change",
 		"map": "forest2"}
 	))
+	Main.map_load = "forest2"
 	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("lock")
 	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
@@ -429,6 +432,7 @@ func _on_hunt_pressed() -> void:
 		{"type": "map_change",
 		"map": "map_3"}
 	))
+	Main.map_load = "map_3"
 	$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("lock")
 	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
