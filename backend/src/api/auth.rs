@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
 
 use crate::{
@@ -89,11 +89,31 @@ pub async fn logout(session: Session) -> Result<StatusCode, crate::Error> {
     Ok(StatusCode::NO_CONTENT)
 }
 
-pub async fn me(session: Session) -> Result<Response, crate::Error> {
-    match current_user(&session).await {
-        Some(user) => Ok(Json(user).into_response()),
-        None => Err(crate::Error::Unauthorized),
-    }
+#[derive(Serialize)]
+struct MeResponse {
+    id: i64,
+    username: String,
+    intra42: bool,
+    password: bool,
+}
+
+pub async fn me(
+    State(state): State<Arc<AppState>>,
+    session: Session,
+) -> Result<Response, crate::Error> {
+    let user = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    let account = db::find_account_by_id(&state.db, user.id)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+    Ok(Json(MeResponse {
+        id: account.id,
+        username: account.username,
+        intra42: account.intra_42_id.is_some(),
+        password: account.password_hash.is_some(),
+    })
+    .into_response())
 }
 
 #[derive(Deserialize)]
