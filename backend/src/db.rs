@@ -50,7 +50,6 @@ async fn upsert_player(conn: &mut PgConnection, username: &str) -> Result<i64, s
 pub struct AccountRow {
     pub id: i64,
     pub username: String,
-    #[expect(dead_code)]
     pub email: String,
     pub password_hash: Option<String>,
     pub intra_42_id: Option<i32>,

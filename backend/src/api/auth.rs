@@ -109,6 +109,7 @@ pub async fn logout(session: Session) -> Result<StatusCode, crate::Error> {
 struct MeResponse {
     id: i64,
     username: String,
+    email: String,
     intra42: bool,
     password: bool,
 }
@@ -126,6 +127,7 @@ pub async fn me(
     Ok(Json(MeResponse {
         id: account.id,
         username: account.username,
+        email: account.email,
         intra42: account.intra_42_id.is_some(),
         password: account.password_hash.is_some(),
     })
