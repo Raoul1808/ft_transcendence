@@ -83,6 +83,7 @@ func autumn_mode():
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass_red.png"))
 
 func dark_mode():
+	print($Wall/plant/ground1.material.shader)
 	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_swap.tres")
 	$Wall/plant/ground1.material.set_shader_parameter("original_palettes", load("res://assets/palette/map/palette_grass.png"))
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
@@ -90,3 +91,9 @@ func dark_mode():
 	$Wall/plant/ground1/ground0.material = null
 	$mapcenter.show()
 	$sun2.hide()
+
+func not_dark_mode():
+	$Wall/plant/ground1.material.shader = load("res://assets/shader/shadermap/grass.tres")
+	$Wall/plant/ground1/ground0.material = load("res://assets/shader/shadermap/gravel.tres")
+	$mapcenter.hide()
+	$sun2.show()
