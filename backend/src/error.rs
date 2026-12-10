@@ -55,20 +55,39 @@ pub enum Error {
 
     #[error("this account is already linked to a 42 account")]
     AlreadyLinked,
+
+    #[error("totp already set up for this account")]
+    TotpAlreadySetup,
+
+    #[error("totp not set up for this account")]
+    TotpNotSetup,
+
+    #[error("invalid totp code")]
+    InvalidTotpCode,
+
+    #[error("totp error")]
+    Totp(#[from] totp_rs::TotpError),
+
+    #[error("totp setup expired")]
+    TotpExpired,
 }
 
 impl Error {
     pub fn status_code(&self) -> StatusCode {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
-            Self::InvalidUsernameLength | Self::InvalidPasswordLength | Self::InvalidEmail => {
-                StatusCode::BAD_REQUEST
-            }
+            Self::InvalidUsernameLength
+            | Self::InvalidPasswordLength
+            | Self::InvalidEmail
+            | Self::InvalidTotpCode => StatusCode::BAD_REQUEST,
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
-            Self::UsernameOrEmailTaken | Self::IntraTaken | Self::AlreadyLinked => {
-                StatusCode::CONFLICT
-            }
+            Self::UsernameOrEmailTaken
+            | Self::IntraTaken
+            | Self::AlreadyLinked
+            | Self::TotpAlreadySetup
+            | Self::TotpNotSetup => StatusCode::CONFLICT,
             Self::WrongPassword => StatusCode::FORBIDDEN,
+            Self::TotpExpired => StatusCode::FAILED_DEPENDENCY,
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -91,6 +110,9 @@ impl IntoResponse for Error {
                 tracing::error!("{e}");
             }
             Self::Reqwest(e) => {
+                tracing::error!("{e}");
+            }
+            Self::Totp(e) => {
                 tracing::error!("{e}");
             }
             _ => {}

@@ -14,6 +14,7 @@ use crate::AppState;
 pub mod auth;
 mod game;
 mod intra42;
+mod totp;
 
 #[derive(Serialize)]
 struct Message {
@@ -46,6 +47,10 @@ pub fn build_router() -> Router<Arc<AppState>> {
             "/oauth/42/callback",
             get(intra42::callback_get).post(intra42::callback),
         )
+        .route("/totp/generate", post(totp::generate))
+        .route("/totp/validate", post(totp::validate))
+        .route("/totp/verify", post(totp::verify))
+        .route("/totp/remove", post(totp::remove))
         .route("/oauth/42/link", post(intra42::link))
         .route("/oauth/42/complete", post(intra42::complete))
         .route("/me", get(auth::me))
