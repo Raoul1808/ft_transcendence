@@ -124,6 +124,7 @@ struct MeResponse {
     email: String,
     intra42: bool,
     password: bool,
+    totp: bool,
 }
 
 pub async fn me(
@@ -142,6 +143,7 @@ pub async fn me(
         email: account.email,
         intra42: account.intra_42_id.is_some(),
         password: account.password_hash.is_some(),
+        totp: account.totp_secret.is_some(),
     })
     .into_response())
 }
