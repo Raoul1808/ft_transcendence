@@ -8,11 +8,15 @@ use axum::{
 };
 use email_address::EmailAddress;
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 use tower_sessions::Session;
 
 use crate::{
     AppState,
-    auth::{SESSION_USER_KEY, SessionUser, current_user, hash_password, verify_password},
+    auth::{
+        SESSION_TOTP_LOGIN_KEY, SESSION_USER_KEY, SessionTotpLogin, SessionUser, current_user,
+        hash_password, verify_password,
+    },
     cache,
     db::{self, AccountRow},
 };
@@ -80,6 +84,7 @@ pub async fn login(
         id,
         username,
         password_hash,
+        totp_secret,
         ..
     } = account;
     let Some(stored_hash) = password_hash else {
@@ -95,9 +100,16 @@ pub async fn login(
     }
 
     session.cycle_id().await?;
-    let user = SessionUser { id, username };
-    session.insert(SESSION_USER_KEY, user.clone()).await?;
-    Ok(Json(user).into_response())
+
+    if totp_secret.is_some() {
+        let user = SessionTotpLogin { id, username };
+        session.insert(SESSION_TOTP_LOGIN_KEY, user.clone()).await?;
+        Ok(Json(json!({"message": "totp required"})).into_response())
+    } else {
+        let user = SessionUser { id, username };
+        session.insert(SESSION_USER_KEY, user.clone()).await?;
+        Ok(Json(user).into_response())
+    }
 }
 
 pub async fn logout(session: Session) -> Result<StatusCode, crate::Error> {

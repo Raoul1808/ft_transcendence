@@ -53,6 +53,7 @@ pub struct AccountRow {
     pub email: String,
     pub password_hash: Option<String>,
     pub intra_42_id: Option<i32>,
+    pub totp_secret: Option<String>,
 }
 
 pub async fn create_account_with_password(
@@ -159,6 +160,19 @@ pub async fn find_account_by_intra_id(
         .bind(intra_42_id)
         .fetch_optional(pool)
         .await
+}
+
+pub async fn insert_totp_secret(
+    pool: &PgPool,
+    user_id: i64,
+    totp_secret: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE players SET totp_secret = $2 WHERE id = $1")
+        .bind(user_id)
+        .bind(totp_secret)
+        .execute(pool)
+        .await?;
+    Ok(())
 }
 
 pub async fn save_match(
