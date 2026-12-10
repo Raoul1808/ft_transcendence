@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use axum::{Json, extract::State};
-use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use totp_rs::Builder;
@@ -20,9 +19,6 @@ use crate::{
 pub struct TotpUrl {
     totp: String,
 }
-
-#[derive(Serialize, Deserialize)]
-struct TotpSecret {}
 
 pub async fn generate(
     session: Session,
