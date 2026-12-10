@@ -5,15 +5,17 @@ use axum::{
     extract::Request,
     middleware::{Next, from_fn},
     response::{IntoResponse, Response},
-    routing::{get, post, put},
+    routing::{delete, get, post, put},
 };
 use serde::Serialize;
 
 use crate::AppState;
 
 pub mod auth;
+mod friends;
 mod game;
 mod intra42;
+pub mod invite;
 
 #[derive(Serialize)]
 struct Message {
@@ -50,5 +52,15 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/oauth/42/complete", post(intra42::complete))
         .route("/me", get(auth::me))
         .route("/me/username", put(auth::update_username))
+        .route("/friends", get(friends::list))
+        .route(
+            "/friends/requests",
+            get(friends::requests).post(friends::send_request),
+        )
+        .route("/friends/requests/{username}/accept", post(friends::accept))
+        .route("/friends/{username}", delete(friends::remove))
+        .route("/invites", get(invite::list).post(invite::create))
+        .route("/invites/from/{username}", delete(invite::decline))
+        .route("/invites/to/{username}", delete(invite::cancel))
         .layer(from_fn(jsonize))
 }

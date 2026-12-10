@@ -41,6 +41,18 @@ pub enum Error {
     #[error("no associated 42 profile")]
     No42Profile,
 
+    #[error("you cannot do that to yourself")]
+    SelfTarget,
+
+    #[error("already friends or request already pending")]
+    FriendshipExists,
+
+    #[error("an invite is already pending")]
+    InvitePending,
+
+    #[error("cache unavailable")]
+    CacheUnavailable,
+
     #[error("username already taken")]
     UsernameTaken,
 
@@ -58,7 +70,11 @@ impl Error {
     pub fn status_code(&self) -> StatusCode {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
-            Self::InvalidUsernameLength | Self::InvalidPasswordLength => StatusCode::BAD_REQUEST,
+            Self::InvalidUsernameLength | Self::InvalidPasswordLength | Self::SelfTarget => {
+                StatusCode::BAD_REQUEST
+            }
+            Self::FriendshipExists | Self::InvitePending => StatusCode::CONFLICT,
+            Self::CacheUnavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
             Self::UsernameTaken | Self::IntraTaken | Self::AlreadyLinked => StatusCode::CONFLICT,
             Self::WrongPassword => StatusCode::FORBIDDEN,
