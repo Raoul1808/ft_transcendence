@@ -6,6 +6,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
+use email_address::EmailAddress;
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
 
@@ -19,6 +20,7 @@ use crate::{
 #[derive(Deserialize)]
 pub struct Credentials {
     username: String,
+    email: String,
     password: String,
 }
 
@@ -41,23 +43,37 @@ pub async fn register(
     }
 
     let password = creds.password;
+    let email = creds.email;
+    if !EmailAddress::is_valid(&email) {
+        return Err(crate::Error::InvalidEmail);
+    }
     let hash = tokio::task::spawn_blocking(move || hash_password(&password)).await??;
 
-    match db::create_account_with_password(&state.db, &username, &hash).await? {
+    match db::create_account_with_password(&state.db, &username, &email, &hash).await? {
         Some(id) => Ok((StatusCode::CREATED, Json(SessionUser { id, username })).into_response()),
-        None => Err(crate::Error::UsernameTaken),
+        None => Err(crate::Error::UsernameOrEmailTaken),
     }
+}
+
+#[derive(Deserialize)]
+pub struct LoginCredentials {
+    login: String,
+    password: String,
 }
 
 pub async fn login(
     State(state): State<Arc<AppState>>,
     session: Session,
-    Json(creds): Json<Credentials>,
+    Json(creds): Json<LoginCredentials>,
 ) -> Result<Response, crate::Error> {
-    let account = db::find_account_by_username(&state.db, creds.username.trim()).await?;
-
-    let Some(account) = account else {
-        return Err(crate::Error::Unauthorized);
+    let account = match db::find_account_by_username(&state.db, creds.login.trim()).await? {
+        Some(a) => a,
+        None => match db::find_account_by_email(&state.db, creds.login.trim()).await? {
+            Some(a) => a,
+            None => {
+                return Err(crate::Error::Unauthorized);
+            }
+        },
     };
 
     let AccountRow {
@@ -149,7 +165,7 @@ pub async fn update_username(
     match db::rename_player(&state.db, me.id, &new_username).await {
         Ok(true) => {}
         Ok(false) => return Err(crate::Error::NotFound),
-        Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::UsernameTaken),
+        Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::UsernameOrEmailTaken),
         Err(e) => return Err(e.into()),
     }
 

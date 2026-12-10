@@ -50,24 +50,25 @@ async fn upsert_player(conn: &mut PgConnection, username: &str) -> Result<i64, s
 pub struct AccountRow {
     pub id: i64,
     pub username: String,
+    #[expect(dead_code)]
+    pub email: String,
     pub password_hash: Option<String>,
-
-    // TODO: remove dead_code suppression
-    #[allow(dead_code)]
     pub intra_42_id: Option<i32>,
 }
 
 pub async fn create_account_with_password(
     pool: &PgPool,
     username: &str,
+    email: &str,
     password_hash: &str,
 ) -> Result<Option<i64>, sqlx::Error> {
     let row: Option<(i64,)> = sqlx::query_as(
-        "INSERT INTO players (username, password_hash) VALUES ($1, $2)
-         ON CONFLICT (username) DO NOTHING
+        "INSERT INTO players (username, email, password_hash) VALUES ($1, $2, $3)
+         ON CONFLICT DO NOTHING
          RETURNING id",
     )
     .bind(username)
+    .bind(email)
     .bind(password_hash)
     .fetch_optional(pool)
     .await?;
@@ -77,14 +78,16 @@ pub async fn create_account_with_password(
 pub async fn create_account_with_intra_id(
     pool: &PgPool,
     username: &str,
+    email: &str,
     intra_42_id: i32,
 ) -> Result<Option<i64>, sqlx::Error> {
     let row: Option<(i64,)> = sqlx::query_as(
-        "INSERT INTO players (username, intra_42_id) VALUES ($1, $2)
-        ON CONFLICT (username) DO NOTHING
+        "INSERT INTO players (username, email, intra_42_id) VALUES ($1, $2, $3)
+        ON CONFLICT DO NOTHING
         RETURNING id",
     )
     .bind(username)
+    .bind(email)
     .bind(intra_42_id)
     .fetch_optional(pool)
     .await?;
@@ -121,6 +124,16 @@ pub async fn find_account_by_username(
 ) -> Result<Option<AccountRow>, sqlx::Error> {
     sqlx::query_as("SELECT * FROM players WHERE username = $1")
         .bind(username)
+        .fetch_optional(pool)
+        .await
+}
+
+pub async fn find_account_by_email(
+    pool: &PgPool,
+    email: &str,
+) -> Result<Option<AccountRow>, sqlx::Error> {
+    sqlx::query_as("SELECT * FROM players WHERE email = $1")
+        .bind(email)
         .fetch_optional(pool)
         .await
 }
