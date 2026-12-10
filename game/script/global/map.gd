@@ -93,8 +93,13 @@ func dark_mode():
 	$sun2.hide()
 
 func not_dark_mode():
-	print("pute")
-	$Wall/plant/ground1.material.shader = load("res://assets/shader/shadermap/grass.tres")
+	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_normal_map_multiside.tres")
+	$Wall/plant/ground1.material.set_shader_parameter("original_palettes", load("res://assets/palette/map/palette_grass.png"))
+	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
+	$Wall/plant/ground1.material.set_shader_parameter("normalmap", load("res://assets/palette/map/grass_hight_map.png"))
+	$Wall/plant/ground1.material.set_shader_parameter("colors_counts", 5)
+	$Wall/plant/ground1.material.set_shader_parameter("screenUV", true)
+	$Wall/plant/ground1.material.set_shader_parameter("tilesize", Vector2(16.0, 16.0))
 	$Wall/plant/ground1/ground0.material = load("res://assets/shader/shadermap/gravel.tres")
 	$mapcenter.hide()
 	$sun2.show()
