@@ -93,6 +93,7 @@ func dark_mode():
 	$sun2.hide()
 
 func not_dark_mode():
+	print("pute")
 	$Wall/plant/ground1.material.shader = load("res://assets/shader/shadermap/grass.tres")
 	$Wall/plant/ground1/ground0.material = load("res://assets/shader/shadermap/gravel.tres")
 	$mapcenter.hide()

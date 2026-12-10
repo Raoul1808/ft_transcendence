@@ -28,7 +28,7 @@ func change_mode(b: bool, mode: String):
 
 func change_night(b: bool, night: bool):
 	night_mode = night
-	Network.client_player_ins.toggle_light()
+	Network.client_player_ins.toggle_light(night)
 	if (b):
 		Network.send_text(JSON.stringify({"type":"change_night", "night": night}))
 
@@ -95,6 +95,8 @@ func start_round():
 	var map_ins = map.instantiate()
 	if (night_mode == true):
 		map_ins.dark_mode()
+	else:
+		map_ins.not_dark_mode()
 	get_tree().current_scene.get_node("map_container").add_child(map_ins)
 	
 	#setup player

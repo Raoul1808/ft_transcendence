@@ -116,8 +116,8 @@ func _process(_delta: float) -> void:
 			
 			if (data["type"] == "change_night"):
 				Main.night_mode = data["night"]
-				if (Main.night_mode):
-					client_player_ins.toggle_light()
+				#if (Main.night_mode):
+				client_player_ins.toggle_light(Main.night_mode)
 			
 			if (data["type"] == "change_mode"):
 				Main.game_mode = data["mode"]

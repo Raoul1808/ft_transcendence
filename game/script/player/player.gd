@@ -79,8 +79,8 @@ func spawn_nin():
 #light update
 #============================================================================
 
-func toggle_light():
-	if ($PointLight2D/playerlight.visible == false):
+func toggle_light(toggle: bool):
+	if (toggle):
 		$PointLight2D/playerlight.visible = true
 		$PointLight2D/bushlight.visible = true
 	else:
