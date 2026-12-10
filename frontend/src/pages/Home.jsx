@@ -1,34 +1,42 @@
-//faire une class game button qui prends le user pour savoir si il est co ou pas, car si il n'est pas co
-//il faut rediriger vers signin et pas game
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
 
-function GameButton() {
+function GameButton({ isLoggedIn }) {
+    const navigate = useNavigate()
+
     function handleClick() {
-        location.href = "/Game"
+        if (isLoggedIn) {
+            toast.info("To start playing, invite a friend!")
+            navigate("/Friends")
+        } else {
+            toast.info("Sign in or create an account to play!")
+            navigate("/Auth")
+        }
     }
+
     return (
         <button
             onClick={handleClick}
             type="button"
-            className="px-2 self-center justify-center border align-middle bg-wizard-purple rounded-lg text-white py-2 text-center inline-block text-4xl m-4 cursor-pointer shadow-sm"
+            className="px-6 py-3 self-center border border-amber-300 bg-wizard-purple hover:bg-wizard-purple/80 rounded-lg text-white text-4xl m-4 cursor-pointer shadow-sm transition"
         >
-            {" "}
-            Start Playing{" "}
+            Start Playing
         </button>
     )
 }
 
-const Home = () => {
+const Home = ({ isLoggedIn }) => {
     return (
-        <div className="rounded-lg self-center flex-1 flex flex-col justify-center">
+        <div className="rounded-lg self-center flex-1 flex flex-col items-center justify-center">
             <img
                 src="./src/assets/logo.png"
                 alt="WizArena"
-                className="scale-200 [image-rendering:pixelated] pb-6"
+                className="w-150 max-w-[90vw] h-auto [image-rendering:pixelated] mb-4"
             />
-            <p className="pt-6">
+            <p className="pt-2 text-center">
                 A game about wizards shooting each other deep in the forest.
             </p>
-            <GameButton />
+            <GameButton isLoggedIn={isLoggedIn} />
         </div>
     )
 }
