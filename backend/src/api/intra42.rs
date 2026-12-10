@@ -147,6 +147,7 @@ pub async fn callback(
 #[derive(Deserialize)]
 pub struct Complete {
     username: String,
+    email: String,
 }
 
 pub async fn complete(
@@ -160,12 +161,13 @@ pub async fn complete(
         .ok_or(crate::Error::Unauthorized)?;
     let username = validate_username(&body.username)?;
 
-    let id = match db::create_account_with_intra_id(&state.db, &username, intra_id).await {
-        Ok(Some(id)) => id,
-        Ok(None) => return Err(crate::Error::UsernameTaken),
-        Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::IntraTaken),
-        Err(e) => return Err(e.into()),
-    };
+    let id =
+        match db::create_account_with_intra_id(&state.db, &username, &body.email, intra_id).await {
+            Ok(Some(id)) => id,
+            Ok(None) => return Err(crate::Error::UsernameOrEmailTaken),
+            Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::IntraTaken),
+            Err(e) => return Err(e.into()),
+        };
 
     session.remove::<i32>(PENDING_INTRA_KEY).await?;
     session.cycle_id().await?;

@@ -14,6 +14,9 @@ pub enum Error {
     #[error("password must be between 8 and 128 characters")]
     InvalidPasswordLength,
 
+    #[error("invalid e-mail address")]
+    InvalidEmail,
+
     #[error("unauthorized")]
     Unauthorized,
 
@@ -41,8 +44,8 @@ pub enum Error {
     #[error("no associated 42 profile")]
     No42Profile,
 
-    #[error("username already taken")]
-    UsernameTaken,
+    #[error("username or email already taken")]
+    UsernameOrEmailTaken,
 
     #[error("wrong password")]
     WrongPassword,
@@ -58,9 +61,13 @@ impl Error {
     pub fn status_code(&self) -> StatusCode {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
-            Self::InvalidUsernameLength | Self::InvalidPasswordLength => StatusCode::BAD_REQUEST,
+            Self::InvalidUsernameLength | Self::InvalidPasswordLength | Self::InvalidEmail => {
+                StatusCode::BAD_REQUEST
+            }
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
-            Self::UsernameTaken | Self::IntraTaken | Self::AlreadyLinked => StatusCode::CONFLICT,
+            Self::UsernameOrEmailTaken | Self::IntraTaken | Self::AlreadyLinked => {
+                StatusCode::CONFLICT
+            }
             Self::WrongPassword => StatusCode::FORBIDDEN,
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         }
