@@ -50,6 +50,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/totp/generate", post(totp::generate))
         .route("/totp/validate", post(totp::validate))
         .route("/totp/verify", post(totp::verify))
+        .route("/totp/remove", post(totp::remove))
         .route("/oauth/42/link", post(intra42::link))
         .route("/oauth/42/complete", post(intra42::complete))
         .route("/me", get(auth::me))

@@ -175,6 +175,14 @@ pub async fn insert_totp_secret(
     Ok(())
 }
 
+pub async fn remove_totp_secret(pool: &PgPool, user_id: i64) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE players SET totp_secret = NULL WHERE id = $1")
+        .bind(user_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 pub async fn save_match(
     pool: &PgPool,
     player1: &str,

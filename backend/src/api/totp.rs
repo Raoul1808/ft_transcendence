@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use axum::{Json, extract::State};
+use axum::{Json, extract::State, http::StatusCode};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use totp_rs::Builder;
@@ -132,4 +132,21 @@ pub async fn verify(
     session.cycle_id().await?;
     session.insert(SESSION_USER_KEY, user.clone()).await?;
     Ok(Json(user))
+}
+
+pub async fn remove(
+    session: Session,
+    State(state): State<Arc<AppState>>,
+) -> Result<StatusCode, crate::Error> {
+    let user = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    let account = db::find_account_by_id(&state.db, user.id)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+    if account.totp_secret.is_none() {
+        return Err(crate::Error::TotpNotSetup);
+    }
+    db::remove_totp_secret(&state.db, account.id).await?;
+    Ok(StatusCode::NO_CONTENT)
 }
