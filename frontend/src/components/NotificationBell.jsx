@@ -1,26 +1,38 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 
 const NotificationBell = () => {
     const [isOpen, setIsOpen] = useState(false)
     const [incomingFriendRequests, setIncomingFriendRequests] = useState([])
+    const [gameInvites, setGameInvites] = useState([])
+    const navigate = useNavigate()
+
+    const fetchAllNotifications = async () => {
+        try {
+            const [friendRes, inviteRes] = await Promise.all([
+                fetch("/api/friends/requests", { credentials: "include" }),
+                fetch("/api/invites", { credentials: "include" }),
+            ])
+
+            if (friendRes.ok) {
+                const data = await friendRes.json()
+                setIncomingFriendRequests(data.incoming || [])
+            }
+            if (inviteRes.ok) {
+                const invites = await inviteRes.json()
+                setGameInvites(invites || [])
+            }
+        } catch (err) {
+            console.error("Failed to fetch notifications:", err)
+        }
+    }
 
     useEffect(() => {
-        const fetchIncomingFriendRequests = async () => {
-            try {
-                const res = await fetch("/api/friends/requests", {
-                    credentials: "include",
-                })
-                if (res.ok) {
-                    const data = await res.json()
-                    setIncomingFriendRequests(data.incoming || [])
-                }
-            } catch (err) {
-                console.error("Failed to fetch notifications:", err)
-            }
-        }
-        fetchIncomingFriendRequests()
-    }, [])
+        fetchAllNotifications()
+        const interval = setInterval(fetchAllNotifications, 5000)
+        return () => clearInterval(interval)
+    })
 
     const handleAccept = async (username) => {
         try {
@@ -41,7 +53,7 @@ const NotificationBell = () => {
                 )
             } else if (res.status === 404) {
                 toast.error("Request no longer exists.")
-                fetchIncomingFriendRequests()
+                fetchAllNotifications()
             } else {
                 toast.error("Could not accept request.")
             }
@@ -74,14 +86,40 @@ const NotificationBell = () => {
         }
     }
 
-    const hasNotif = incomingFriendRequests.length > 0
+    const handleJoinGame = (invite) => {
+        setIsOpen(false)
+        navigate(`/Game?room=${encodeURIComponent(invite.room)}`)
+    }
+
+    const handleDeclineGame = async (from) => {
+        try {
+            const res = await fetch(`/api/invites/from/${from}`, {
+                method: "DELETE",
+                credentials: "include",
+            })
+            if (res.status === 204) {
+                toast.info(`Declined game invite from ${from}.`)
+                setGameInvites((prev) =>
+                    prev.filter((inv) => inv.from !== from),
+                )
+            } else {
+                toast.error("Could not decline invite.")
+            }
+        } catch (err) {
+            toast.error("Server error.")
+            console.error("Server error:", err)
+        }
+    }
+
+    const notifCount = incomingFriendRequests.length + gameInvites.length
+    const hasNotif = notifCount > 0
 
     return (
         <div className="relative">
             <button
                 type="button"
                 onClick={() => {
-                    if (!isOpen) fetchIncomingFriendRequests()
+                    if (!isOpen) fetchAllNotifications()
                     setIsOpen(!isOpen)
                 }}
                 className="p-1 hover:scale-105 cursor-pointer transition"
@@ -103,7 +141,7 @@ const NotificationBell = () => {
                     <div className="px-4 py-2 bg-black/40 border-b border-amber-300 rounded-lg text-white text-lg flex justify-between items-center">
                         <span>Notifications</span>
                         <span className="text-xs text-amber-300">
-                            {incomingFriendRequests.length} pending
+                            {notifCount} pending
                         </span>
                     </div>
 
@@ -113,44 +151,91 @@ const NotificationBell = () => {
                                 No new notifications
                             </div>
                         ) : (
-                            incomingFriendRequests.map((request) => (
-                                <div
-                                    key={request.id}
-                                    className="p-3 bg-black/20 hover:bg-black/30 transition"
-                                >
-                                    <span className="inline-block text-[15px] font-grape-soda px-2 py-0.5 rounded-full mb-1 font-bold border-2 border-[rgba(127,247,108,1)] text-white">
-                                        Friend Request
-                                    </span>
+                            <>
+                                {gameInvites.map((invite) => (
+                                    <div
+                                        key={invite.room}
+                                        className="p-3 bg-black/20 hover:bg-black/30 transition"
+                                    >
+                                        <span className="inline-block text-[15px] font-grape-soda px-2 py-0.5 rounded-full mb-1 font-bold border-2 border-[rgba(42,87,201,1)] text-white">
+                                            Friend Request
+                                        </span>
 
-                                    <p className="text-white text-sm mb-2">
-                                        <span className="text-amber-300 font-bold">
-                                            {request.username}
-                                        </span>{" "}
-                                        sent you a friend request
-                                    </p>
+                                        <p className="text-white text-sm mb-2">
+                                            <span className="text-amber-300 font-bold">
+                                                {invite.from}
+                                            </span>{" "}
+                                            invited you to a match!
+                                        </p>
 
-                                    <div className="flex gap-2 font-sans text-sm font-bold">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleAccept(request.username)
-                                            }
-                                            className="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
-                                        >
-                                            Accept
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleDecline(request.username)
-                                            }
-                                            className="flex-1 py-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
-                                        >
-                                            Decline
-                                        </button>
+                                        <div className="flex gap-2 font-sans text-sm font-bold">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleJoinGame(invite)
+                                                }
+                                                className="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
+                                            >
+                                                Join
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleDeclineGame(
+                                                        invite.from,
+                                                    )
+                                                }
+                                                className="flex-1 py-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
+                                            >
+                                                Decline
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            ))
+                                ))}
+
+                                {incomingFriendRequests.map((request) => (
+                                    <div
+                                        key={request.id}
+                                        className="p-3 bg-black/20 hover:bg-black/30 transition"
+                                    >
+                                        <span className="inline-block text-[15px] font-grape-soda px-2 py-0.5 rounded-full mb-1 font-bold border-2 border-[rgba(127,247,108,1)] text-white">
+                                            Friend Request
+                                        </span>
+
+                                        <p className="text-white text-sm mb-2">
+                                            <span className="text-amber-300 font-bold">
+                                                {request.username}
+                                            </span>{" "}
+                                            sent you a friend request
+                                        </p>
+
+                                        <div className="flex gap-2 font-sans text-sm font-bold">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleAccept(
+                                                        request.username,
+                                                    )
+                                                }
+                                                className="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
+                                            >
+                                                Accept
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleDecline(
+                                                        request.username,
+                                                    )
+                                                }
+                                                className="flex-1 py-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
+                                            >
+                                                Decline
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </>
                         )}
                     </div>
                 </div>

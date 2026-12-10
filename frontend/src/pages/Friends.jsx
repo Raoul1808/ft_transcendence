@@ -7,22 +7,25 @@ const Friends = () => {
     const [sentRequests, setSentRequests] = useState([])
     const [refreshKey, setRefreshKey] = useState(0)
 
-    useEffect(() => {
-        const fetchSentRequests = async () => {
-            try {
-                const res = await fetch("/api/friends/requests", {
-                    credentials: "include",
-                })
-                if (res.ok) {
-                    const data = await res.json()
-                    setSentRequests(data.sent || [])
-                }
-            } catch (err) {
-                console.error("Failed to fetch sent requests:", err)
+    const fetchSentRequests = async () => {
+        try {
+            const res = await fetch("/api/friends/requests", {
+                credentials: "include",
+            })
+            if (res.ok) {
+                const data = await res.json()
+                setSentRequests(data.sent || [])
             }
+        } catch (err) {
+            console.error("Failed to fetch sent requests:", err)
         }
+    }
+
+    useEffect(() => {
         fetchSentRequests()
-    }, [])
+        const interval = setInterval(fetchSentRequests, 5000)
+        return () => clearInterval(interval)
+    })
 
     const handleSendRequest = async (e) => {
         e.preventDefault()

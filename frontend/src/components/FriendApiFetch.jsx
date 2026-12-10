@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 
 const FriendApiFetch = ({ compact = false }) => {
     const [items, setItems] = useState([])
     const [isLoaded, setIsLoaded] = useState(false)
+    const navigate = useNavigate()
 
     const handleRemoveFriend = async (username) => {
         try {
@@ -18,6 +20,41 @@ const FriendApiFetch = ({ compact = false }) => {
                 setItems(items.filter((friend) => friend.username !== username))
             } else {
                 toast.error("Could not remove friend.")
+            }
+        } catch (err) {
+            console.error(err)
+            toast.error("Server error.")
+        }
+    }
+
+    const handleInviteFriend = async (username) => {
+        try {
+            const res = await fetch("/api/invites", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({ username }),
+            })
+
+            if (res.status === 201) {
+                const data = await res.json()
+                toast.success(`Invited ${username}! Joining lobby...`)
+                navigate(
+                    `/Game?room=${encodeURIComponent(data.room)}&invited=${encodeURIComponent(username)}`,
+                )
+                return
+            }
+
+            if (res.status === 404) {
+                toast.error("Friend not found.")
+            } else if (res.status === 409) {
+                toast.error(`An invite to ${username} is already pending!`)
+            } else if (res.status === 503) {
+                toast.error("Server busy, please try again.")
+            } else if (res.status === 401) {
+                toast.error("You need to be signed in.")
+            } else {
+                toast.error("Could not send invite.")
             }
         } catch (err) {
             console.error(err)
@@ -42,6 +79,8 @@ const FriendApiFetch = ({ compact = false }) => {
             }
         }
         fetchFriends()
+        const interval = setInterval(fetchFriends, 5000)
+        return () => clearInterval(interval)
     }, [])
 
     if (!isLoaded) {
@@ -62,7 +101,7 @@ const FriendApiFetch = ({ compact = false }) => {
 
     if (compact) {
         return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {items.map((item) => (
                     <div
                         key={item.id}
@@ -76,6 +115,13 @@ const FriendApiFetch = ({ compact = false }) => {
                         <p className="font-bold text-white truncate flex-1">
                             {item.username}
                         </p>
+                        <button
+                            type="button"
+                            onClick={() => handleInviteFriend(item.username)}
+                            className="px-2.5 py-1 bg-black/40 border border-amber-300 hover:bg-black/60 text-white text-xs font-bold rounded cursor-pointer transition"
+                        >
+                            Invite
+                        </button>
                     </div>
                 ))}
             </div>
@@ -94,13 +140,22 @@ const FriendApiFetch = ({ compact = false }) => {
                         src="./src/assets/ducking_wizard.png"
                         alt=""
                     />
-                    <button
-                        type="button"
-                        onClick={() => handleRemoveFriend(item.username)}
-                        className="absolute top-2 right-2 z-10 px-2 py-0.5 bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold rounded cursor-pointer"
-                    >
-                        Remove
-                    </button>
+                    <div className="absolute top-2 right-2 z-10 flex gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => handleInviteFriend(item.username)}
+                            className="px-2.5 py-0.5 bg-black/60 border border-amber-300 hover:bg-black/80 text-white text-xs font-bold rounded cursor-pointer transition"
+                        >
+                            Invite
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleRemoveFriend(item.username)}
+                            className="px-2 py-0.5 bg-red-600 hover:bg-red-800 text-white text-xs font-bold rounded cursor-pointer"
+                        >
+                            Remove
+                        </button>
+                    </div>
                     <div className="flex flex-col h-1/1 justify-between pointer-events-none relative no-underline">
                         <div className="grid grid-cols-[minmax(min-content,auto)_1fr]">
                             <div className="items-center flex h-(--avatar-size)">

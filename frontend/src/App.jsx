@@ -14,7 +14,7 @@ import Callback from "./pages/Callback.jsx"
 import ChooseUser from "./pages/ChooseUser.jsx"
 import Settings from "./pages/Settings.jsx"
 
-const RoutingTable = ({isLoggedIn, setIsLoggedIn }) => {
+const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
     return (
         <Routes>
             <Route
@@ -72,7 +72,10 @@ function App() {
     return (
         <div className="flex flex-col border-box min-h-svh h-svh">
             <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
-            <RoutingTable isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
+            <RoutingTable
+                isLoggedIn={isLoggedIn}
+                setIsLoggedIn={setIsLoggedIn}
+            />
             <ToastContainer
                 position="bottom-right"
                 autoClose={3000}
