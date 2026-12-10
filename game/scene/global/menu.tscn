@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dp81q4olovdg7" path="res://script/global/menu.gd" id="1_4n3up"]
 [ext_resource type="FontFile" uid="uid://btrepff1y83ma" path="res://assets/font/KiwiSoda.ttf" id="1_flhli"]
+[ext_resource type="Shader" uid="uid://cstl7kwsick72" path="res://scene/global/menu.gdshader" id="2_3j6gw"]
 [ext_resource type="Texture2D" uid="uid://ckrd3u6suhkmc" path="res://assets/img/star_wallpaper.png" id="2_b5xf3"]
 [ext_resource type="Texture2D" uid="uid://iqmyals4g0lj" path="res://assets/img/wizard.png" id="2_vyxmg"]
-[ext_resource type="Texture2D" uid="uid://drfv4fhfbhmga" path="res://assets/img/title.png" id="3_0qjki"]
+[ext_resource type="Texture2D" uid="uid://dhi5mfoy4idil" path="res://assets/img/logo.png" id="3_0qjki"]
 [ext_resource type="Texture2D" uid="uid://d10d4qlmoi7qs" path="res://assets/img/panel.png" id="3_b5xf3"]
 [ext_resource type="Texture2D" uid="uid://dsky86ep17jm7" path="res://assets/img/button.png" id="3_u82at"]
 [ext_resource type="Shader" uid="uid://duab7l8wf8vb1" path="res://assets/shader/palette_swap.tres" id="5_0qjki"]
@@ -14,7 +15,8 @@
 [ext_resource type="Texture2D" uid="uid://c3h8t70dj4qyi" path="res://assets/palette/UI/palette_button_3.png" id="9_ryan0"]
 [ext_resource type="Texture2D" uid="uid://b1jhhmd85otsd" path="res://assets/img/arrow_button.png" id="9_tp5ri"]
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_b5xf3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3j6gw"]
+shader = ExtResource("2_3j6gw")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u82at"]
 shader = ExtResource("5_0qjki")
@@ -179,7 +181,7 @@ script = ExtResource("1_4n3up")
 
 [node name="TextureRect" type="TextureRect" parent="CanvasLayer" unique_id=90994875]
 z_index = -1
-material = SubResource("CanvasItemMaterial_b5xf3")
+material = SubResource("ShaderMaterial_3j6gw")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -188,13 +190,14 @@ grow_vertical = 2
 texture = ExtResource("2_b5xf3")
 stretch_mode = 1
 
-[node name="TextureRect2" type="TextureRect" parent="CanvasLayer" unique_id=692985954]
+[node name="title" type="TextureRect" parent="CanvasLayer" unique_id=692985954]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -304.0
-offset_right = 304.0
-offset_bottom = 237.0
+offset_left = -282.0
+offset_top = -43.0
+offset_right = 282.0
+offset_bottom = 333.0
 grow_horizontal = 2
 texture = ExtResource("3_0qjki")
 stretch_mode = 5
