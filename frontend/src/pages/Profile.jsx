@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
-import { FriendApiFetch } from "./Friends"
 import { useNavigate } from "react-router-dom"
+import FriendApiFetch from "../components/FriendApiFetch"
 
 const Profile = () => {
     const [user, setUser] = useState(null)

@@ -19,11 +19,15 @@ function GameButton() {
 
 const Home = () => {
     return (
-        <div className="rounded-lg self-center flex flex-col justify-between">
-            <header>
-                <h1 className="mt-4 text-8xl">WizArena</h1>
-            </header>
-            <p>A game about wizards shooting each other deep in the forest.</p>
+        <div className="rounded-lg self-center flex-1 flex flex-col justify-center">
+            <img
+                src="./src/assets/logo.png"
+                alt="WizArena"
+                className="scale-200 [image-rendering:pixelated] pb-6"
+            />
+            <p className="pt-6">
+                A game about wizards shooting each other deep in the forest.
+            </p>
             <GameButton />
         </div>
     )
