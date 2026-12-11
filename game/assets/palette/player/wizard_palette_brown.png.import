@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j1c8qvabylbm"
-path="res://.godot/imported/green_mage_palette.png-41b9d46ba6d01363c909d460988ecd2e.ctex"
+uid="uid://dxnycr58nogmo"
+path="res://.godot/imported/wizard_palette_brown.png-bce6b59e686951e8a1d0832bd997d096.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/palette/player/green_mage_palette.png"
-dest_files=["res://.godot/imported/green_mage_palette.png-41b9d46ba6d01363c909d460988ecd2e.ctex"]
+source_file="res://assets/palette/player/wizard_palette_brown.png"
+dest_files=["res://.godot/imported/wizard_palette_brown.png-bce6b59e686951e8a1d0832bd997d096.ctex"]
 
 [params]
 

@@ -19,7 +19,8 @@ scale = Vector2(2, 2)
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=25175996]
 enabled = false
-energy = 3.75
+color = Color(0.9500603, 0.7625666, 0.47423583, 1)
+energy = 2.0
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
 [connection signal="body_exited" from="." to="." method="_on_body_exited"]

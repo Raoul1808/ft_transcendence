@@ -7,6 +7,7 @@ const Auth = ({ onLoginSuccess }) => {
     const [isSignUp, setIsSignUp] = useState(false)
 
     const [name, setName] = useState("")
+    const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [passcheckstr, setPassCheckStr] = useState("")
 
@@ -14,7 +15,7 @@ const Auth = ({ onLoginSuccess }) => {
     const [error, setError] = useState("")
 
     const usernameTooShort = isSignUp && name.length > 0 && name.length < 3
-    const usernameTooLong = isSignUp && name.length > 32
+    const usernameTooLong = isSignUp && name.length > 32 && !email.includes("@")
     const passwordTooShort =
         isSignUp && password.length > 0 && password.length < 8
     const passwordTooLong = isSignUp && password.length > 32
@@ -23,6 +24,8 @@ const Auth = ({ onLoginSuccess }) => {
 
     const handleToggleMode = () => {
         setIsSignUp(!isSignUp)
+        setEmail("")
+        setName("")
         setError("")
         setSubmitted(false)
         setPassword("")
@@ -34,7 +37,7 @@ const Auth = ({ onLoginSuccess }) => {
         if (isSignUp) {
             if (
                 name.length < 3 ||
-                name.length > 32 ||
+                (!name.includes("@") && name.length > 32) ||
                 passcheckstr === "" ||
                 password.length < 8 ||
                 password.length > 32 ||
@@ -56,12 +59,15 @@ const Auth = ({ onLoginSuccess }) => {
         setError("")
 
         const endpoint = isSignUp ? "/api/register" : "/api/login"
+        const body = isSignUp
+            ? { username: name, password: password, email: email }
+            : { login: name, password: password }
 
         try {
             const response = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: name, password: password }),
+                body: JSON.stringify(body),
             })
 
             console.log(response)
@@ -142,6 +148,22 @@ const Auth = ({ onLoginSuccess }) => {
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col w-80 gap-3">
+                {isSignUp && (
+                    <input
+                        className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        autoComplete="email"
+                        placeholder="Email Address"
+                        onChange={(e) => {
+                            setEmail(e.target.value)
+                            setSubmitted(false)
+                        }}
+                        value={email}
+                    />
+                )}
                 <input
                     className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
                     type="text"
@@ -149,7 +171,9 @@ const Auth = ({ onLoginSuccess }) => {
                     name="name"
                     required
                     autoComplete="username"
-                    placeholder="Username"
+                    placeholder={
+                        (isSignUp && "Username") || "Username or Email address"
+                    }
                     onChange={(e) => {
                         setName(e.target.value)
                         setSubmitted(false)

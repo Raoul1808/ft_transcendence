@@ -28,6 +28,7 @@ fill_to = Vector2(0.991453, 0.5940171)
 polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15)
 
 [sub_resource type="Gradient" id="Gradient_f5r2w"]
+offsets = PackedFloat32Array(0.23809524, 1)
 colors = PackedColorArray(0.47837836, 0.47837836, 0.47837836, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sc4n2"]
@@ -43,7 +44,7 @@ polygon = PackedVector2Array(25, -15, -1, -1, -1, 1, 25, 15, -15, 15, -15, -15)
 shader = ExtResource("3_p3aiu")
 shader_parameter/original_palettes = ExtResource("4_f5r2w")
 shader_parameter/new_palettes = ExtResource("4_f5r2w")
-shader_parameter/colors_counts = 8
+shader_parameter/colors_counts = 14
 shader_parameter/normalmap = ExtResource("4_oen5c")
 shader_parameter/size = Vector2(96, 32)
 shader_parameter/tilesize = Vector2(32, 32)
@@ -228,12 +229,14 @@ disable_mode = 2
 script = ExtResource("1_cm2cf")
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1202083955]
+color = Color(0.81864214, 0.64773536, 1.540184e-06, 1)
 shadow_enabled = true
 shadow_item_cull_mask = 13
 texture = SubResource("GradientTexture2D_6skho")
 texture_scale = 1.92
 
 [node name="PointLight2D" type="PointLight2D" parent="PointLight2D" unique_id=1751405461]
+color = Color(0.81864214, 0.64773536, 1.540184e-06, 1)
 range_item_cull_mask = 8
 shadow_enabled = true
 shadow_item_cull_mask = 13
@@ -249,6 +252,8 @@ occluder = SubResource("OccluderPolygon2D_p3aiu")
 [node name="bushlight" type="PointLight2D" parent="PointLight2D" unique_id=1700365021]
 visible = false
 scale = Vector2(3, 2)
+color = Color(0.81864214, 0.64773536, 1.540184e-06, 1)
+energy = 4.0
 range_z_max = 1023
 range_item_cull_mask = 16392
 shadow_enabled = true
@@ -264,12 +269,14 @@ occluder_light_mask = 16384
 [node name="playerlight" type="PointLight2D" parent="PointLight2D" unique_id=1106424802]
 visible = false
 scale = Vector2(3, 2)
+color = Color(0.91507405, 0.72369087, 0, 1)
 range_z_max = 1023
 range_item_cull_mask = 16385
 shadow_enabled = true
 shadow_item_cull_mask = 16389
 texture = SubResource("GradientTexture2D_sc4n2")
 offset = Vector2(32.295, 0)
+texture_scale = 1.5
 
 [node name="LightOccluder2D2" type="LightOccluder2D" parent="PointLight2D/playerlight" unique_id=1631848446]
 occluder = SubResource("OccluderPolygon2D_f5r2w")
@@ -279,6 +286,7 @@ occluder_light_mask = 16384
 position = Vector2(6, 17.5)
 
 [node name="Sprite2D" type="Sprite2D" parent="hand" unique_id=950505858]
+light_mask = 2
 z_index = 1
 rotation = 1.5707964
 

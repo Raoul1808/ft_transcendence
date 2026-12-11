@@ -79,8 +79,8 @@ func spawn_nin():
 #light update
 #============================================================================
 
-func toggle_light():
-	if ($PointLight2D/playerlight.visible == false):
+func toggle_light(toggle: bool):
+	if (toggle):
 		$PointLight2D/playerlight.visible = true
 		$PointLight2D/bushlight.visible = true
 	else:
@@ -95,7 +95,9 @@ func update_skin():
 	#Network.client_player_ins.get_node("AnimatedSprite2D").
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	self.get_node("AnimatedSprite2D").material.set_shader_parameter("normalmap", load(PlayerSkin.player_skin[player_skin_id][2]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
+	self.get_node("AnimatedSprite2D").material.set_shader_parameter("size", PlayerSkin.player_skin[player_skin_id][3] / 2.0)
 
 #============================================================================
 #weapon management
@@ -136,12 +138,11 @@ func drop_weapon():
 
 func shoot_particule(pos : Vector2):
 	if (client_player):
-		var gap = (position.direction_to(pos)) * 75
 		
 		shoot_rotation = rotation
-		shoot_position = position# + gap
+		shoot_position = position
 		
-		$GPUParticles2D.process_material.emission_box_extents.x = pos.distance_to(position) / 4# - gap.x
+		$GPUParticles2D.process_material.emission_box_extents.x = pos.distance_to(position) / 4
 		$GPUParticles2D.process_material.emission_shape_offset.x = pos.distance_to(position) / 4
 		$GPUParticles2D.amount = pos.distance_to(position) / 8
 		$GPUParticles2D.restart()
@@ -150,10 +151,9 @@ func shoot_particule_network(data: Dictionary):
 	var pos : Vector2
 	pos.x = float(data["pos"][0])
 	pos.y = float(data["pos"][1])
-	var gap = (position.direction_to(pos)) * 75
 		
 	shoot_rotation = rotation
-	shoot_position = position# + gap
+	shoot_position = position
 	
 	$GPUParticles2D.process_material.emission_box_extents.x = data["pro_mat_emit_box_x"]
 	$GPUParticles2D.process_material.emission_shape_offset.x = data["proc_mat_emit_of_x"]
@@ -199,9 +199,6 @@ func _ready() -> void:
 	GlobalEvent.shoot_action.connect(shoot_particule)
 	if (client_player == false):
 		$Camera2D.enabled = false
-	else:
-		Network.set_client_player(self)
-		#player_id = Network.socket.
 	$AnimatedSprite2D.material = $AnimatedSprite2D.material.duplicate()
 	update_skin()
 
@@ -348,7 +345,7 @@ func get_hit(dmg: int, b: bool):
 	$healthbar/Label.text = type_convert(type_convert(healt, TYPE_INT), TYPE_STRING) + "%"
 	$healthbar/Timer.start()
 
-	if (not b):
+	if (client_player == true):
 		get_tree().current_scene.get_node("HUD").healthbar_(dmg)
 
 	if (b):

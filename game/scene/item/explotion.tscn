@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cq0i0f4utlwr5"]
 
-[ext_resource type="Script" uid="uid://4qtmai4sotx7" path="res://scene/item/explotion.gd" id="1_6iqmq"]
-[ext_resource type="Texture2D" uid="uid://c872dkn8r64mb" path="res://assets/img/blue_particle.png" id="2_dxpra"]
+[ext_resource type="Script" uid="uid://4qtmai4sotx7" path="res://script/item/explotion.gd" id="1_6iqmq"]
+[ext_resource type="Texture2D" uid="uid://buwqwsdw5e7vu" path="res://assets/img/blue_particle.png" id="2_dxpra"]
 
 [sub_resource type="Gradient" id="Gradient_0m6jj"]
 offsets = PackedFloat32Array(0, 0.576, 1)

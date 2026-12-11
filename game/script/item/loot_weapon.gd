@@ -17,6 +17,6 @@ func _ready() -> void:
 	$Sprite2D.texture = load(WeaponData.weapon_data[weapon_id][3])
 	$PointLight2D.texture = load(WeaponData.weapon_data[weapon_id][3])
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	$Sprite2D.texture = load(WeaponData.weapon_data[weapon_id][3])
 	$PointLight2D.texture = load(WeaponData.weapon_data[weapon_id][3])
