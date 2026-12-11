@@ -115,22 +115,6 @@ func _process(_delta: float) -> void:
 					client_player_ins.player_id = 1
 					player_list.push_back(2)
 					load_player()
-					send_text(JSON.stringify({"type": "player_ping"}))
-					send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
-					send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
-					send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
-					send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
-					send_text(JSON.stringify(
-						{"type": "map_change",
-						"map": Main.map_load}
-					))
-					send_text(JSON.stringify(
-						{
-							"type": "player_skin_update",
-							"pal": client_player_ins.player_palette_id,
-							"skin_id": client_player_ins.player_skin_id
-						}
-					))
 				elif (data["slot"] == 1):
 					lobby_full = true
 					client_player_ins.player_id = 2
@@ -150,6 +134,25 @@ func _process(_delta: float) -> void:
 				client_player_ins.player_id = 1
 				player_list.clear()
 				player_list.push_back(1)
+			
+			if (data["type"] == "ready"):
+				if (client_player_ins.player_id == 1):
+					send_text(JSON.stringify({"type": "player_ping"}))
+					send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+					send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+					send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
+					send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
+					send_text(JSON.stringify(
+						{"type": "map_change",
+						"map": Main.map_load}
+					))
+					send_text(JSON.stringify(
+						{
+							"type": "player_skin_update",
+							"pal": client_player_ins.player_palette_id,
+							"skin_id": client_player_ins.player_skin_id
+						}
+					))
 			
 			if (data["type"] == "player_ping"):
 				pass
