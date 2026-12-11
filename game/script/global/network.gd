@@ -55,9 +55,9 @@ func _on_react_event(event: String, data: Dictionary):
 		var err = socket.connect_to_url(websocket_url)
 		if err == OK:
 			print("connecting to %s..." % websocket_url)
-			socket.send_text(JSON.stringify({"channel":room}))
 			await get_tree().create_timer(2).timeout
 			
+			socket.send_text(JSON.stringify({"channel":room}))
 			player_list.push_back(client_player_ins.player_id)
 			player_ins_list.push_back(client_player_ins)
 			socket_open = true
