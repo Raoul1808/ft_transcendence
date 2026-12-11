@@ -64,7 +64,7 @@ func _on_react_event(event: String, data: Dictionary):
 			socket_open = false
 			set_process(false)
 	
-	if (event == "joined"):
+	if (event == "ready"):
 		#var new_player = load("res://scene/player/player.tscn")
 		#var player_ins : CharacterBody2D = new_player.instantiate()
 		#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
@@ -92,6 +92,7 @@ func _on_react_event(event: String, data: Dictionary):
 		))
 	
 	if (event == "opponent_left"):
+		
 		lobby_full = false
 		for child in get_tree().current_scene.get_node("map_container").get_children():
 			child.free()
