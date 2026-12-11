@@ -91,7 +91,7 @@ func _process(_delta: float) -> void:
 			var packet_text = packet.get_string_from_utf8()
 			#print("< Got text data from server: %s" % packet_text)
 			var packet_json = JSON.new()
-			var error = packet_json.parse_string(packet_text)
+			var error = packet_json.parse(packet_text)
 			var data: Dictionary = packet_json.data
 			if (error != OK):
 				print("je me bute")
