@@ -5,7 +5,6 @@
 Major modules:
 - [Real-time features](#real-time-features)
 - [User interactions](#user-interactions)
-- [Public API](#public-api)
 - [User management and authentication](#user-management-and-authentication)
 - [Web-based game](#web-based-game)
 - [Remote players](#remote-players)
@@ -14,8 +13,11 @@ Minor modules:
 - [Frontend framework](#frontend-framework)
 - [Backend framework](#backend-framework)
 - [Support for additional browsers](#support-for-additional-browsers)
+- [Support for multiple languages](#support-for-multiple-languages)
+- [GDPR Compliance](#gdpr-compliance)
 - [Game stats and history](#game-stats-and-history)
 - [Remote authentication](#remote-authentication)
+- [Two-Factor authentication](#two-factor-authentication)
 - [Game customization options](#game-customization-options)
 
 Module points total: 19
@@ -50,17 +52,19 @@ Authors: jlegoube, authomas
 
 Users can send messages during a game and send friend requests to other users.
 
-## Public API
-
-Authors: jlegoube, rdesprez
-
-TODO: public API
-
 ## Support for additional browsers
 
 Authors: authomas
 
 The website runs on Chrome, Chromium-base browsers and Firefox without any issues.
+
+## Support for multiple languages
+
+TODO: languages
+
+## GDPR compliance
+
+TODO: GDPR compliance
 
 ## User management and authentication
 
@@ -77,6 +81,12 @@ TODO: game stats and history
 Authors: rdesprez
 
 Users can log in using their 42 intra account using OAuth 2.0.
+
+## Two-Factor authentication
+
+Authors: rdesprez, authomas
+
+Users can set up an additional layer of security in the form of Time-Based One Time Password authentication.
 
 ## Web-based game
 
