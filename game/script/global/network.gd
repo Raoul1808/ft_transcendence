@@ -127,7 +127,8 @@ func _process(_delta: float) -> void:
 			var packet_json = JSON.new()
 			packet_json = JSON.parse_string(packet_text)
 			var data: Dictionary = packet_json
-			
+			if socket.was_string_packet():
+				print("godot recv string for websocket, packet:" + packet_text)
 			print(packet_text)
 			
 			#=========================================
