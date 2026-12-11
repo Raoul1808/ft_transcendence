@@ -63,7 +63,7 @@ func _on_react_event(event: String, data: Dictionary):
 
 			if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 				print("Connected to %s!" % websocket_url)
-				socket.send_text(JSON.stringify({"channel":room}))
+				socket.send_text("{\"channel\":\"" + room +"\"}")
 				socket_open = true
 				player_list.push_back(client_player_ins.player_id)
 				player_ins_list.push_back(client_player_ins)
