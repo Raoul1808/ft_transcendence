@@ -63,6 +63,46 @@ func _on_react_event(event: String, data: Dictionary):
 			print("failed to connect :(")
 			socket_open = false
 			set_process(false)
+	
+	if (event == "joined"):
+		#var new_player = load("res://scene/player/player.tscn")
+		#var player_ins : CharacterBody2D = new_player.instantiate()
+		#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
+		#player_ins.client_player = false
+		#player_ins.player_id = 2
+		##player_ins_list.push_back(player_ins)
+		lobby_full = true
+		player_list.push_back(2)
+		load_player()
+		send_text(JSON.stringify({"type": "player_ping"}))
+		send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+		send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+		send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
+		send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
+		send_text(JSON.stringify(
+			{"type": "map_change",
+			"map": Main.map_load}
+		))
+		send_text(JSON.stringify(
+			{
+				"type": "player_skin_update",
+				"pal": client_player_ins.player_palette_id,
+				"skin_id": client_player_ins.player_skin_id
+			}
+		))
+	
+	if (event == "opponent_left"):
+		lobby_full = false
+		for child in get_tree().current_scene.get_node("map_container").get_children():
+			child.free()
+		for child in get_tree().current_scene.get_node("nin").get_children():
+			child.free()
+		Main.end_game()
+		for child in get_tree().current_scene.get_node("not_client_player").get_children():
+			child.queue_free()
+		client_player_ins.player_id = 1
+		player_list.clear()
+		player_list.push_back(1)
 		
 
 func _process(_delta: float) -> void:
@@ -82,35 +122,11 @@ func _process(_delta: float) -> void:
 				packet_json = JSON.parse_string(packet_text)
 				var data: Dictionary = packet_json
 				
+				print(data["type"])
+				
 				#=========================================
 				#from other client
 				#=========================================
-				if (data["type"] == "joined"):
-					#var new_player = load("res://scene/player/player.tscn")
-					#var player_ins : CharacterBody2D = new_player.instantiate()
-					#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
-					#player_ins.client_player = false
-					#player_ins.player_id = 2
-					##player_ins_list.push_back(player_ins)
-					lobby_full = true
-					player_list.push_back(2)
-					load_player()
-					send_text(JSON.stringify({"type": "player_ping"}))
-					send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
-					send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
-					send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
-					send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
-					send_text(JSON.stringify(
-						{"type": "map_change",
-						"map": Main.map_load}
-					))
-					send_text(JSON.stringify(
-						{
-							"type": "player_skin_update",
-							"pal": client_player_ins.player_palette_id,
-							"skin_id": client_player_ins.player_skin_id
-						}
-					))
 					
 				if (data["type"] == "player_ping"):
 					lobby_full = true
@@ -231,18 +247,6 @@ func _process(_delta: float) -> void:
 				#====================================
 				#from server
 				#====================================
-				if (data["type"] == "opponent_left"):
-					lobby_full = false
-					for child in get_tree().current_scene.get_node("map_container").get_children():
-						child.free()
-					for child in get_tree().current_scene.get_node("nin").get_children():
-						child.free()
-					Main.end_game()
-					for child in get_tree().current_scene.get_node("not_client_player").get_children():
-						child.queue_free()
-					client_player_ins.player_id = 1
-					player_list.clear()
-					player_list.push_back(1)
 			
 		elif (state == WebSocketPeer.STATE_CLOSING):
 			pass
