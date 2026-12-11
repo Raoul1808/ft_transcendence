@@ -114,149 +114,148 @@ func _on_react_event(event: String, data: Dictionary):
 
 func _process(_delta: float) -> void:
 	#WEBSOCKET
-	if (socket_open == true):
-		socket.poll()
+	socket.poll()
+	
+	var state = socket.get_ready_state()
+	
+	if (state == WebSocketPeer.STATE_OPEN):
 		
-		var state = socket.get_ready_state()
+		while socket.get_available_packet_count():
+			var packet = socket.get_packet()
+			var packet_text = packet.get_string_from_utf8()
+			#print("< Got text data from server: %s" % packet_text)
+			var packet_json = JSON.new()
+			packet_json = JSON.parse_string(packet_text)
+			var data: Dictionary = packet_json
+			
+			print(data["type"])
+			
+			#=========================================
+			#from other client
+			#=========================================
+				
+			if (data["type"] == "player_ping"):
+				pass
+			
+			if (data["type"] == "change_night"):
+				Main.night_mode = data["night"]
+				#if (Main.night_mode):
+				client_player_ins.toggle_light(Main.night_mode)
+			
+			if (data["type"] == "change_mode"):
+				Main.game_mode = data["mode"]
+				if (data["mode"] == "bo3"):
+					Main.point_rec = 2
+			
+			if (data["type"] == "point_rec"):
+				Main.point_rec = data["point"]
+			
+			if (data["type"] == "nin"):
+				Main.nin = data["nin"]
+				if (Main.nin):
+					Network.client_player_ins.nin_left = 3
+					Network.not_client_player_ins.nin_left = 3
+				else:
+					Network.client_player_ins.nin_left = 0
+					Network.not_client_player_ins.nin_left = 0
+			
+			if (data["type"] == "nin_spawn"):
+				var nin:PackedScene = load("res://scene/item/nin.tscn")
+				var nin_ins: RigidBody2D = nin.instantiate()
+				nin_ins.global_position.x = data["pos"][0]
+				nin_ins.global_position.y = data["pos"][1]
+				nin_ins.name = data["name"]
+				Main.nin_id += 1
+				get_tree().current_scene.get_node("nin").add_child(nin_ins)
+				print(nin_ins.name)
+			
+			if (data["type"] == "del_nin"):
+				for child in get_tree().current_scene.get_node("body").get_children():
+					if (child.name == data["name"]):
+						child.queue_free()
+			
+			if (data["type"] == "start_game"):
+				Main.game_mode = data["mode"]
+				Main.infinit_time = data["time"]
+				Main.start_game(false)
+				get_tree().current_scene.get_node("menu").get_node("CanvasLayer").hide()
+				get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()
+			
+			if (data["type"] == "door_open"):
+				if (data["sender"] == "player"):
+					get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), Network.not_client_player_ins, false)
+				else:
+					var lie: Node2D = Node2D.new()
+					lie.name = "RayBullet"
+					get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), lie, false)
+			
+			#if (data["type"] == "start_round"):
+			#	Main.start_round(false)
+			
+			if (data["type"] == "end_round"):
+				Main.end_round(data["player_point"], false)
+			
+			if (data["type"] == "map_change"):
+				Main.map_load = data["map"]
+				if (data["map"] == "map_1"):
+					Main.map = load("res://scene/map/map.tscn")
+				elif (data["map"] == "map_2"):
+					Main.map = load("res://scene/map/map_2.tscn")
+				elif (data["map"] == "forest2"):
+					Main.map = load("res://scene/map/forest_2.tscn")
+				elif (data["map"] == "map_3"):
+					Main.map = load("res://scene/map/map_3.tscn")
+			
+			if (data["type"] == "player_skin_update"):
+				not_client_player_ins.player_palette_id = int(data["pal"])
+				not_client_player_ins.player_skin_id = int(data["skin_id"])
+				not_client_player_ins.update_skin()
+				if (Main.game_state == "lobby"):
+					var tex_rec: TextureRect = get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("not_client_info").get_node("player_connected").get_node("TextureRect")
+					tex_rec.texture.atlas = load(PlayerSkin.player_skin[int(data["skin_id"])][0])
+					tex_rec.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][1]))
+					tex_rec.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][2]))
+					tex_rec.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][3])
+			
+			if (data["type"] == "hitmarker"):
+				var hit = load("res://scene/item/hit_marker.tscn")
+				var hit_ins: Node2D = hit.instantiate()
+				hit_ins.from_client = false
+				hit_ins.global_position.x = int(data["pos"][0])
+				hit_ins.global_position.y = int(data["pos"][1])
+				#var part: GPUParticles2D = hit_ins.get_node("Marker2D").get_node("GPUParticle2D")
+				#var tex: AnimatedTexture = part.texture
+				#tex.current_frame = int(data["tex"])
+				get_tree().current_scene.add_child(hit_ins)
+				
+			#player update
+			if (get_tree().current_scene.get_node("not_client_player").get_child_count() > 0):
+				if (data["type"] == "player_update" ||
+						data["type"] == "player_equip_weapon" ||
+						data["type"] == "player_drop_weapon" ||
+						data["type"] == "player_shoot"):
+					var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
+					if child.player_id == data["id"]:
+						if (data["type"] == "player_update"):
+							child.update_player(data)
+						elif (data["type"] == "player_equip_weapon"):
+							child.interact_with_loot_not_client()
+						elif (data["type"] == "player_drop_weapon"):
+							child.drop_weapon()
+						elif (data["type"] == "player_shoot"):
+							child.shoot_particule_network(data)
+			if (data["type"] == "player_get_hit"):
+				client_player_ins.get_hit(data["dmg"], false)
+			
+			#====================================
+			#from server
+			#====================================
 		
-		if (state == WebSocketPeer.STATE_OPEN):
-			
-			while socket.get_available_packet_count():
-				var packet = socket.get_packet()
-				var packet_text = packet.get_string_from_utf8()
-				#print("< Got text data from server: %s" % packet_text)
-				var packet_json = JSON.new()
-				packet_json = JSON.parse_string(packet_text)
-				var data: Dictionary = packet_json
-				
-				print(data["type"])
-				
-				#=========================================
-				#from other client
-				#=========================================
-					
-				if (data["type"] == "player_ping"):
-					pass
-				
-				if (data["type"] == "change_night"):
-					Main.night_mode = data["night"]
-					#if (Main.night_mode):
-					client_player_ins.toggle_light(Main.night_mode)
-				
-				if (data["type"] == "change_mode"):
-					Main.game_mode = data["mode"]
-					if (data["mode"] == "bo3"):
-						Main.point_rec = 2
-				
-				if (data["type"] == "point_rec"):
-					Main.point_rec = data["point"]
-				
-				if (data["type"] == "nin"):
-					Main.nin = data["nin"]
-					if (Main.nin):
-						Network.client_player_ins.nin_left = 3
-						Network.not_client_player_ins.nin_left = 3
-					else:
-						Network.client_player_ins.nin_left = 0
-						Network.not_client_player_ins.nin_left = 0
-				
-				if (data["type"] == "nin_spawn"):
-					var nin:PackedScene = load("res://scene/item/nin.tscn")
-					var nin_ins: RigidBody2D = nin.instantiate()
-					nin_ins.global_position.x = data["pos"][0]
-					nin_ins.global_position.y = data["pos"][1]
-					nin_ins.name = data["name"]
-					Main.nin_id += 1
-					get_tree().current_scene.get_node("nin").add_child(nin_ins)
-					print(nin_ins.name)
-				
-				if (data["type"] == "del_nin"):
-					for child in get_tree().current_scene.get_node("body").get_children():
-						if (child.name == data["name"]):
-							child.queue_free()
-				
-				if (data["type"] == "start_game"):
-					Main.game_mode = data["mode"]
-					Main.infinit_time = data["time"]
-					Main.start_game(false)
-					get_tree().current_scene.get_node("menu").get_node("CanvasLayer").hide()
-					get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()
-				
-				if (data["type"] == "door_open"):
-					if (data["sender"] == "player"):
-						get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), Network.not_client_player_ins, false)
-					else:
-						var lie: Node2D = Node2D.new()
-						lie.name = "RayBullet"
-						get_tree().current_scene.get_node("map_container").get_node("map").interact_map(Vector2(float(data["pos"][0]), float(data["pos"][1])), lie, false)
-				
-				#if (data["type"] == "start_round"):
-				#	Main.start_round(false)
-				
-				if (data["type"] == "end_round"):
-					Main.end_round(data["player_point"], false)
-				
-				if (data["type"] == "map_change"):
-					Main.map_load = data["map"]
-					if (data["map"] == "map_1"):
-						Main.map = load("res://scene/map/map.tscn")
-					elif (data["map"] == "map_2"):
-						Main.map = load("res://scene/map/map_2.tscn")
-					elif (data["map"] == "forest2"):
-						Main.map = load("res://scene/map/forest_2.tscn")
-					elif (data["map"] == "map_3"):
-						Main.map = load("res://scene/map/map_3.tscn")
-				
-				if (data["type"] == "player_skin_update"):
-					not_client_player_ins.player_palette_id = int(data["pal"])
-					not_client_player_ins.player_skin_id = int(data["skin_id"])
-					not_client_player_ins.update_skin()
-					if (Main.game_state == "lobby"):
-						var tex_rec: TextureRect = get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("not_client_info").get_node("player_connected").get_node("TextureRect")
-						tex_rec.texture.atlas = load(PlayerSkin.player_skin[int(data["skin_id"])][0])
-						tex_rec.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][1]))
-						tex_rec.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][2]))
-						tex_rec.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[int(data["skin_id"])][1][int(data["pal"])][3])
-				
-				if (data["type"] == "hitmarker"):
-					var hit = load("res://scene/item/hit_marker.tscn")
-					var hit_ins: Node2D = hit.instantiate()
-					hit_ins.from_client = false
-					hit_ins.global_position.x = int(data["pos"][0])
-					hit_ins.global_position.y = int(data["pos"][1])
-					#var part: GPUParticles2D = hit_ins.get_node("Marker2D").get_node("GPUParticle2D")
-					#var tex: AnimatedTexture = part.texture
-					#tex.current_frame = int(data["tex"])
-					get_tree().current_scene.add_child(hit_ins)
-					
-				#player update
-				if (get_tree().current_scene.get_node("not_client_player").get_child_count() > 0):
-					if (data["type"] == "player_update" ||
-							data["type"] == "player_equip_weapon" ||
-							data["type"] == "player_drop_weapon" ||
-							data["type"] == "player_shoot"):
-						var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
-						if child.player_id == data["id"]:
-							if (data["type"] == "player_update"):
-								child.update_player(data)
-							elif (data["type"] == "player_equip_weapon"):
-								child.interact_with_loot_not_client()
-							elif (data["type"] == "player_drop_weapon"):
-								child.drop_weapon()
-							elif (data["type"] == "player_shoot"):
-								child.shoot_particule_network(data)
-				if (data["type"] == "player_get_hit"):
-					client_player_ins.get_hit(data["dmg"], false)
-				
-				#====================================
-				#from server
-				#====================================
-			
-		elif (state == WebSocketPeer.STATE_CLOSING):
-			pass
-			
-			
-		elif (state == WebSocketPeer.STATE_CLOSED):
-			var code = socket.get_close_code()
-			print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
-			set_process(false)
+	elif (state == WebSocketPeer.STATE_CLOSING):
+		pass
+		
+		
+	elif (state == WebSocketPeer.STATE_CLOSED):
+		var code = socket.get_close_code()
+		print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
+		set_process(false)
