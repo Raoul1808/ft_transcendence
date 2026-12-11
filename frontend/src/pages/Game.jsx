@@ -104,7 +104,8 @@ const Game = () => {
 
     return (
         <div className="flex w-full h-[92svh]">
-            <GameFrame username={username} wsUrl={wsUrl} room={room}/>
+            {username && wsUrl && room && <GameFrame username={username} wsUrl={wsUrl} room={room}/>}
+            
 
             <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
                 {invitedUser && !isReady && (
