@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
 import { toast } from "react-toastify"
 
-function Controls({ username }) {
+function Controls({ username, wsUrl }) {
     const { emit, on } = useGodot()
 
     useEffect(
@@ -12,12 +12,13 @@ function Controls({ username }) {
             on("ready", () => {
                 console.log("Game launched")
                 emit("user-info", { username: username })
+                emit("network-info", { websocket_url: wsUrl })
             }),
         [on, username, emit],
     )
 }
 
-const GameFrame = ({ username }) => {
+const GameFrame = ({ username, wsUrl }) => {
     return (
         <GodotBridgeProvider appKey="">
             <GodotFrame
@@ -25,7 +26,7 @@ const GameFrame = ({ username }) => {
                 src="game-export/game.html"
                 title="game"
             />
-            <Controls username={username} />
+            <Controls username={username} wsUrl={wsUrl} />
         </GodotBridgeProvider>
     )
 }
@@ -43,6 +44,9 @@ const Game = () => {
     const [searchParams] = useSearchParams()
     const room = searchParams.get("room")
     const invitedUser = searchParams.get("invited")
+
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+    const wsUrl = `${protocol}//${window.location.host}/ws`
 
     const cancelOutgoingInvite = async () => {
         if (!invitedUser) return
@@ -66,8 +70,6 @@ const Game = () => {
     useEffect(() => {
         if (!room) return
 
-        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
-        const wsUrl = `${protocol}//${window.location.host}/ws`
         const ws = new WebSocket(wsUrl)
 
         ws.onopen = () => {
@@ -122,7 +124,7 @@ const Game = () => {
 
     return (
         <div className="flex w-full h-[92svh]">
-            <GameFrame username={username} />
+            <GameFrame username={username} wsUrl={wsUrl} />
 
             <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
                 {invitedUser && !isReady && (
