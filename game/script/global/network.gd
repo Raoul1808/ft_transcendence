@@ -34,8 +34,10 @@ func spawn_player():
 	client_player_ins.position = spawn.position
 
 func send_text(text: String):
+	print("try to send")
 	var state = socket.get_ready_state()
 	if (state == WebSocketPeer.STATE_OPEN):
+		print("send byte")
 		socket.send(text.to_utf8_buffer())
 
 func init_react_bridge():
