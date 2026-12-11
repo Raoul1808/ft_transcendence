@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 
 function ChooseUser({ onComplete }) {
     const [username, setUsername] = useState("")
-     const [email, setEmail] = useState("")
+    const [email, setEmail] = useState("")
     const [error, setError] = useState("")
     const navigate = useNavigate()
 

@@ -27,7 +27,7 @@ const NotificationBell = () => {
             console.error("Failed to fetch notifications:", err)
         }
     }
-
+    //biome-ignore lint: no dependency
     useEffect(() => {
         fetchAllNotifications()
         const interval = setInterval(fetchAllNotifications, 5000)

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
 import { toast } from "react-toastify"
 
-function Controls({ username, wsUrl, room}) {
+function Controls({ username, wsUrl, room }) {
     const { emit, on } = useGodot()
 
     useEffect(
@@ -12,7 +12,7 @@ function Controls({ username, wsUrl, room}) {
             on("ready", () => {
                 console.log("Game launched")
                 emit("user-info", { username: username })
-                emit("network-info", { websocket_url: wsUrl , room: room})
+                emit("network-info", { websocket_url: wsUrl, room: room })
             }),
         [on, username, wsUrl, room, emit],
     )
@@ -26,7 +26,7 @@ const GameFrame = ({ username, wsUrl, room }) => {
                 src="game-export/game.html"
                 title="game"
             />
-            <Controls username={username} wsUrl={wsUrl} room={room}/>
+            <Controls username={username} wsUrl={wsUrl} room={room} />
         </GodotBridgeProvider>
     )
 }
@@ -104,8 +104,9 @@ const Game = () => {
 
     return (
         <div className="flex w-full h-[92svh]">
-            {username && wsUrl && room && <GameFrame username={username} wsUrl={wsUrl} room={room}/>}
-            
+            {username && wsUrl && room && (
+                <GameFrame username={username} wsUrl={wsUrl} room={room} />
+            )}
 
             <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
                 {invitedUser && !isReady && (
