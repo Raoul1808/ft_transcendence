@@ -3,6 +3,7 @@ extends Node
 @export var websocket_url = "ws://localhost:8080"
 
 var socket = WebSocketPeer.new()
+var room: String
 
 var player_list: Array = []
 var player_ins_list: Array = []
@@ -51,13 +52,12 @@ func _on_react_event(event: String, data: Dictionary):
 		get_tree().current_scene.get_node("menu").update_player_info()
 	if (event == "network-info"):
 		websocket_url = data["websocket_url"]
-		var room: String = data["room"]
+		room = data["room"]
 		var err = socket.connect_to_url(websocket_url)
 		if err == OK:
 			print("connecting to %s..." % websocket_url)
 			await get_tree().create_timer(2).timeout
 			
-			socket.send_text(JSON.stringify({"channel":room}))
 			player_list.push_back(client_player_ins.player_id)
 			player_ins_list.push_back(client_player_ins)
 			socket_open = true
@@ -67,6 +67,8 @@ func _on_react_event(event: String, data: Dictionary):
 			set_process(false)
 		
 
+var socket_ready: bool = false
+
 func _process(_delta: float) -> void:
 	#WEBSOCKET
 	socket.poll()
@@ -74,6 +76,9 @@ func _process(_delta: float) -> void:
 	var state = socket.get_ready_state()
 	
 	if (state == WebSocketPeer.STATE_OPEN):
+		if (socket_ready == false):
+			socket.send_text(JSON.stringify({"channel":room}))
+			socket_ready = false
 		
 		while socket.get_available_packet_count():
 			var packet = socket.get_packet()

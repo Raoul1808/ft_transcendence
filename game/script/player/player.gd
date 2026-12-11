@@ -287,7 +287,7 @@ func client_proc(delta):
 	regular_update_timer += delta
 	if regular_update_timer >= interval:
 		regular_update_timer = 0.0
-		if (Network.socket.get_ready_state() == WebSocketPeer.STATE_OPEN):
+		if (Network.socket.get_ready_state() == WebSocketPeer.STATE_OPEN && Main.game_state == "in_game"):
 			Network.send_text(JSON.stringify(
 				{
 					"type": "player_update",
