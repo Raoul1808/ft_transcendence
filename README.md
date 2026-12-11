@@ -31,11 +31,19 @@ See [RESOURCES.md](RESOURCES.md)
 
 ## Team Information
 
-TODO: team information
+rrobin: Product Owner, Game Developer.
+
+authomas: Communication Manager, Frontend Developer.
+
+rdesprez: Tech Lead, Backend Developer, in charge of deployment.
+
+jlegoube: Backend Developer.
+
+gchauvet: Game Developer.
 
 ## Project Management
 
-TODO: Project management
+Project management was done through a dedicated development Discord server, team meetings, GitHub Issues and a GitHub Project towards the middle and the end of the project for better organization.
 
 ## Technical Stack
 
