@@ -10,7 +10,20 @@ TODO: game and project description
 
 ## Instructions
 
-TODO: instructions
+Clone this repository.
+
+Create a `postgres_pass.txt` file with a password to be used for the database. This password must be at least 8 characters-long.
+
+An SSL certificate is required to play the game in your web browser. You can either bring your own (place it in `secrets/ssl_cert.pem` and `secrets/ssl_key.pem`) or create a self-signed one. To do so:
+1. Run `export DOMAIN_NAME=<ip address of this machine>`
+2. Run `./gen_ssl.sh`
+
+A 42 intra API application is required for 42 logins. Create an API application, set `https://<ip address of this machine>:8080/Callback` as the callback URL, then add these variables to your `.env` file:
+- `FT_CLIENT_ID`: intra app client ID
+- `FT_CLIENT_SECRET`: intra app client secret
+- `FT_REDIRECT_URL`: intra app redirect URL
+
+Finally, run `make up` to run all services.
 
 ## Resources
 
