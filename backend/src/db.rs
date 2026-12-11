@@ -212,3 +212,150 @@ pub async fn list_matches(pool: &PgPool) -> Result<Vec<MatchRow>, sqlx::Error> {
     .fetch_all(pool)
     .await
 }
+
+#[derive(FromRow, Serialize)]
+pub struct FriendRow {
+    pub id: i64,
+    pub username: String,
+}
+
+pub async fn find_player_id(pool: &PgPool, username: &str) -> Result<Option<i64>, sqlx::Error> {
+    let row: Option<(i64,)> = sqlx::query_as("SELECT id FROM players WHERE username = $1")
+        .bind(username)
+        .fetch_optional(pool)
+        .await?;
+    Ok(row.map(|(id,)| id))
+}
+
+pub enum RequestOutcome {
+    Sent,
+    Accepted,
+    AlreadyExists,
+}
+
+pub async fn send_friend_request(
+    pool: &PgPool,
+    me: i64,
+    other: i64,
+) -> Result<RequestOutcome, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+
+    let accepted = sqlx::query(
+        "UPDATE friendships SET status = 'accepted'
+         WHERE requester_id = $2 AND addressee_id = $1 AND status = 'pending'",
+    )
+    .bind(me)
+    .bind(other)
+    .execute(&mut *tx)
+    .await?;
+    if accepted.rows_affected() == 1 {
+        tx.commit().await?;
+        return Ok(RequestOutcome::Accepted);
+    }
+
+    let inserted: Option<(i64,)> = sqlx::query_as(
+        "INSERT INTO friendships (requester_id, addressee_id) VALUES ($1, $2)
+         ON CONFLICT DO NOTHING
+         RETURNING requester_id",
+    )
+    .bind(me)
+    .bind(other)
+    .fetch_optional(&mut *tx)
+    .await?;
+    tx.commit().await?;
+
+    Ok(match inserted {
+        Some(_) => RequestOutcome::Sent,
+        None => RequestOutcome::AlreadyExists,
+    })
+}
+
+pub async fn accept_friend_request(
+    pool: &PgPool,
+    me: i64,
+    other: i64,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query(
+        "UPDATE friendships SET status = 'accepted'
+         WHERE requester_id = $2 AND addressee_id = $1 AND status = 'pending'",
+    )
+    .bind(me)
+    .bind(other)
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() == 1)
+}
+
+pub async fn remove_friendship(pool: &PgPool, me: i64, other: i64) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query(
+        "DELETE FROM friendships
+         WHERE (requester_id = $1 AND addressee_id = $2)
+            OR (requester_id = $2 AND addressee_id = $1)",
+    )
+    .bind(me)
+    .bind(other)
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() > 0)
+}
+
+pub async fn list_friends(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT p.id, p.username
+         FROM friendships f
+         JOIN players p
+           ON p.id = CASE WHEN f.requester_id = $1 THEN f.addressee_id ELSE f.requester_id END
+         WHERE f.status = 'accepted' AND (f.requester_id = $1 OR f.addressee_id = $1)
+         ORDER BY p.username",
+    )
+    .bind(me)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn list_incoming_requests(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT p.id, p.username
+         FROM friendships f
+         JOIN players p ON p.id = f.requester_id
+         WHERE f.addressee_id = $1 AND f.status = 'pending'
+         ORDER BY f.created_at",
+    )
+    .bind(me)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn list_sent_requests(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT p.id, p.username
+         FROM friendships f
+         JOIN players p ON p.id = f.addressee_id
+         WHERE f.requester_id = $1 AND f.status = 'pending'
+         ORDER BY f.created_at",
+    )
+    .bind(me)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn find_friend_by_name(
+    pool: &PgPool,
+    me: i64,
+    username: &str,
+) -> Result<Option<i64>, sqlx::Error> {
+    let row: Option<(i64,)> = sqlx::query_as(
+        "SELECT p.id
+         FROM players p
+         JOIN friendships f
+           ON f.status = 'accepted'
+          AND LEAST(f.requester_id, f.addressee_id) = LEAST($1, p.id)
+          AND GREATEST(f.requester_id, f.addressee_id) = GREATEST($1, p.id)
+         WHERE p.username = $2 AND p.id <> $1",
+    )
+    .bind(me)
+    .bind(username)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(|(id,)| id))
+}

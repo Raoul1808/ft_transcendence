@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import NotificationBell from "./components/NotificationBell.jsx"
 
 const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navigate = useNavigate()
@@ -36,11 +37,12 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
                 </li>
 
                 {isLoggedIn ? (
-                    <li className="ml-auto p-[8px_20px] font-kiwi-soda text-[16px] text-white hover:text-gray-300">
+                    <li className="ml-auto flex items-center gap-3 pr-5 font-kiwi-soda">
+                        <NotificationBell />
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="text-lg"
+                            className="text-lg text-white hover:text-gray-300"
                         >
                             Log out
                         </button>
