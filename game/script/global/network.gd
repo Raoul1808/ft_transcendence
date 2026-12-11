@@ -62,7 +62,8 @@ func _on_react_event(event: String, data: Dictionary):
 				await get_tree().create_timer(0.1).timeout
 
 			if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
-				print("Connected!")
+				print("Connected to %s!" % websocket_url)
+				socket.send_text(JSON.stringify({"channel":room}))
 				socket_open = true
 				player_list.push_back(client_player_ins.player_id)
 				player_ins_list.push_back(client_player_ins)
@@ -73,7 +74,6 @@ func _on_react_event(event: String, data: Dictionary):
 			print("failed to connect :(")
 			socket_open = false
 			set_process(false)
-		
 
 var socket_ready: bool = false
 
@@ -84,19 +84,15 @@ func _process(_delta: float) -> void:
 	var state = socket.get_ready_state()
 	
 	if (state == WebSocketPeer.STATE_OPEN):
-		if (socket_ready == false):
-			socket.send_text(JSON.stringify({"channel":room}))
-			socket_ready = true
-		
 		while socket.get_available_packet_count():
+			
 			var packet = socket.get_packet()
 			var packet_text = packet.get_string_from_utf8()
 			#print("< Got text data from server: %s" % packet_text)
 			var packet_json = JSON.new()
 			packet_json = JSON.parse_string(packet_text)
 			var data: Dictionary = packet_json
-			if socket.was_string_packet():
-				print("godot recv string for websocket, packet:" + packet_text)
+			
 			print(packet_text)
 			
 			#=========================================
@@ -104,6 +100,7 @@ func _process(_delta: float) -> void:
 			#=========================================
 			
 			if (data["type"] == "joined"):
+				print("joined recv")
 				if (data["slot"] == 0):
 					#var new_player = load("res://scene/player/player.tscn")
 					#var player_ins : CharacterBody2D = new_player.instantiate()
@@ -112,6 +109,7 @@ func _process(_delta: float) -> void:
 					#player_ins.player_id = 2
 					##player_ins_list.push_back(player_ins)
 					lobby_full = true
+					client_player_ins.player_id = 1
 					player_list.push_back(2)
 					load_player()
 					send_text(JSON.stringify({"type": "player_ping"}))
