@@ -75,9 +75,10 @@ impl Error {
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::FriendshipExists | Self::InvitePending => StatusCode::CONFLICT,
             Self::CacheUnavailable => StatusCode::SERVICE_UNAVAILABLE,
-            Self::InvalidUsernameLength | Self::InvalidPasswordLength | Self::InvalidEmail | Self::SelfTarget => {
-                StatusCode::BAD_REQUEST
-            }
+            Self::InvalidUsernameLength
+            | Self::InvalidPasswordLength
+            | Self::InvalidEmail
+            | Self::SelfTarget => StatusCode::BAD_REQUEST,
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
             Self::UsernameOrEmailTaken | Self::IntraTaken | Self::AlreadyLinked => {
                 StatusCode::CONFLICT
