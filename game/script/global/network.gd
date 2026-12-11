@@ -268,11 +268,11 @@ func _process(_delta: float) -> void:
 			#from server
 			#====================================
 		
-	elif (state == WebSocketPeer.STATE_CLOSING):
-		pass
+	#elif (state == WebSocketPeer.STATE_CLOSING):
+	#	pass
 		
 		
-	elif (state == WebSocketPeer.STATE_CLOSED):
-		var code = socket.get_close_code()
-		print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
-		set_process(false)
+	#elif (state == WebSocketPeer.STATE_CLOSED):
+	#	var code = socket.get_close_code()
+	#	print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
+	#	set_process(false)
