@@ -78,7 +78,7 @@ func _process(_delta: float) -> void:
 	if (state == WebSocketPeer.STATE_OPEN):
 		if (socket_ready == false):
 			socket.send_text(JSON.stringify({"channel":room}))
-			socket_ready = false
+			socket_ready = true
 		
 		while socket.get_available_packet_count():
 			var packet = socket.get_packet()
