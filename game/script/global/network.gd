@@ -55,6 +55,19 @@ func _on_react_event(event: String, data: Dictionary):
 		room = data["room"]
 		var err = socket.connect_to_url(websocket_url)
 		if err == OK:
+			print("Connecting...")
+
+			while socket.get_ready_state() == WebSocketPeer.STATE_CONNECTING:
+				socket.poll()
+				await get_tree().create_timer(0.1).timeout
+
+			if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+				print("Connected!")
+				socket_open = true
+			else:
+				print("Connection failed!")
+				socket_open = false
+		if err == OK:
 			print("connecting to %s..." % websocket_url)
 			await get_tree().create_timer(2).timeout
 			
