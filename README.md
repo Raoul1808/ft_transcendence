@@ -1,4 +1,76 @@
-# ft_transcendence
- 42 ft_transcendence project
+*This project has been created as part of the 42 curriculum by rrobin, jlegoube, authomas, gchauvet and rdesprez.*
 
-TODO: MAKE README
+# Wizarena - ft_transcendence
+
+TODO: game description
+
+## Description
+
+TODO: game and project description
+
+## Instructions
+
+Clone this repository.
+
+Create a `postgres_pass.txt` file with a password to be used for the database. This password must be at least 8 characters-long.
+
+An SSL certificate is required to play the game in your web browser. You can either bring your own (place it in `secrets/ssl_cert.pem` and `secrets/ssl_key.pem`) or create a self-signed one. To do so:
+1. Run `export DOMAIN_NAME=<ip address of this machine>`
+2. Run `./gen_ssl.sh`
+
+A 42 intra API application is required for 42 logins. Create an API application, set `https://<ip address of this machine>:8080/Callback` as the callback URL, then add these variables to your `.env` file:
+- `FT_CLIENT_ID`: intra app client ID
+- `FT_CLIENT_SECRET`: intra app client secret
+- `FT_REDIRECT_URL`: intra app redirect URL
+
+Finally, run `make all` to build the game and run all services.
+
+## Resources
+
+See [RESOURCES.md](RESOURCES.md)
+
+## Team Information
+
+rrobin: Product Owner, Game Developer.
+
+authomas: Communication Manager, Frontend Developer.
+
+rdesprez: Tech Lead, Backend Developer, in charge of deployment.
+
+jlegoube: Backend Developer.
+
+gchauvet: Game Developer.
+
+## Project Management
+
+Project management was done through a dedicated development Discord server, team meetings, GitHub Issues and a GitHub Project towards the middle and the end of the project for better organization.
+
+## Technical Stack
+
+Frontend stack:
+- React.js: a popular choice for building reactive websites and Single-Page Applications
+- Tailwind CSS: a CSS framework packed with classes for styling web pages without the need to write CSS by hand
+
+Backend stack:
+- axum: Rust framework for building fast and robust HTTP servers
+- sqlx: Rust SQL library for communicating with databases
+
+The game was made using Godot and a plugin to bridge the game and the frontend.
+
+The website uses PostgreSQL as a backing database. It was chosen for its speed and widespread usage.
+
+## Database Schema
+
+TODO: database schema
+
+## Features list
+
+TODO: features list
+
+## Modules
+
+See [MODULES.md](MODULES.md)
+
+## Individual Contributions
+
+TODO: individual contributions
