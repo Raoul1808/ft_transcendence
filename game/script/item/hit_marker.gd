@@ -13,7 +13,7 @@ func _ready() -> void:
 			}
 		))
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if ($Marker2D/PointLight2D.energy > 0):
 		$Marker2D/PointLight2D.energy -= 0.1
 	

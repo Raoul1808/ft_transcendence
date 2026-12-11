@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnmsyd1c53hse"
-path="res://.godot/imported/radagast.png-de57d68460bd0d49e984a7c003b13f9e.ctex"
+uid="uid://ct400aa1wsqnx"
+path="res://.godot/imported/mage_hight_map.png-579cb82972c312452e382a4a92306a79.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/radagast.png"
-dest_files=["res://.godot/imported/radagast.png-de57d68460bd0d49e984a7c003b13f9e.ctex"]
+source_file="res://assets/img/mage_hight_map.png"
+dest_files=["res://.godot/imported/mage_hight_map.png-579cb82972c312452e382a4a92306a79.ctex"]
 
 [params]
 

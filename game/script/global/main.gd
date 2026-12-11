@@ -17,12 +17,9 @@ var map: PackedScene = load("res://scene/map/map.tscn")
 var timer: Timer
 var timer_label
 var can_move = false
+var map_load = "map_1"
 
 var nin_id = 0
-
-func change_theme(b: bool, theme: String):
-	if (b):
-		Network.send_text(JSON.stringify({"type":"change_theme", "theme": theme}))
 
 func change_mode(b: bool, mode: String):
 	game_mode = mode
@@ -31,7 +28,7 @@ func change_mode(b: bool, mode: String):
 
 func change_night(b: bool, night: bool):
 	night_mode = night
-	Network.client_player_ins.toggle_light()
+	Network.client_player_ins.toggle_light(night)
 	if (b):
 		Network.send_text(JSON.stringify({"type":"change_night", "night": night}))
 
@@ -39,7 +36,7 @@ func _ready() -> void:
 	timer = get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("timer").get_node("Timer")
 	timer_label = get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("timer")
 
-func end_game(b: bool):
+func end_game():
 	game_state = "lobby"
 	p1_point = 0
 	p2_point = 0
@@ -69,9 +66,11 @@ func end_round(point: int, b: bool):
 	for child in get_tree().current_scene.get_node("nin").get_children():
 		child.free()
 	if (p1_point == point_rec || p2_point == point_rec):
-		end_game(b)
+		if (b):
+			ReactBridge.emit_to_react("end_match", {"p1": p1_point, "p2": p2_point})
+		end_game()
 	else:
-		start_round(b)
+		start_round()
 
 func start_game(b: bool):
 	game_state = "in_game"
@@ -86,9 +85,9 @@ func start_game(b: bool):
 				"time": infinit_time
 			}
 		))
-	start_round(b)
+	start_round()
 
-func start_round(b: bool):
+func start_round():
 	Network.client_player_ins.show()
 	if (not Network.not_client_player_ins == null):
 		Network.not_client_player_ins.show()
@@ -96,6 +95,8 @@ func start_round(b: bool):
 	var map_ins = map.instantiate()
 	if (night_mode == true):
 		map_ins.dark_mode()
+	else:
+		map_ins.not_dark_mode()
 	get_tree().current_scene.get_node("map_container").add_child(map_ins)
 	
 	#setup player

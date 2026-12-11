@@ -1,4 +1,4 @@
-[gd_resource type="VisualShader" format=3 uid="uid://hnv53732yn3a"]
+[gd_resource type="VisualShader" format=3 uid="uid://cyi0v37343jui"]
 
 [sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_ouxnr"]
 parameter_name = "normalmap"

@@ -32,9 +32,6 @@ func spawn_player():
 	var spawn: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
 	client_player_ins.position = spawn.position
 
-func set_client_player(client_player: CharacterBody2D):
-	pass#client_player_ins = client_player
-
 func send_text(text: String):
 	var state = socket.get_ready_state()
 	if (state == WebSocketPeer.STATE_OPEN):
@@ -94,15 +91,33 @@ func _process(_delta: float) -> void:
 				lobby_full = true
 				player_list.push_back(2)
 				load_player()
-				send_text(JSON.stringify({"type": "player_list", "list": player_list}))
+				send_text(JSON.stringify({"type": "player_ping"}))
+				send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+				send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+				send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
+				send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
+				send_text(JSON.stringify(
+					{"type": "map_change",
+					"map": Main.map_load}
+				))
+				send_text(JSON.stringify(
+					{
+						"type": "player_skin_update",
+						"pal": client_player_ins.player_palette_id,
+						"skin_id": client_player_ins.player_skin_id
+					}
+				))
 				
-			if (data["type"] == "player_list"):
+			if (data["type"] == "player_ping"):
+				lobby_full = true
 				client_player_ins.player_id = 2
-				player_list = data["list"]
+				#player_list = data["list"]
 				load_player()
 			
 			if (data["type"] == "change_night"):
 				Main.night_mode = data["night"]
+				#if (Main.night_mode):
+				client_player_ins.toggle_light(Main.night_mode)
 			
 			if (data["type"] == "change_mode"):
 				Main.game_mode = data["mode"]
@@ -158,12 +173,15 @@ func _process(_delta: float) -> void:
 				Main.end_round(data["player_point"], false)
 			
 			if (data["type"] == "map_change"):
+				Main.map_load = data["map"]
 				if (data["map"] == "map_1"):
 					Main.map = load("res://scene/map/map.tscn")
 				elif (data["map"] == "map_2"):
 					Main.map = load("res://scene/map/map_2.tscn")
 				elif (data["map"] == "forest2"):
 					Main.map = load("res://scene/map/forest_2.tscn")
+				elif (data["map"] == "map_3"):
+					Main.map = load("res://scene/map/map_3.tscn")
 			
 			if (data["type"] == "player_skin_update"):
 				not_client_player_ins.player_palette_id = int(data["pal"])
@@ -210,6 +228,12 @@ func _process(_delta: float) -> void:
 			#from server
 			#====================================
 			if (data["type"] == "opponent_left"):
+				lobby_full = false
+				for child in get_tree().current_scene.get_node("map_container").get_children():
+					child.free()
+				for child in get_tree().current_scene.get_node("nin").get_children():
+					child.free()
+				Main.end_game()
 				for child in get_tree().current_scene.get_node("not_client_player").get_children():
 					child.queue_free()
 				client_player_ins.player_id = 1
