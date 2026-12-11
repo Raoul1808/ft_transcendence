@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
 import { toast } from "react-toastify"
 
-function Controls({ username, wsUrl }) {
+function Controls({ username, wsUrl, room}) {
     const { emit, on } = useGodot()
 
     useEffect(
@@ -12,13 +12,13 @@ function Controls({ username, wsUrl }) {
             on("ready", () => {
                 console.log("Game launched")
                 emit("user-info", { username: username })
-                emit("network-info", { websocket_url: wsUrl })
+                emit("network-info", { websocket_url: wsUrl , room: room})
             }),
-        [on, username, emit],
+        [on, username, wsUrl, room, emit],
     )
 }
 
-const GameFrame = ({ username, wsUrl }) => {
+const GameFrame = ({ username, wsUrl, room }) => {
     return (
         <GodotBridgeProvider appKey="">
             <GodotFrame
@@ -26,7 +26,7 @@ const GameFrame = ({ username, wsUrl }) => {
                 src="game-export/game.html"
                 title="game"
             />
-            <Controls username={username} wsUrl={wsUrl} />
+            <Controls username={username} wsUrl={wsUrl} room={room}/>
         </GodotBridgeProvider>
     )
 }
@@ -68,26 +68,6 @@ const Game = () => {
     }
 
     useEffect(() => {
-        if (!room) return
-
-        const ws = new WebSocket(wsUrl)
-
-        ws.onopen = () => {
-            console.log("Websocket connected. Joining room:", room)
-            ws.send(JSON.stringify({ channel: room }))
-        }
-        ws.onmessage = (event) => {
-            const msg = JSON.parse(event.data)
-            console.log("Server message:", msg)
-        }
-        ws.onerror = () => {
-            toast.error("Could not connect to game server (ws error)")
-        }
-
-        return () => ws.close()
-    }, [room])
-
-    useEffect(() => {
         const fetchUser = async () => {
             try {
                 const response = await fetch("/api/me", {
@@ -124,7 +104,7 @@ const Game = () => {
 
     return (
         <div className="flex w-full h-[92svh]">
-            <GameFrame username={username} wsUrl={wsUrl} />
+            <GameFrame username={username} wsUrl={wsUrl} room={room}/>
 
             <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
                 {invitedUser && !isReady && (

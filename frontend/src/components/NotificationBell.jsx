@@ -32,7 +32,7 @@ const NotificationBell = () => {
         fetchAllNotifications()
         const interval = setInterval(fetchAllNotifications, 5000)
         return () => clearInterval(interval)
-    })
+    }, [])
 
     const handleAccept = async (username) => {
         try {
@@ -119,7 +119,6 @@ const NotificationBell = () => {
             <button
                 type="button"
                 onClick={() => {
-                    if (!isOpen) fetchAllNotifications()
                     setIsOpen(!isOpen)
                 }}
                 className="p-1 hover:scale-105 cursor-pointer transition"
