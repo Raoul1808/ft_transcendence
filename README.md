@@ -23,7 +23,7 @@ A 42 intra API application is required for 42 logins. Create an API application,
 - `FT_CLIENT_SECRET`: intra app client secret
 - `FT_REDIRECT_URL`: intra app redirect URL
 
-Finally, run `make up` to run all services.
+Finally, run `make all` to build the game and run all services.
 
 ## Resources
 
