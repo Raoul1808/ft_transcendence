@@ -64,16 +64,11 @@ func _on_react_event(event: String, data: Dictionary):
 			if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 				print("Connected!")
 				socket_open = true
+				player_list.push_back(client_player_ins.player_id)
+				player_ins_list.push_back(client_player_ins)
 			else:
 				print("Connection failed!")
 				socket_open = false
-		if err == OK:
-			print("connecting to %s..." % websocket_url)
-			await get_tree().create_timer(2).timeout
-			
-			player_list.push_back(client_player_ins.player_id)
-			player_ins_list.push_back(client_player_ins)
-			socket_open = true
 		else:
 			print("failed to connect :(")
 			socket_open = false
