@@ -64,32 +64,38 @@ func _on_react_event(event: String, data: Dictionary):
 			socket_open = false
 			set_process(false)
 	
-	if (event == "ready"):
-		#var new_player = load("res://scene/player/player.tscn")
-		#var player_ins : CharacterBody2D = new_player.instantiate()
-		#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
-		#player_ins.client_player = false
-		#player_ins.player_id = 2
-		##player_ins_list.push_back(player_ins)
-		lobby_full = true
-		player_list.push_back(2)
-		load_player()
-		send_text(JSON.stringify({"type": "player_ping"}))
-		send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
-		send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
-		send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
-		send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
-		send_text(JSON.stringify(
-			{"type": "map_change",
-			"map": Main.map_load}
-		))
-		send_text(JSON.stringify(
-			{
-				"type": "player_skin_update",
-				"pal": client_player_ins.player_palette_id,
-				"skin_id": client_player_ins.player_skin_id
-			}
-		))
+	if (event == "joined"):
+		if (data["slot"] == 0):
+			#var new_player = load("res://scene/player/player.tscn")
+			#var player_ins : CharacterBody2D = new_player.instantiate()
+			#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
+			#player_ins.client_player = false
+			#player_ins.player_id = 2
+			##player_ins_list.push_back(player_ins)
+			lobby_full = true
+			player_list.push_back(2)
+			load_player()
+			send_text(JSON.stringify({"type": "player_ping"}))
+			send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+			send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+			send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
+			send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
+			send_text(JSON.stringify(
+				{"type": "map_change",
+				"map": Main.map_load}
+			))
+			send_text(JSON.stringify(
+				{
+					"type": "player_skin_update",
+					"pal": client_player_ins.player_palette_id,
+					"skin_id": client_player_ins.player_skin_id
+				}
+			))
+		elif (data["slot"] == 1):
+			lobby_full = true
+			client_player_ins.player_id = 2
+			#player_list = data["list"]
+			load_player()
 	
 	if (event == "opponent_left"):
 		
@@ -130,10 +136,7 @@ func _process(_delta: float) -> void:
 				#=========================================
 					
 				if (data["type"] == "player_ping"):
-					lobby_full = true
-					client_player_ins.player_id = 2
-					#player_list = data["list"]
-					load_player()
+					pass
 				
 				if (data["type"] == "change_night"):
 					Main.night_mode = data["night"]
