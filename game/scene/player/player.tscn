@@ -223,6 +223,9 @@ scale_over_velocity_max = 441.18
 alpha_curve = SubResource("CurveTexture_1wtbu")
 emission_curve = SubResource("CurveTexture_oen5c")
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_6skho"]
+radius = 18.006943
+
 [node name="player" type="CharacterBody2D" unique_id=275882780]
 scale = Vector2(2, 2)
 disable_mode = 2
@@ -361,6 +364,14 @@ process_material = SubResource("ParticleProcessMaterial_pqh06")
 
 [node name="weapon_cooldown" type="Timer" parent="." unique_id=711259327]
 one_shot = true
+
+[node name="loot_zone" type="Area2D" parent="." unique_id=1010655713]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="loot_zone" unique_id=703774989]
+light_mask = 0
+position = Vector2(0.5, 1.5)
+shape = SubResource("CircleShape2D_6skho")
+debug_color = Color(0.890499, 0.0002543229, 0.7945692, 0.41960785)
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]
 [connection signal="timeout" from="healthbar/Timer" to="." method="_on_timer_timeout"]

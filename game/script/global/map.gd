@@ -15,6 +15,7 @@ func _ready() -> void:
 		for cell in $Wall/plant.get_used_cells_by_id(1, Vector2(wp_id, 0)):
 			var weapon = load("res://scene/item/loot_weapon.tscn")
 			var weapon_ins : Area2D = weapon.instantiate()
+			weapon_ins.add_to_group("weapon_loot")
 			weapon_ins.weapon_id = wp_id
 			weapon_ins.global_position = cell * 64 + Vector2i(32.0, 32.0)
 			get_tree().current_scene.get_node("map_container").get_node("map").get_node("weapons").add_child(weapon_ins)

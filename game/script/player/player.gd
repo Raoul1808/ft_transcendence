@@ -37,15 +37,18 @@ func player_exit_loot_zone():
 	in_loot_zone = false
 
 func interact_with_loot():
-	if (in_loot_zone == true):
+	if ($loot_zone.has_overlapping_areas()):
 		if (Input.is_action_just_pressed("loot")):
-			in_loot_zone = false
-			
-			drop_weapon()
-			equip_weapon(loot_zone_id)
-			
-			var loot_ins = instance_from_id(loot_id)
-			loot_ins.free()
+			for body in $loot_zone.get_overlapping_areas():
+				print(body.name)
+				if (body.is_in_group("weapon_loot")):
+					in_loot_zone = false
+					
+					drop_weapon()
+					equip_weapon(body.weapon_id)
+					
+					body.free()
+					break
 
 func interact_with_loot_not_client():
 	if (in_loot_zone == true):
@@ -123,6 +126,7 @@ func drop_weapon():
 	if (weapon != -1):
 		var droped_weapon = load("res://scene/item/loot_weapon.tscn")
 		var droped_weapon_ins = droped_weapon.instantiate()
+		droped_weapon_ins.add_to_group("weapon_loot")
 		droped_weapon_ins.weapon_id = weapon
 		droped_weapon_ins.position = position
 		get_tree().current_scene.add_child(droped_weapon_ins)
