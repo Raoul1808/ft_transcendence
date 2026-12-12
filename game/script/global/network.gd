@@ -122,7 +122,7 @@ func _process(_delta: float) -> void:
 					load_player()
 			
 			if (data["type"] == "opponent_left"):
-				
+				ReactBridge.emit_to_react("opponent_left")
 				lobby_full = false
 				for child in get_tree().current_scene.get_node("map_container").get_children():
 					child.free()
@@ -136,6 +136,7 @@ func _process(_delta: float) -> void:
 				player_list.push_back(1)
 			
 			if (data["type"] == "ready"):
+				ReactBridge.emit_to_react("ready")
 				if (client_player_ins.player_id == 1):
 					send_text(JSON.stringify({"type": "player_ping"}))
 					send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))

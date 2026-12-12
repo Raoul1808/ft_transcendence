@@ -28,6 +28,9 @@ var shoot_position = Vector2(0, 0)
 var regular_update_timer = 0.0
 var interval = 0.033
 
+var snapshots: Array = []
+var inter
+
 func player_enter_loot_zone(w_id : int, id : int):
 	in_loot_zone = true
 	loot_zone_id = w_id
