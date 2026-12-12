@@ -70,7 +70,7 @@ services:
       - ssl_cert
       - ssl_key
     networks:
-      -tr-net
+      - tr-net
     restart: unless-stopped
 
 networks:
