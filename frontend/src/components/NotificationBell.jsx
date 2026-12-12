@@ -163,7 +163,7 @@ const NotificationBell = () => {
                                         className="p-3 bg-black/20 hover:bg-black/30 transition"
                                     >
                                         <span className="inline-block text-[15px] font-grape-soda px-2 py-0.5 rounded-full mb-1 font-bold border-2 border-[rgba(42,87,201,1)] text-white">
-                                            Friend Request
+                                            Game Invite
                                         </span>
 
                                         <p className="text-white text-sm mb-2">

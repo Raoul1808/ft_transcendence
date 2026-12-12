@@ -63,9 +63,13 @@ const Game = () => {
     }
 
     const handleLeave = async () => {
-        await cancelOutgoingInvite()
-        toast.info("Invite cancelled.")
-        navigate("/")
+        if (!isReady && invitedUser) {
+            await cancelOutgoingInvite()
+            toast.info("Invite cancelled.")
+        } else {
+            toast.info("You left the game.")
+        }
+        navigate("/Friends")
     }
 
     useEffect(() => {
@@ -110,8 +114,8 @@ const Game = () => {
             )}
 
             <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
-                {invitedUser && !isReady && (
-                    <div className="p-2 bg-black border-b border-amber-300 flex items-center justify-between text-sm">
+                <div className="p-2 bg-black border-b border-amber-300 flex items-center justify-between text-sm">
+                    {invitedUser && !isReady ? (
                         <span>
                             Waiting for{" "}
                             <strong className="text-amber-300">
@@ -119,15 +123,19 @@ const Game = () => {
                             </strong>
                             ...
                         </span>
-                        <button
-                            type="button"
-                            onClick={handleLeave}
-                            className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded cursor-pointer transition"
-                        >
-                            Cancel Invite
-                        </button>
-                    </div>
-                )}
+                    ) : (
+                        <span className="text-amber-300 font-bold">
+                            {isReady ? "Match in Progress" : "Lobby"}
+                        </span>
+                    )}
+                    <button
+                        type="button"
+                        onClick={handleLeave}
+                        className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded cursor-pointer transition"
+                    >
+                        {invitedUser && !isReady ? "Cancel Invite" : "Leave Game"}
+                    </button>
+                </div>
                 <div className="p-3 text-center text-2xl"> Chat </div>
 
                 <div className="flex-1 overflow-y-auto p-3 flex flex-col scrollbar-none">
