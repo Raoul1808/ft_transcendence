@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom"
 import { useNavigate } from "react-router-dom"
 import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
 import { toast } from "react-toastify"
+import arrow from "./../assets/arrow.png"
 
 function Controls({ username, wsUrl, room }) {
     const { emit, on } = useGodot()
@@ -165,8 +166,8 @@ const Game = () => {
                         className="px-3 py-2 rounded-lg border border-amber-300 hover:bg-black/50 hover:cursor-pointer"
                     >
                         <img
-                            src="./src/assets/arrow.png"
-                            alt=""
+                            src={arrow}
+                            alt="send"
                             className="[image-rendering:pixelated]"
                         />
                     </button>

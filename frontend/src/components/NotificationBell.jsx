@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import bellping from "./../assets/bellping.png"
+import bellidle from "./../assets/bellidle.png"
 
 const NotificationBell = () => {
     const [isOpen, setIsOpen] = useState(false)
@@ -124,15 +126,19 @@ const NotificationBell = () => {
                 className="p-1 hover:scale-105 cursor-pointer transition"
                 aria-label="Notification"
             >
-                <img
-                    src={
-                        hasNotif
-                            ? "/src/assets/bell-ping.png"
-                            : "/src/assets/bell-idle.png"
-                    }
-                    alt="Bell"
-                    className="w-8 h-8 object-contain [image-rendering:pixelated]"
-                />
+                {hasNotif ? (
+                    <img
+                        src={bellping}
+                        alt="Bell"
+                        className="w-8 h-8 object-contain [image-rendering:pixelated]"
+                    />
+                ) : (
+                    <img
+                        src={bellidle}
+                        alt="Bell"
+                        className="w-8 h-8 object-contain [image-rendering:pixelated]"
+                    />
+                )}
             </button>
 
             {isOpen && (
