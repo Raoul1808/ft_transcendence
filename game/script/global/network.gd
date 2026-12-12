@@ -136,7 +136,7 @@ func _process(_delta: float) -> void:
 				player_list.push_back(1)
 			
 			if (data["type"] == "ready"):
-				ReactBridge.emit_to_react("ready")
+				ReactBridge.emit_to_react("game_ready")
 				if (client_player_ins.player_id == 1):
 					send_text(JSON.stringify({"type": "player_ping"}))
 					send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
@@ -263,7 +263,8 @@ func _process(_delta: float) -> void:
 					var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
 					if child.player_id == data["id"]:
 						if (data["type"] == "player_update"):
-							child.update_player(data)
+							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
+							#child.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
 							child.interact_with_loot_not_client()
 						elif (data["type"] == "player_drop_weapon"):
