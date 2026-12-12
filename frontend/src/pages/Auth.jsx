@@ -37,14 +37,15 @@ const Auth = ({ onLoginSuccess }) => {
         if (isSignUp) {
             if (
                 name.length < 3 ||
-                (!name.includes("@") && name.length > 32) ||
+                name.length > 32 ||
+                !email.includes("@") ||
                 passcheckstr === "" ||
                 password.length < 8 ||
                 password.length > 32 ||
                 password !== passcheckstr
             ) {
                 setSubmitted(false)
-                setPassCheck(password === passcheckstr)
+                setPassCheckStr(password === passcheckstr)
                 setError("Please fill all the fields properly!")
                 return
             }
@@ -67,6 +68,7 @@ const Auth = ({ onLoginSuccess }) => {
             const response = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: "include",
                 body: JSON.stringify(body),
             })
 
@@ -78,7 +80,7 @@ const Auth = ({ onLoginSuccess }) => {
                         headers: { "Content-Type": "application/json" },
                         credentials: "include",
                         body: JSON.stringify({
-                            username: name,
+                            login: name,
                             password: password,
                         }),
                     })

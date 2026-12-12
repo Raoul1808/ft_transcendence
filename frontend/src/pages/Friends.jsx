@@ -21,11 +21,12 @@ const Friends = () => {
         }
     }
 
+    //biome-ignore lint: no dependency
     useEffect(() => {
         fetchSentRequests()
         const interval = setInterval(fetchSentRequests, 5000)
         return () => clearInterval(interval)
-    })
+    }, [])
 
     const handleSendRequest = async (e) => {
         e.preventDefault()
@@ -50,7 +51,6 @@ const Friends = () => {
             if (response.status === 201) {
                 toast.success(`A friend request has been sent to ${targetName}`)
                 setTargetUser("")
-                fetchSentRequests()
                 return
             }
 

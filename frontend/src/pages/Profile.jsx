@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
+import pencil from "./../assets/pencil.png"
+import Wizard from "./../assets/Wizard.png"
+import ducking_wizard from "./../assets/ducking_wizard.png"
 
 const Profile = () => {
     const [user, setUser] = useState(null)
@@ -38,7 +41,12 @@ const Profile = () => {
     return (
         <div className="self-center mx-auto max-w-5xl w-1/1 h-[92svh] flex-[0_0_auto] bg-black/50">
             <div className="h-full relative flex flex-col w-1/1">
-                <div className="ppBackground rounded-2xl bg-[url(./src/assets/ducking_wizard.png)] [image-rendering:pixelated] relative bg-cover h-62.5 bg-position-[50%_center]">
+                <div className="ppBackground rounded-2xl relative h-62.5">
+                    <img
+                        className="object-cover object-center overflow-hidden rounded-2xl h-full w-full [image-rendering:pixelated]"
+                        src={ducking_wizard}
+                        alt="background"
+                    />
                     <div className="bottom-2.5 grid justify-center absolute right-2.5 gap-2.5">
                         <button
                             type="button"
@@ -49,7 +57,7 @@ const Profile = () => {
                         >
                             <img
                                 className="w-5 h-5 object-contain"
-                                src="../src/assets/pencil.png"
+                                src={pencil}
                                 alt=""
                             />
                         </button>
@@ -59,7 +67,7 @@ const Profile = () => {
                     <div className="bg-wizard-purple border -mt-12 z-10 border-amber-300 self-start rounded-2xl shadow flex-none h-30 w-30 overflow-hidden transform-gpu">
                         <img
                             className="w-full h-full object-cover"
-                            src="./src/assets/Wizard.png"
+                            src={Wizard}
                             alt=""
                         />
                     </div>
