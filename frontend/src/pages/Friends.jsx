@@ -51,7 +51,6 @@ const Friends = () => {
             if (response.status === 201) {
                 toast.success(`A friend request has been sent to ${targetName}`)
                 setTargetUser("")
-                fetchSentRequests()
                 return
             }
 
