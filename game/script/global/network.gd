@@ -271,6 +271,7 @@ func _process(_delta: float) -> void:
 							child.update_player(data)
 						if (data["type"] == "player_update"):
 							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
+							child.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
 							child.interact_with_loot_not_client()
 						elif (data["type"] == "player_drop_weapon"):
