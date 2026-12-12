@@ -55,6 +55,8 @@ services:
     volumes:
       - ./frontend:/app
       - node-cache:/app/node_modules
+    environment:
+      NODE_ENV: development
     restart: unless-stopped
   redis:
     image: redis:8-alpine
