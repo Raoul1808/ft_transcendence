@@ -24,7 +24,7 @@ const GameFrame = ({ username, wsUrl, room }) => {
         <GodotBridgeProvider appKey="">
             <GodotFrame
                 className=" h-full w-3/4"
-                src="game-export/game.html"
+                src={`${process.env.PUBLIC_URL}/game-export/game.html`}
                 title="game"
             />
             <Controls username={username} wsUrl={wsUrl} room={room} />
