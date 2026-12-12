@@ -153,9 +153,14 @@ func _process(_delta: float) -> void:
 							"skin_id": client_player_ins.player_skin_id
 						}
 					))
+				send_text(JSON.stringify({"type":"name","name":client_player_ins.username}))
 			
 			if (data["type"] == "player_ping"):
 				pass
+			
+			if (data["type"] == "name"):
+				not_client_player_ins.username = data["name"]
+				get_tree().current_scene.get_node("menu").update_player_info()
 			
 			if (data["type"] == "change_night"):
 				Main.night_mode = data["night"]
