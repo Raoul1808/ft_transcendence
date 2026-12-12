@@ -161,8 +161,19 @@ func shoot_particule_network(data: Dictionary):
 	$GPUParticles2D.texture.current_frame = WeaponData.weapon_data[weapon][5]
 	$GPUParticles2D.restart()
 
+func _on_weapon_cooldown_timeout() -> void:
+	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("weapon_cooldown").hide()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
 func use_weapon():
 	if (weapon != -1):
+		if (client_player == true && $weapon_cooldown.time_left > 0):
+			return
+		if (client_player == true):
+			$weapon_cooldown.wait_time = WeaponData.weapon_data[weapon][6]
+			$weapon_cooldown.start()
+			get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("weapon_cooldown").show()
+			Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 		var shoot = load("res://scene/item/ray_bullet.tscn")
 		var shoot_ins : Node2D = shoot.instantiate()
 		shoot_ins.position = position
