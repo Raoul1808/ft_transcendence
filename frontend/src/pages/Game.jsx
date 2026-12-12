@@ -7,23 +7,33 @@ import LobbyHeader from "../components/LobbyHeader"
 import LobbyChat from "../components/LobbyChat"
 import inviteCountdown from "../hooks/inviteCountdown"
 
-function Controls({ username, wsUrl, room }) {
+function Controls({ username, wsUrl, room, onGameReady }) {
     const { emit, on } = useGodot()
 
-    useEffect(
-        () =>
-            on("ready", () => {
-                console.log("Game launched")
-                emit("user-info", { username: username })
-                emit("network-info", { websocket_url: wsUrl, room: room })
-            }),
-        [on, username, wsUrl, room, emit],
-    )
+    useEffect(() => {
+        const unsubReady = on("ready", () => {
+            console.log("Game launched")
+            emit("user-info", { username: username })
+            emit("network-info", { websocket_url: wsUrl, room: room })
+        })
+
+        const unsubGameReady = onGameReady
+            ? on("game_ready", (payload) => {
+                  console.log("game_ready event from Godot:", payload)
+                  onGameReady()
+              })
+            : undefined
+
+        return () => {
+            unsubReady?.()
+            unsubGameReady?.()
+        }
+    }, [on, username, wsUrl, room, emit, onGameReady])
 }
 
 // need to listen for game-ready, match-end, opponent-left
 
-const GameFrame = ({ username, wsUrl, room }) => {
+const GameFrame = ({ username, wsUrl, room, onGameReady }) => {
     return (
         <GodotBridgeProvider appKey="">
             <GodotFrame
@@ -31,7 +41,12 @@ const GameFrame = ({ username, wsUrl, room }) => {
                 src={`/game-export/game.htm`}
                 title="game"
             />
-            <Controls username={username} wsUrl={wsUrl} room={room} />
+            <Controls
+                username={username}
+                wsUrl={wsUrl}
+                room={room}
+                onGameReady={onGameReady}
+            />
         </GodotBridgeProvider>
     )
 }
@@ -45,12 +60,10 @@ const Game = () => {
     const room = searchParams.get("room")
 
     const invitedUser = searchParams.get("invited")
-    const [isReady, _setIsReady] = useState(false)
+    const [isReady, setIsReady] = useState(false)
 
     const isWaitingForInvite = invitedUser && !isReady
     const navigate = useNavigate()
-
-    
 
     const cancelOutgoingInvite = useCallback(async () => {
         if (!invitedUser) return
@@ -82,6 +95,11 @@ const Game = () => {
         navigate("/Friends")
     }
 
+    const handleGameReady = useCallback(() => {
+        console.log("game_ready received")
+        setIsReady(true)
+    }, [])
+
     useEffect(() => {
         const fetchUser = async () => {
             try {
@@ -102,7 +120,12 @@ const Game = () => {
     return (
         <div className="flex w-full h-[92svh]">
             {username && wsUrl && room && (
-                <GameFrame username={username} wsUrl={wsUrl} room={room} />
+                <GameFrame
+                    username={username}
+                    wsUrl={wsUrl}
+                    room={room}
+                    onGameReady={handleGameReady}
+                />
             )}
 
             <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
