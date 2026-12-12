@@ -33,6 +33,11 @@ func load_player():
 func spawn_player():
 	var spawn: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
 	client_player_ins.position = spawn.position
+	send_text(JSON.stringify({"type": "set_pos", 
+			"id": client_player_ins.player_id,
+			"pos": [client_player_ins.position.x, client_player_ins.position.y],
+			"rot": client_player_ins.rotation
+		}))
 
 func send_text(text: String):
 	var state = socket.get_ready_state()
@@ -262,9 +267,10 @@ func _process(_delta: float) -> void:
 						data["type"] == "player_shoot"):
 					var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
 					if child.player_id == data["id"]:
+						if (data["type"] == "set_pos"):
+							child.update_player(data)
 						if (data["type"] == "player_update"):
 							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
-							#child.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
 							child.interact_with_loot_not_client()
 						elif (data["type"] == "player_drop_weapon"):

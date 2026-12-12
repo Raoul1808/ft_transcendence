@@ -29,7 +29,36 @@ var regular_update_timer = 0.0
 var interval = 0.033
 
 var snapshots: Array = []
-var inter
+var inter_delay = 0.1
+var sequance: int = 0
+
+var first_sequence := -1
+var last_sequence := -1
+var local_start_time := 0.0
+
+const SNAPSHOT_RATE := 30.0
+const INTERPOLATION_DELAY := 0.100
+const MAX_SNAPSHOTS := 32
+
+func add_snapshot(pos: Vector2, seq: int):
+	
+	if (seq < last_sequence):
+		return
+	
+	var now := Time.get_ticks_usec() / 1000000.0
+	
+	if (first_sequence == -1):
+		first_sequence = seq
+		local_start_time = now
+	
+	last_sequence = seq
+	
+	var sample_time = (float(seq - first_sequence) / SNAPSHOT_RATE)
+	
+	snapshots.append({"time": sample_time, "pos": pos})
+	
+	while snapshots.size() > MAX_SNAPSHOTS:
+		snapshots.pop_front()
 
 func player_enter_loot_zone(w_id : int, id : int):
 	in_loot_zone = true
@@ -311,9 +340,11 @@ func client_proc(delta):
 					"type": "player_update",
 					"id": player_id,
 					"pos": [position.x, position.y],
-					"rot": rotation
+					"rot": rotation,
+					"sequ": sequance
 				}
 			))
+			sequance += 1
 	
 	#game state
 	if (healt <= 0):
@@ -326,6 +357,39 @@ func bot_proc(_delta: float):
 func not_client_proc(_delta):
 	$AnimatedSprite2D.play(str(1 + player_skin_id * 2))
 	
+	if snapshots.size() < 2:
+		return
+	
+	var now := Time.get_ticks_usec() / 1000000.0
+	
+	var render_time = (now - local_start_time - INTERPOLATION_DELAY)
+	
+	while snapshots.size() >= 2:
+		if snapshots[1].time <= render_time:
+			snapshots.pop_front()
+		else:
+			break
+	
+	if render_time <= snapshots[0].time:
+		global_position = snapshots[0].position
+		return
+
+	if snapshots.size() < 2:
+		return
+
+	var a = snapshots[0]
+	var b = snapshots[1]
+	var duration = b.time - a.time
+	
+	if duration <= 0.0:
+		return
+	var t = (render_time - a.time) / duration
+	t = clampf(t, 0.0, 1.0)
+	global_position = a.position.lerp(
+		b.position,
+		t
+	)
+
 func _physics_process(delta: float) -> void:
 	if client_player == true:
 		client_physic_proc(delta)
