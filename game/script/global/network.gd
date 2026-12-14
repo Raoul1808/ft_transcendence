@@ -283,19 +283,18 @@ func _process(_delta: float) -> void:
 						data["type"] == "player_equip_weapon" ||
 						data["type"] == "player_drop_weapon" ||
 						data["type"] == "player_shoot"):
-					var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
-					if child.player_id == data["id"]:
+					if not_client_player_ins.player_id == data["id"]:
 						if (data["type"] == "set_pos"):
-							child.update_player(data)
+							not_client_player_ins.update_player(data)
 						if (data["type"] == "player_update"):
-							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
-							#child.update_player(data)
+							#child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
+							not_client_player_ins.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
-							child.interact_with_loot_not_client()
+							not_client_player_ins.interact_with_loot_not_client()
 						elif (data["type"] == "player_drop_weapon"):
-							child.drop_weapon()
+							not_client_player_ins.drop_weapon()
 						elif (data["type"] == "player_shoot"):
-							child.shoot_particule_network(data)
+							not_client_player_ins.shoot_particule_network(data)
 			if (data["type"] == "player_get_hit"):
 				client_player_ins.get_hit(data["dmg"], false)
 			

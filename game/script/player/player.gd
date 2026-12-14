@@ -83,14 +83,17 @@ func interact_with_loot():
 					break
 
 func interact_with_loot_not_client():
-	if (in_loot_zone == true):
-		in_loot_zone = false
-		
-		drop_weapon()
-		equip_weapon(loot_zone_id)
-		
-		var loot_ins = instance_from_id(loot_id)
-		loot_ins.free()
+	if ($loot_zone.has_overlapping_areas()):
+		for body in $loot_zone.get_overlapping_areas():
+			print(body.name)
+			if (body.is_in_group("weapon_loot")):
+				in_loot_zone = false
+				
+				drop_weapon()
+				equip_weapon(body.weapon_id)
+				
+				body.free()
+				break
 		
 
 #============================================================================
@@ -220,9 +223,6 @@ func use_weapon():
 		var ray: RayCast2D = shoot_ins.get_node("RayCast2D")
 		var dir = (get_global_mouse_position() - ray.global_position).normalized()
 		ray.target_position = ray.to_local(ray.global_position + dir * shoot_ins.w_range)
-		
-		var part: GPUParticles2D = ray.get_node("GPUParticles2D")
-		part.look_at(get_global_mouse_position())
 
 		get_tree().current_scene.add_child(shoot_ins)
 		if (client_player):
