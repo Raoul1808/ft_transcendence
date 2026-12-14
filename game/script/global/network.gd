@@ -44,6 +44,14 @@ func send_text(text: String):
 	if (state == WebSocketPeer.STATE_OPEN):
 		socket.send(text.to_utf8_buffer())
 
+func send_text_string(text: String):
+	var state = socket.get_ready_state()
+	if (state == WebSocketPeer.STATE_OPEN):
+		socket.send_text(text)
+
+func send_chat_message():
+	pass
+
 func init_react_bridge():
 	ReactBridge.on_react_event.connect(_on_react_event)
 	ReactBridge.emit_to_react("ready", {})
@@ -271,7 +279,7 @@ func _process(_delta: float) -> void:
 							child.update_player(data)
 						if (data["type"] == "player_update"):
 							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
-							child.update_player(data)
+							#child.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
 							child.interact_with_loot_not_client()
 						elif (data["type"] == "player_drop_weapon"):
