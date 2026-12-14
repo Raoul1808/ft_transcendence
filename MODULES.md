@@ -56,7 +56,7 @@ Users can send messages during a game and send friend requests to other users.
 
 Authors: authomas
 
-The website runs on Chrome, Chromium-base browsers and Firefox without any issues.
+The website runs on Chrome, Chromium-based browsers and Firefox without any issues.
 
 ## Support for multiple languages
 
@@ -70,7 +70,7 @@ TODO: GDPR compliance
 
 Authors: jlegoube, authomas
 
-Users can update their profile.
+Users can update their profile, change their username and password, link and unlink a 42 profile and enable or disable 2FA.
 
 ## Game stats and history
 
@@ -78,7 +78,7 @@ TODO: game stats and history
 
 ## Remote authentication
 
-Authors: rdesprez
+Authors: rdesprez, authomas
 
 Users can log in using their 42 intra account using OAuth 2.0.
 
@@ -92,7 +92,7 @@ Users can set up an additional layer of security in the form of Time-Based One T
 
 Authors: rrobin, gchauvet
 
-TODO: web-base game
+Users can play a game on their web browser. The game is created with Godot and is compiled to WASM.
 
 ## Remote players
 
