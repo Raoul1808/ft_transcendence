@@ -72,17 +72,6 @@ func interact_map(pos: Vector2, sender : Node2D, b: bool):
 
 
 func autumn_mode():
-	#for _Name in DirAccess.get_files_at("res://assets/shader/shadermap/"):
-		#var shader : ShaderMaterial = load("res://assets/shader/shadermap/up_bush.tres")
-		#print(shader, " - ", _Name)
-		#var palette_name : String = shader.get_shader_parameter("original_palettes").resource_path
-		##print(palette_name)
-		#if (palette_name == "res://assets/palette/map/palette_bush.png"):
-			#shader.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_bush_red.png"))
-		##if (palette_name == "res://assets/palette/map/palette_bush.png"):
-			##shader.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_bush_red.png"))
-		##palette_name = palette_name.erase(palette_name.length() - 4, palette_name.length())
-		##shader.set_shader_parameter("new_palettes", load(palette_name + "_red.png"))
 	var saderlist = ["res://assets/shader/shadermap/horizontal_door.tres", 
 			"res://assets/shader/shadermap/down_door.tres",
 			"res://assets/shader/shadermap/l_door.tres",
