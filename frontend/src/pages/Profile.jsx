@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
-import pencil from "./../assets/pencil.png"
+import setting_icon from "./../assets/setting_icon.png"
 import Wizard from "./../assets/Wizard.png"
 import ducking_wizard from "./../assets/ducking_wizard.png"
 
@@ -53,13 +53,14 @@ const Profile = () => {
                             onClick={() => {
                                 navigate("/Settings")
                             }}
-                            className="items-center shadow-none inline-flex justify-center relative no-underline cursor-pointer h-8 w-8 bg-wizard-purple border-amber-300 border rounded-full"
+                            className="items-center text-white shadow-none inline-flex justify-center relative no-underline cursor-pointer h-8 pr-3 bg-wizard-purple border-amber-300 border rounded-full"
                         >
                             <img
-                                className="w-5 h-5 object-contain"
-                                src={pencil}
+                                className="w-9 h-9 object-contain px-2"
+                                src={setting_icon}
                                 alt=""
                             />
+                            Settings
                         </button>
                     </div>
                 </div>

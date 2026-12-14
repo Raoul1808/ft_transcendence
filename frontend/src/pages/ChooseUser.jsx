@@ -14,6 +14,10 @@ function ChooseUser({ onComplete }) {
             setError("Username must be less than 32 character long!")
             return
         }
+        if (username.length < 3) {
+            setError("Username must be more than 3 character long!")
+            return
+        }
         if (!email.includes("@")) {
             setError("Please enter a valid email address!")
             return
