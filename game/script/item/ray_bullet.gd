@@ -8,8 +8,6 @@ var ray2D : RayCast2D
 
 func _ready() -> void:
 	$point.position = $RayCast2D.target_position
-	$RayCast2D/GPUParticles2D.process_material.emission_box_extents.x = w_range
-	$RayCast2D/GPUParticles2D.emitting = true
 	ray2D = $RayCast2D
 	$RayCast2D/Sprite2D.look_at(get_global_mouse_position())
 	$RayCast2D/Sprite2D.texture.width = w_range / 3.0
