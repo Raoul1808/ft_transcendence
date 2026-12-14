@@ -62,7 +62,7 @@ impl RoomState {
     }
 }
 
-// entrypoint
+// main entrypoint
 #[tokio::main]
 async fn main() -> io::Result<()> {
     tracing_subscriber::registry()
