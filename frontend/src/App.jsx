@@ -13,6 +13,7 @@ import Auth from "./pages/Auth.jsx"
 import Callback from "./pages/Callback.jsx"
 import ChooseUser from "./pages/ChooseUser.jsx"
 import Settings from "./pages/Settings.jsx"
+import Totp from "./pages/Totp.jsx"
 
 const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
     return (
@@ -27,6 +28,7 @@ const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
             <Route exact path="/Friends" element={<Friends />}></Route>
             <Route exact path="/Profile" element={<Profile />}></Route>
             <Route exact path="/Settings" element={<Settings />}></Route>
+            <Route exact path="/2FA" element={<Totp />}></Route>
             <Route
                 exact
                 path="/Auth"
