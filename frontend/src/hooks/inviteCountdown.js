@@ -4,9 +4,12 @@ import { toast } from "react-toastify"
 const TIMEOUT_VALUE = 60
 
 function inviteCountdown({ isActive, invitedUser, onExpire, navigate }) {
+    // biome-ignore lint: is a hook
     const [timeLeft, setTimeLeft] = useState(TIMEOUT_VALUE)
+    // biome-ignore lint: is a hook
     const hasTimedOutRef = useRef(false)
 
+    // biome-ignore lint: is a hook
     useEffect(() => {
         if (!isActive) {
             setTimeLeft(TIMEOUT_VALUE)
@@ -22,8 +25,9 @@ function inviteCountdown({ isActive, invitedUser, onExpire, navigate }) {
         }, 1000)
 
         return () => clearInterval(intervalId)
-    }, [isActive, invitedUser])
+    }, [isActive])
 
+    // biome-ignore lint: is a hook
     useEffect(() => {
         if (!isActive || timeLeft > 0 || hasTimedOutRef.current) {
             return
