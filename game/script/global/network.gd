@@ -132,12 +132,10 @@ func _process(_delta: float) -> void:
 					#player_ins.client_player = false
 					#player_ins.player_id = 2
 					##player_ins_list.push_back(player_ins)
-					lobby_full = true
 					client_player_ins.player_id = 1
 					player_list.push_back(2)
 					load_player()
 				elif (data["slot"] == 1):
-					lobby_full = true
 					client_player_ins.player_id = 2
 					#player_list = data["list"]
 					load_player()
@@ -160,6 +158,7 @@ func _process(_delta: float) -> void:
 				ReactBridge.emit_to_react("chat_recv", data)
 			
 			if (data["type"] == "ready"):
+				lobby_full = true
 				ReactBridge.emit_to_react("game_ready")
 				if (client_player_ins.player_id == 1):
 					send_text(JSON.stringify({"type": "player_ping"}))
