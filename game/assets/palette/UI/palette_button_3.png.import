@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxffthkbr2b1v"
-path="res://.godot/imported/radagast_palette_alt1.png-e18b65d7b9b86f9232388ecc23214e8f.ctex"
+uid="uid://c3h8t70dj4qyi"
+path="res://.godot/imported/palette_button_3.png-591e5e768f34b29f9fc9e43644eeca73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/palette/player/radagast_palette_alt1.png"
-dest_files=["res://.godot/imported/radagast_palette_alt1.png-e18b65d7b9b86f9232388ecc23214e8f.ctex"]
+source_file="res://assets/palette/UI/palette_button_3.png"
+dest_files=["res://.godot/imported/palette_button_3.png-591e5e768f34b29f9fc9e43644eeca73.ctex"]
 
 [params]
 

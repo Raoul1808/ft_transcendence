@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c57yf55jwffd0"]
+
+[ext_resource type="Shader" uid="uid://cfmlxhltmv21j" path="res://assets/shader/palette_normal_map_multiside.tres" id="1_mnx0o"]
+[ext_resource type="Texture2D" uid="uid://wwmxgl04ji" path="res://assets/palette/map/palette_gravel.png" id="2_y85ui"]
+[ext_resource type="Texture2D" uid="uid://omheqsarmjdm" path="res://assets/palette/map/gravel_hight_map.png" id="3_dcx1t"]
+
+[resource]
+shader = ExtResource("1_mnx0o")
+shader_parameter/original_palettes = ExtResource("2_y85ui")
+shader_parameter/new_palettes = ExtResource("2_y85ui")
+shader_parameter/colors_counts = 3
+shader_parameter/normalmap = ExtResource("3_dcx1t")
+shader_parameter/screenUV = true
+shader_parameter/side = Vector4(0, 0, 0, 0)
+shader_parameter/size = Vector2(64, 96)
+shader_parameter/rotate = Vector3(0, 0, 0)
+shader_parameter/tilesize = Vector2(32, 32)

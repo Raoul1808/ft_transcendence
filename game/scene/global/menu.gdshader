@@ -2,19 +2,10 @@ shader_type canvas_item;
 
 void vertex() {
 	// Called for every vertex the material is visible on.
-	
 }
 
 void fragment() {
-	// Called for every pixel the material is visible on.
-	float blue = 1.0; // you can assign a default value to uniforms
-	COLOR = texture(TEXTURE, UV); // Read from texture
-	COLOR.g = SCREEN_UV.x + SCREEN_UV.y;
-	//VERTEX.x;
-	//COLOR.x = 1.0;
-	
-	SCREEN_UV.x;
-	SCREEN_UV.y;
+	COLOR.rgba = vec4(COLOR.r/2.0, COLOR.g/2.0, COLOR.b/2.0, 1);
 }
 
 //void light() {

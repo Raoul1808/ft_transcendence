@@ -70,3 +70,73 @@ pub async fn invalidate(pool: &Pool, key: &str) {
     }
     //let _: Result<(), _> = pool.del(key).await;
 }
+
+pub const INVITE_TTL_SECS: i64 = 60;
+
+pub fn invite_key(from_id: i64, to_id: i64) -> String {
+    format!("invite:{from_id}:{to_id}")
+}
+
+pub enum InviteCreate {
+    Created,
+    AlreadyPending,
+    Unavailable,
+}
+
+pub async fn create_invite(pool: &Pool, from_id: i64, to_id: i64, room: &str) -> InviteCreate {
+    let key = invite_key(from_id, to_id);
+    let fut = pool.set::<Option<String>, _, _>(
+        key,
+        room,
+        Some(Expiration::EX(INVITE_TTL_SECS)),
+        Some(SetOptions::NX),
+        false,
+    );
+    match tokio::time::timeout(Duration::from_millis(300), fut).await {
+        Ok(Ok(Some(_))) => InviteCreate::Created,
+        Ok(Ok(None)) => InviteCreate::AlreadyPending,
+        Ok(Err(e)) => {
+            tracing::warn!("redis invite set failed: {e}");
+            InviteCreate::Unavailable
+        }
+        Err(_) => {
+            tracing::warn!("redis invite set timed out");
+            InviteCreate::Unavailable
+        }
+    }
+}
+
+pub async fn get_invites(pool: &Pool, keys: Vec<String>) -> Vec<Option<String>> {
+    let n = keys.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    match tokio::time::timeout(
+        Duration::from_millis(300),
+        pool.mget::<Vec<Option<String>>, _>(keys),
+    )
+    .await
+    {
+        Ok(Ok(values)) if values.len() == n => values,
+        Ok(Ok(_)) => {
+            tracing::warn!("redis mget returned an unexpected length");
+            vec![None; n]
+        }
+        Ok(Err(e)) => {
+            tracing::warn!("redis mget failed: {e}");
+            vec![None; n]
+        }
+        Err(_) => {
+            tracing::warn!("redis mget timed out");
+            vec![None; n]
+        }
+    }
+}
+
+pub async fn delete_invite(pool: &Pool, from_id: i64, to_id: i64) {
+    invalidate(pool, &invite_key(from_id, to_id)).await;
+}
+
+pub async fn invite_matches(pool: &Pool, from_id: i64, to_id: i64, room: &str) -> bool {
+    get(pool, &invite_key(from_id, to_id)).await.as_deref() == Some(room)
+}

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dnklidr8hmt2u"]
 
 [ext_resource type="Texture2D" uid="uid://1v8m86jogmfp" path="res://assets/img/blood.png" id="1_4m361"]
-[ext_resource type="Script" uid="uid://ccw7np885avtf" path="res://scene/player/dead_body.gd" id="1_dwqe4"]
+[ext_resource type="Script" uid="uid://ccw7np885avtf" path="res://script/player/dead_body.gd" id="1_dwqe4"]
 [ext_resource type="Texture2D" uid="uid://h73br7gmjpmi" path="res://assets/img/blood_part.png" id="2_dwqe4"]
 
 [sub_resource type="Curve" id="Curve_aqc60"]

@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashMap,
     io,
     sync::{Arc, Mutex},
 };
@@ -41,18 +41,20 @@ pub struct AppState {
     pub redis: RedisPool,
 }
 
+pub type RoomMessage = (Option<usize>, Message);
+
 pub struct RoomState {
-    pub users: Mutex<HashSet<String>>,
+    pub users: Mutex<HashMap<String, usize>>,
     pub results: HashMap<usize, (String, [i32; 2])>,
     pub saved: bool,
-    pub tx: broadcast::Sender<Message>,
+    pub tx: broadcast::Sender<RoomMessage>,
 }
 
 impl RoomState {
     #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
-            users: Mutex::new(HashSet::new()),
+            users: Mutex::new(HashMap::new()),
             results: HashMap::new(),
             saved: false,
             tx: broadcast::channel(64).0,

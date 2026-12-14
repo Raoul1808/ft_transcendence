@@ -14,10 +14,14 @@ import Callback from "./pages/Callback.jsx"
 import ChooseUser from "./pages/ChooseUser.jsx"
 import Settings from "./pages/Settings.jsx"
 
-const RoutingTable = ({ setIsLoggedIn }) => {
+const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
     return (
         <Routes>
-            <Route exact path="/" element={<Home />}></Route>
+            <Route
+                exact
+                path="/"
+                element={<Home isLoggedIn={isLoggedIn} />}
+            ></Route>
             <Route exact path="/test" element={<Test />}></Route>
             <Route exact path="/Game" element={<Game />}></Route>
             <Route exact path="/Friends" element={<Friends />}></Route>
@@ -68,7 +72,10 @@ function App() {
     return (
         <div className="flex flex-col border-box min-h-svh h-svh">
             <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
-            <RoutingTable setIsLoggedIn={setIsLoggedIn} />
+            <RoutingTable
+                isLoggedIn={isLoggedIn}
+                setIsLoggedIn={setIsLoggedIn}
+            />
             <ToastContainer
                 position="bottom-right"
                 autoClose={3000}

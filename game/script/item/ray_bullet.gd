@@ -12,13 +12,13 @@ func _ready() -> void:
 	$RayCast2D/GPUParticles2D.emitting = true
 	ray2D = $RayCast2D
 	$RayCast2D/Sprite2D.look_at(get_global_mouse_position())
-	$RayCast2D/Sprite2D.texture.width = w_range / 3
+	$RayCast2D/Sprite2D.texture.width = w_range / 3.0
 	$RayCast2D/Sprite2D.texture.gradient.colors = w_ray_color
 	
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	
 	if (ray2D.is_colliding()):
 			var mark = load("res://scene/item/hit_marker.tscn")

@@ -8,11 +8,12 @@ func update_player_info():
 	$CanvasLayer/not_client_info/player_connected/player_name.text = Network.not_client_player_ins.username
 
 func display_map_prev():
-	var cell;
-	var i = 2
-	var id_property = 0;
-	var id_node = 0;
-	for clear in get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_children():
+	var cell
+	var id_property = 0
+	var id_node = 0
+	var max_x : float = 0.0
+	var max_y : float = 0.0
+	for clear in get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_node("map_pos").get_children():
 		clear.free()
 	for id in Main.map.get_state().get_node_count():
 		id_node = id
@@ -29,13 +30,15 @@ func display_map_prev():
 	for t in range(2, Main.map.get_state().get_node_property_value(id_node, id_property).size(), 12):
 		cell = ColorRect.new()
 		cell.size = Vector2(8, 8)
-		cell.color = Color(0.155, 0.377, 0.092, 1.0)
+		cell.color = Color("1f773eff")
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 0):
-			cell.color = Color(0.066, 0.154, 0.061, 1.0)
+			cell.color = Color("0d3f42ff")
 		cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-		cell.position.x += 35
-		cell.position.y += 35
-		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
+		if (cell.position.x > max_x):
+			max_x = cell.position.x
+		if (cell.position.y > max_y):
+			max_y = cell.position.y
+		get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_node("map_pos").add_child(cell)
 	
 	
 	for id in Main.map.get_state().get_node_count():
@@ -51,13 +54,14 @@ func display_map_prev():
 		if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 4] == 1):
 			cell = ColorRect.new()
 			cell.size = Vector2(8, 8)
-			cell.color = Color(0.169, 0.0, 0.917, 1.0)
+			cell.color = Color("2a57c9ff")
 			if (Main.map.get_state().get_node_property_value(id_node, id_property)[t + 6] == 3):
-				cell.color = Color(0.554, 0.031, 0.422, 1.0)
+				cell.color = Color("b15ae8ff")
 			cell.position = Vector2(cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t], cell.size.x * Main.map.get_state().get_node_property_value(id_node, id_property)[t + 2])
-			cell.position.x += 35
-			cell.position.y += 35
-			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").add_child(cell)
+			get_tree().current_scene.get_node("menu").get_node("CanvasLayer").get_node("game_leader").get_node("map_select").get_node("map_preview").get_node("map_pos").add_child(cell)
+
+	$CanvasLayer/game_leader/map_select/map_preview/map_pos.position.x = ($CanvasLayer/game_leader/map_select/map_preview.size.x - max_x) / 2.0
+	$CanvasLayer/game_leader/map_select/map_preview/map_pos.position.y = ($CanvasLayer/game_leader/map_select/map_preview.size.y - max_y) / 2.0
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	display_map_prev()
@@ -68,9 +72,15 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	if (Network.lobby_full == true):
-		$CanvasLayer/game_leader/start.disabled = false
+		#$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
 		$CanvasLayer/not_client_info/waiting_for_player.hide()
+		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button.png"))
+	else:
+		#$CanvasLayer/game_leader/start.disabled = true
+		$CanvasLayer/not_client_info/player_connected.hide()
+		$CanvasLayer/not_client_info/waiting_for_player.show()
+		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button_3.png"))
 	if (Network.client_player_ins.player_id == 2):
 		$CanvasLayer/not_game_leader.show()
 		$CanvasLayer/not_client_info/player_connected.show()
@@ -88,6 +98,8 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.pause()
 	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.pause()
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.frame == 2):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.pause()
 	
 	if ($CanvasLayer/client_info/skin_selection/next_pal/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/client_info/skin_selection/next_pal/AnimatedSprite2D.pause()
@@ -97,6 +109,10 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/client_info/next/AnimatedSprite2D.pause()
 	if ($CanvasLayer/client_info/prev/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/client_info/prev/AnimatedSprite2D.pause()
+	if ($CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.frame == 2):
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.pause()
+	if ($CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame == 2):
+		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.pause()
 
 func _on_start_pressed() -> void:
 	Main.start_game(true)
@@ -107,6 +123,7 @@ func _on_night_pressed() -> void:
 	Main.change_night(true, not Main.night_mode)
 	if (Main.night_mode):
 		$CanvasLayer/game_leader/night.text = "night: on"
+		$CanvasLayer/game_leader/night/AnimatedSprite2D.play("lock")
 	else:
 		$CanvasLayer/game_leader/night.text = "night: off"
 
@@ -115,9 +132,12 @@ func _on_mode_pressed() -> void:
 	var mode = "bo3"
 	if (Main.game_mode == "bo3"):
 		mode = "inf"
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button.png"))
+		
 	else:
 		mode = "bo3"
 		Main.point_rec = 2
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button_3.png"))
 	$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 	Main.change_mode(true, mode)
 	$CanvasLayer/game_leader/mode.text = "mode: "+Main.game_mode
@@ -132,13 +152,15 @@ func _on_start_mouse_exited() -> void:
 	$CanvasLayer/game_leader/start/AnimatedSprite2D.frame = 0
 
 func _on_night_mouse_entered() -> void:
-	$CanvasLayer/game_leader/night/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/night/AnimatedSprite2D.frame = 0
+	if (!Main.night_mode):
+		$CanvasLayer/game_leader/night/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/night/AnimatedSprite2D.frame = 0
 
 
 func _on_night_mouse_exited() -> void:
-	$CanvasLayer/game_leader/night/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/night/AnimatedSprite2D.frame = 0
+	if (!Main.night_mode):
+		$CanvasLayer/game_leader/night/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/night/AnimatedSprite2D.frame = 0
 
 
 func _on_mode_mouse_entered() -> void:
@@ -152,37 +174,56 @@ func _on_mode_mouse_exited() -> void:
 
 #map animation
 func _on_map_1_mouse_entered() -> void:
-	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.frame = 0
+	if (Main.map.resource_path != "res://scene/map/map.tscn"):
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.frame = 0
 
 func _on_map_1_mouse_exited() -> void:
-	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.frame = 0
+	if (Main.map.resource_path != "res://scene/map/map.tscn"):
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.frame = 0
 
 func _on_map_2_mouse_entered() -> void:
-	$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.frame = 0
+	if (Main.map.resource_path != "res://scene/map/map_2.tscn"):
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.frame = 0
 
 func _on_map_2_mouse_exited() -> void:
-	$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.frame = 0
+	if (Main.map.resource_path != "res://scene/map/map_2.tscn"):
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.frame = 0
 
 func _on_forest_2_mouse_entered() -> void:
-	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
+	if (Main.map.resource_path != "res://scene/map/forest_2.tscn"):
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
 	
 func _on_forest_2_mouse_exited() -> void:
-	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
+	if (Main.map.resource_path != "res://scene/map/forest_2.tscn"):
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.frame = 0
+
+func _on_hunt_mouse_entered() -> void:
+	if (Main.map.resource_path != "res://scene/map/map_3.tscn"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.frame = 0
+
+
+func _on_hunt_mouse_exited() -> void:
+	if (Main.map.resource_path != "res://scene/map/map_3.tscn"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.frame = 0
 
 func _on_nin_mouse_entered() -> void:
-	$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("out")
-	$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
+	if (Main.nin == false):
+		$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
 
 
 func _on_nin_mouse_exited() -> void:
-	$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("in")
-	$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
+	if (Main.nin == false):
+		$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/nin/AnimatedSprite2D.frame = 0
 
 
 
@@ -307,6 +348,31 @@ func _on_prev_mouse_exited() -> void:
 	$CanvasLayer/client_info/prev/AnimatedSprite2D.play("in")
 	$CanvasLayer/client_info/prev/AnimatedSprite2D.frame = 0
 
+
+func _on_pprev_mouse_entered() -> void:
+	if (Main.game_mode == "inf"):
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.frame = 0
+	
+
+func _on_pprev_mouse_exited() -> void:
+	if (Main.game_mode == "inf"):
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.frame = 0
+
+
+func _on_pnext_mouse_entered() -> void:
+	if (Main.game_mode == "inf"):
+		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.play("out")
+		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame = 0
+
+
+func _on_pnext_mouse_exited() -> void:
+	if (Main.game_mode == "inf"):
+		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.play("in")
+		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame = 0
+
+
 #==============================================
 #map select
 #==============================================
@@ -317,6 +383,14 @@ func _on_map_1_pressed() -> void:
 		{"type": "map_change",
 		"map": "map_1"}
 	))
+	Main.map_load = "map_1"
+	$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("lock")
+	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
 	display_map_prev()
 
 func _on_map_2_pressed() -> void:
@@ -325,6 +399,14 @@ func _on_map_2_pressed() -> void:
 		{"type": "map_change",
 		"map": "map_2"}
 	))
+	Main.map_load = "map_2"
+	$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("lock")
+	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
 	display_map_prev()
 
 
@@ -334,12 +416,38 @@ func _on_forest_2_pressed() -> void:
 		{"type": "map_change",
 		"map": "forest2"}
 	))
+	Main.map_load = "forest2"
+	$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("lock")
+	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("in")
+	display_map_prev()
+
+func _on_hunt_pressed() -> void:
+	Main.map = load("res://scene/map/map_3.tscn")
+	Network.send_text(JSON.stringify(
+		{"type": "map_change",
+		"map": "map_3"}
+	))
+	Main.map_load = "map_3"
+	$CanvasLayer/game_leader/map_select/hunt/AnimatedSprite2D.play("lock")
+	if ($CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map1/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/map2/AnimatedSprite2D.play("in")
+	if ($CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.animation == "lock"):
+		$CanvasLayer/game_leader/map_select/forest2/AnimatedSprite2D.play("in")
 	display_map_prev()
 
 
 func _on_pprev_pressed() -> void:
 	if (Main.game_mode == "inf"):
 		Main.point_rec -= 1
+		if (Main.point_rec <= 0):
+			Main.point_rec = 1
 		$CanvasLayer/game_leader/point_selector/point.text = str(int(Main.point_rec))
 		Network.send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
 
@@ -358,6 +466,7 @@ func _on_nin_pressed() -> void:
 		if (not Network.not_client_player_ins == null):
 			Network.not_client_player_ins.nin_left = 0
 		$CanvasLayer/game_leader/nin.text = "battle-gnom: off"
+		$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("lock")
 	else:
 		Main.nin = true
 		Network.client_player_ins.nin_left = 3

@@ -28,6 +28,38 @@ var shoot_position = Vector2(0, 0)
 var regular_update_timer = 0.0
 var interval = 0.033
 
+var snapshots: Array = []
+var inter_delay = 0.1
+var sequance: int = 0
+
+var first_sequence := -1
+var last_sequence := -1
+var local_start_time := 0.0
+
+const SNAPSHOT_RATE := 30.0
+const INTERPOLATION_DELAY := 0.100
+const MAX_SNAPSHOTS := 32
+
+func add_snapshot(pos: Vector2, seq: int):
+	
+	if (seq < last_sequence):
+		return
+	
+	var now := Time.get_ticks_usec() / 1000000.0
+	
+	if (first_sequence == -1):
+		first_sequence = seq
+		local_start_time = now
+	
+	last_sequence = seq
+	
+	var sample_time = (float(seq - first_sequence) / SNAPSHOT_RATE)
+	
+	snapshots.append({"time": sample_time, "pos": pos})
+	
+	while snapshots.size() > MAX_SNAPSHOTS:
+		snapshots.pop_front()
+
 func player_enter_loot_zone(w_id : int, id : int):
 	in_loot_zone = true
 	loot_zone_id = w_id
@@ -37,15 +69,18 @@ func player_exit_loot_zone():
 	in_loot_zone = false
 
 func interact_with_loot():
-	if (in_loot_zone == true):
+	if ($loot_zone.has_overlapping_areas()):
 		if (Input.is_action_just_pressed("loot")):
-			in_loot_zone = false
-			
-			drop_weapon()
-			equip_weapon(loot_zone_id)
-			
-			var loot_ins = instance_from_id(loot_id)
-			loot_ins.free()
+			for body in $loot_zone.get_overlapping_areas():
+				print(body.name)
+				if (body.is_in_group("weapon_loot")):
+					in_loot_zone = false
+					
+					drop_weapon()
+					equip_weapon(body.weapon_id)
+					
+					body.free()
+					break
 
 func interact_with_loot_not_client():
 	if (in_loot_zone == true):
@@ -79,8 +114,8 @@ func spawn_nin():
 #light update
 #============================================================================
 
-func toggle_light():
-	if ($PointLight2D/playerlight.visible == false):
+func toggle_light(toggle: bool):
+	if (toggle):
 		$PointLight2D/playerlight.visible = true
 		$PointLight2D/bushlight.visible = true
 	else:
@@ -95,7 +130,9 @@ func update_skin():
 	#Network.client_player_ins.get_node("AnimatedSprite2D").
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	self.get_node("AnimatedSprite2D").material.set_shader_parameter("normalmap", load(PlayerSkin.player_skin[player_skin_id][2]))
 	self.get_node("AnimatedSprite2D").material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
+	self.get_node("AnimatedSprite2D").material.set_shader_parameter("size", PlayerSkin.player_skin[player_skin_id][3] / 2.0)
 
 #============================================================================
 #weapon management
@@ -121,6 +158,7 @@ func drop_weapon():
 	if (weapon != -1):
 		var droped_weapon = load("res://scene/item/loot_weapon.tscn")
 		var droped_weapon_ins = droped_weapon.instantiate()
+		droped_weapon_ins.add_to_group("weapon_loot")
 		droped_weapon_ins.weapon_id = weapon
 		droped_weapon_ins.position = position
 		get_tree().current_scene.add_child(droped_weapon_ins)
@@ -136,12 +174,11 @@ func drop_weapon():
 
 func shoot_particule(pos : Vector2):
 	if (client_player):
-		var gap = (position.direction_to(pos)) * 75
 		
 		shoot_rotation = rotation
-		shoot_position = position# + gap
+		shoot_position = position
 		
-		$GPUParticles2D.process_material.emission_box_extents.x = pos.distance_to(position) / 4# - gap.x
+		$GPUParticles2D.process_material.emission_box_extents.x = pos.distance_to(position) / 4
 		$GPUParticles2D.process_material.emission_shape_offset.x = pos.distance_to(position) / 4
 		$GPUParticles2D.amount = pos.distance_to(position) / 8
 		$GPUParticles2D.restart()
@@ -150,10 +187,9 @@ func shoot_particule_network(data: Dictionary):
 	var pos : Vector2
 	pos.x = float(data["pos"][0])
 	pos.y = float(data["pos"][1])
-	var gap = (position.direction_to(pos)) * 75
 		
 	shoot_rotation = rotation
-	shoot_position = position# + gap
+	shoot_position = position
 	
 	$GPUParticles2D.process_material.emission_box_extents.x = data["pro_mat_emit_box_x"]
 	$GPUParticles2D.process_material.emission_shape_offset.x = data["proc_mat_emit_of_x"]
@@ -161,8 +197,19 @@ func shoot_particule_network(data: Dictionary):
 	$GPUParticles2D.texture.current_frame = WeaponData.weapon_data[weapon][5]
 	$GPUParticles2D.restart()
 
+func _on_weapon_cooldown_timeout() -> void:
+	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("weapon_cooldown").hide()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
 func use_weapon():
 	if (weapon != -1):
+		if (client_player == true && $weapon_cooldown.time_left > 0):
+			return
+		if (client_player == true):
+			$weapon_cooldown.wait_time = WeaponData.weapon_data[weapon][6]
+			$weapon_cooldown.start()
+			get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("weapon_cooldown").show()
+			Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 		var shoot = load("res://scene/item/ray_bullet.tscn")
 		var shoot_ins : Node2D = shoot.instantiate()
 		shoot_ins.position = position
@@ -199,9 +246,6 @@ func _ready() -> void:
 	GlobalEvent.shoot_action.connect(shoot_particule)
 	if (client_player == false):
 		$Camera2D.enabled = false
-	else:
-		Network.set_client_player(self)
-		#player_id = Network.socket.
 	$AnimatedSprite2D.material = $AnimatedSprite2D.material.duplicate()
 	update_skin()
 
@@ -290,15 +334,17 @@ func client_proc(delta):
 	regular_update_timer += delta
 	if regular_update_timer >= interval:
 		regular_update_timer = 0.0
-		if (Network.socket.get_ready_state() == WebSocketPeer.STATE_OPEN):
+		if (Network.socket.get_ready_state() == WebSocketPeer.STATE_OPEN && Main.game_state == "in_game"):
 			Network.send_text(JSON.stringify(
 				{
 					"type": "player_update",
 					"id": player_id,
 					"pos": [position.x, position.y],
-					"rot": rotation
+					"rot": rotation,
+					"sequ": sequance
 				}
 			))
+			sequance += 1
 	
 	#game state
 	if (healt <= 0):
@@ -311,6 +357,39 @@ func bot_proc(_delta: float):
 func not_client_proc(_delta):
 	$AnimatedSprite2D.play(str(1 + player_skin_id * 2))
 	
+	if snapshots.size() < 2:
+		return
+	
+	var now := Time.get_ticks_usec() / 1000000.0
+	
+	var render_time = (now - local_start_time - INTERPOLATION_DELAY)
+	
+	while snapshots.size() >= 2:
+		if snapshots[1].time <= render_time:
+			snapshots.pop_front()
+		else:
+			break
+	
+	if render_time <= snapshots[0].time:
+		global_position = snapshots[0].position
+		return
+
+	if snapshots.size() < 2:
+		return
+
+	var a = snapshots[0]
+	var b = snapshots[1]
+	var duration = b.time - a.time
+	
+	if duration <= 0.0:
+		return
+	var t = (render_time - a.time) / duration
+	t = clampf(t, 0.0, 1.0)
+	global_position = a.position.lerp(
+		b.position,
+		t
+	)
+
 func _physics_process(delta: float) -> void:
 	if client_player == true:
 		client_physic_proc(delta)
@@ -348,7 +427,7 @@ func get_hit(dmg: int, b: bool):
 	$healthbar/Label.text = type_convert(type_convert(healt, TYPE_INT), TYPE_STRING) + "%"
 	$healthbar/Timer.start()
 
-	if (not b):
+	if (client_player == true):
 		get_tree().current_scene.get_node("HUD").healthbar_(dmg)
 
 	if (b):

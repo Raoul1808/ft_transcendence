@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1l8rscdyudko"
-path="res://.godot/imported/wizard_palette_blue.png-87d488373e1af1c0d6aa84d2f19f38f0.ctex"
+uid="uid://c3pqw1ujjd4b7"
+path="res://.godot/imported/saruman_hight_map.png-e487f099a38b01b6e02338568bf2d5b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/palette/player/wizard_palette_blue.png"
-dest_files=["res://.godot/imported/wizard_palette_blue.png-87d488373e1af1c0d6aa84d2f19f38f0.ctex"]
+source_file="res://assets/img/saruman_hight_map.png"
+dest_files=["res://.godot/imported/saruman_hight_map.png-e487f099a38b01b6e02338568bf2d5b9.ctex"]
 
 [params]
 

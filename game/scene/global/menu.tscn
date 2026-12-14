@@ -2,23 +2,27 @@
 
 [ext_resource type="Script" uid="uid://dp81q4olovdg7" path="res://script/global/menu.gd" id="1_4n3up"]
 [ext_resource type="FontFile" uid="uid://btrepff1y83ma" path="res://assets/font/KiwiSoda.ttf" id="1_flhli"]
+[ext_resource type="Shader" uid="uid://cstl7kwsick72" path="res://scene/global/menu.gdshader" id="2_3j6gw"]
 [ext_resource type="Texture2D" uid="uid://ckrd3u6suhkmc" path="res://assets/img/star_wallpaper.png" id="2_b5xf3"]
 [ext_resource type="Texture2D" uid="uid://iqmyals4g0lj" path="res://assets/img/wizard.png" id="2_vyxmg"]
+[ext_resource type="Texture2D" uid="uid://dhi5mfoy4idil" path="res://assets/img/logo.png" id="3_0qjki"]
 [ext_resource type="Texture2D" uid="uid://d10d4qlmoi7qs" path="res://assets/img/panel.png" id="3_b5xf3"]
-[ext_resource type="Shader" uid="uid://1w2uplbawwk0" path="res://assets/shader/player_palette.tres" id="3_t8b78"]
 [ext_resource type="Texture2D" uid="uid://dsky86ep17jm7" path="res://assets/img/button.png" id="3_u82at"]
-[ext_resource type="Texture2D" uid="uid://bjv6akd1mcnil" path="res://assets/palette/UI/palette_button.png" id="4_frf2m"]
-[ext_resource type="Texture2D" uid="uid://bvgnq1603bey8" path="res://assets/palette/UI/palette_button_2.png" id="4_pdutf"]
+[ext_resource type="Shader" uid="uid://duab7l8wf8vb1" path="res://assets/shader/palette_swap.tres" id="5_0qjki"]
+[ext_resource type="Texture2D" uid="uid://cuk57md37gq2c" path="res://assets/palette/UI/palette_button_2.png" id="6_b5xf3"]
 [ext_resource type="Texture2D" uid="uid://dwsiktkipyu5m" path="res://assets/palette/player/wizard_palette.png" id="7_pdutf"]
+[ext_resource type="Texture2D" uid="uid://5e51hvdgx1ty" path="res://assets/palette/UI/palette_button.png" id="7_ryan0"]
+[ext_resource type="Texture2D" uid="uid://c3h8t70dj4qyi" path="res://assets/palette/UI/palette_button_3.png" id="9_ryan0"]
 [ext_resource type="Texture2D" uid="uid://b1jhhmd85otsd" path="res://assets/img/arrow_button.png" id="9_tp5ri"]
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_b5xf3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3j6gw"]
+shader = ExtResource("2_3j6gw")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u82at"]
-shader = ExtResource("3_t8b78")
-shader_parameter/original_palettes = ExtResource("4_frf2m")
-shader_parameter/new_palettes = ExtResource("4_pdutf")
-shader_parameter/colors_counts = 12
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("7_ryan0")
+shader_parameter/new_palettes = ExtResource("6_b5xf3")
+shader_parameter/colors_counts = 15
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u82at"]
 atlas = ExtResource("3_u82at")
@@ -31,6 +35,10 @@ region = Rect2(0, 128, 320, 128)
 [sub_resource type="AtlasTexture" id="AtlasTexture_t8b78"]
 atlas = ExtResource("3_u82at")
 region = Rect2(0, 256, 320, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ywbg"]
+atlas = ExtResource("3_u82at")
+region = Rect2(0, 0, 320, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_2m5q5"]
 animations = [{
@@ -50,6 +58,14 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_5ywbg")
+}],
+"loop": 1,
+"name": &"lock",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_t8b78")
 }, {
 "duration": 1.0,
@@ -63,17 +79,23 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tp5ri"]
-shader = ExtResource("3_t8b78")
-shader_parameter/original_palettes = ExtResource("4_frf2m")
-shader_parameter/new_palettes = ExtResource("4_frf2m")
-shader_parameter/colors_counts = 12
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0qjki"]
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("7_ryan0")
+shader_parameter/new_palettes = ExtResource("7_ryan0")
+shader_parameter/colors_counts = 15
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wiykp"]
-shader = ExtResource("3_t8b78")
-shader_parameter/original_palettes = ExtResource("4_frf2m")
-shader_parameter/new_palettes = ExtResource("4_pdutf")
-shader_parameter/colors_counts = 12
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tp5ri"]
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("7_ryan0")
+shader_parameter/new_palettes = ExtResource("7_ryan0")
+shader_parameter/colors_counts = 15
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b5xf3"]
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("7_ryan0")
+shader_parameter/new_palettes = ExtResource("9_ryan0")
+shader_parameter/colors_counts = 15
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wiykp"]
 atlas = ExtResource("9_tp5ri")
@@ -131,7 +153,7 @@ animations = [{
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_frf2m"]
-shader = ExtResource("3_t8b78")
+shader = ExtResource("5_0qjki")
 shader_parameter/original_palettes = ExtResource("7_pdutf")
 shader_parameter/new_palettes = ExtResource("7_pdutf")
 shader_parameter/colors_counts = 8
@@ -139,6 +161,12 @@ shader_parameter/colors_counts = 8
 [sub_resource type="AtlasTexture" id="AtlasTexture_txlge"]
 atlas = ExtResource("2_vyxmg")
 region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wiykp"]
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("7_ryan0")
+shader_parameter/new_palettes = ExtResource("6_b5xf3")
+shader_parameter/colors_counts = 15
 
 [node name="menu" type="Control" unique_id=1183571336]
 layout_mode = 3
@@ -153,7 +181,7 @@ script = ExtResource("1_4n3up")
 
 [node name="TextureRect" type="TextureRect" parent="CanvasLayer" unique_id=90994875]
 z_index = -1
-material = SubResource("CanvasItemMaterial_b5xf3")
+material = SubResource("ShaderMaterial_3j6gw")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -161,6 +189,18 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_b5xf3")
 stretch_mode = 1
+
+[node name="title" type="TextureRect" parent="CanvasLayer" unique_id=692985954]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -282.0
+offset_top = -43.0
+offset_right = 282.0
+offset_bottom = 333.0
+grow_horizontal = 2
+texture = ExtResource("3_0qjki")
+stretch_mode = 5
 
 [node name="game_leader" type="Control" parent="CanvasLayer" unique_id=2124292821]
 layout_mode = 3
@@ -204,7 +244,7 @@ flat = true
 z_index = -1
 material = SubResource("ShaderMaterial_u82at")
 sprite_frames = SubResource("SpriteFrames_2m5q5")
-animation = &"out"
+animation = &"lock"
 centered = false
 offset = Vector2(-10, -16)
 
@@ -249,6 +289,11 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
+[node name="map_pos" type="Control" parent="CanvasLayer/game_leader/map_select/map_preview" unique_id=118235743]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
 [node name="forest2" type="Button" parent="CanvasLayer/game_leader/map_select" unique_id=1282396308]
 z_index = 1
 layout_mode = 1
@@ -269,7 +314,31 @@ flat = true
 z_index = -1
 material = SubResource("ShaderMaterial_u82at")
 sprite_frames = SubResource("SpriteFrames_2m5q5")
-animation = &"in"
+animation = &"out"
+centered = false
+offset = Vector2(-10, -16)
+
+[node name="hunt" type="Button" parent="CanvasLayer/game_leader/map_select" unique_id=2068452237]
+z_index = 1
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -459.0
+offset_top = 404.0
+offset_right = -159.0
+offset_bottom = 504.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("1_flhli")
+theme_override_font_sizes/font_size = 40
+text = "hunt"
+flat = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/map_select/hunt" unique_id=1125921094]
+z_index = -1
+material = SubResource("ShaderMaterial_u82at")
+sprite_frames = SubResource("SpriteFrames_2m5q5")
+animation = &"out"
 centered = false
 offset = Vector2(-10, -16)
 
@@ -293,7 +362,7 @@ flat = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/start" unique_id=744116978]
 z_index = -1
-material = SubResource("ShaderMaterial_tp5ri")
+material = SubResource("ShaderMaterial_0qjki")
 position = Vector2(0.36999893, 1.048996)
 sprite_frames = SubResource("SpriteFrames_2m5q5")
 animation = &"out"
@@ -410,7 +479,7 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("1_flhli")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/point_selector/pprev" unique_id=1310240272]
-material = SubResource("ShaderMaterial_wiykp")
+material = SubResource("ShaderMaterial_b5xf3")
 sprite_frames = SubResource("SpriteFrames_pqh06")
 animation = &"out"
 centered = false
@@ -430,7 +499,7 @@ grow_horizontal = 0
 grow_vertical = 2
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/point_selector/pnext" unique_id=1388183050]
-material = SubResource("ShaderMaterial_wiykp")
+material = SubResource("ShaderMaterial_b5xf3")
 sprite_frames = SubResource("SpriteFrames_pqh06")
 animation = &"out"
 centered = false
@@ -720,10 +789,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -181.0
-offset_top = -25.5
-offset_right = 181.0
-offset_bottom = 25.5
+offset_left = -590.0
+offset_top = -276.0
+offset_right = 849.0
+offset_bottom = 334.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("1_flhli")
@@ -741,6 +810,9 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/forest2" to="." method="_on_forest_2_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/forest2" to="." method="_on_forest_2_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/map_select/forest2" to="." method="_on_forest_2_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/hunt" to="." method="_on_hunt_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/hunt" to="." method="_on_hunt_mouse_exited"]
+[connection signal="pressed" from="CanvasLayer/game_leader/map_select/hunt" to="." method="_on_hunt_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/start" to="." method="_on_start_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/start" to="." method="_on_start_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/start" to="." method="_on_start_pressed"]
@@ -753,7 +825,11 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/mode" to="." method="_on_mode_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/mode" to="." method="_on_mode_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/mode" to="." method="_on_mode_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/game_leader/point_selector/pprev" to="." method="_on_pprev_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/game_leader/point_selector/pprev" to="." method="_on_pprev_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/point_selector/pprev" to="." method="_on_pprev_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/client_info/prev" to="." method="_on_prev_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/client_info/prev" to="." method="_on_prev_mouse_exited"]

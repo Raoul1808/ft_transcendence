@@ -13,7 +13,9 @@ use serde::Deserialize;
 use tokio::sync::broadcast;
 use tower_sessions::Session;
 
-use crate::{AppState, RoomState, auth, cache, db};
+use std::collections::HashMap;
+
+use crate::{AppState, RoomMessage, RoomState, api::invite::ROOM_PREFIX, auth, cache, db};
 
 pub async fn websocket_handler(
     ws: WebSocketUpgrade,
@@ -24,7 +26,7 @@ pub async fn websocket_handler(
         return StatusCode::UNAUTHORIZED.into_response();
     };
     tracing::info!("websocket connection from {}", user.username);
-    ws.on_upgrade(move |socket| handle_socket(socket, state, user.username))
+    ws.on_upgrade(move |socket| handle_socket(socket, state, user.id, user.username))
 }
 
 #[derive(Deserialize)]
@@ -39,12 +41,58 @@ enum ClientText {
     GameResult { score: [i32; 2] },
 }
 
-async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username: String) {
+enum Join {
+    Slot(usize),
+    Full,
+    Taken,
+}
+
+fn join_room(users: &mut HashMap<String, usize>, name: &str) -> Join {
+    if users.len() >= 2 {
+        return Join::Full;
+    }
+    if users.contains_key(name) {
+        return Join::Taken;
+    }
+    let slot = (0..2)
+        .find(|s| !users.values().any(|used| used == s))
+        .expect("fewer than 2 users, one slot is free");
+    users.insert(name.to_owned(), slot);
+    Join::Slot(slot)
+}
+
+enum InviteRole {
+    Inviter,
+    Invitee { from_id: i64 },
+}
+
+async fn invite_role(state: &AppState, user_id: i64, room: &str) -> Option<Option<InviteRole>> {
+    let Some(rest) = room.strip_prefix(ROOM_PREFIX) else {
+        return Some(None);
+    };
+    let from_id: i64 = rest.split('-').next()?.parse().ok()?;
+    if from_id == user_id {
+        return Some(Some(InviteRole::Inviter));
+    }
+    if cache::invite_matches(&state.redis, from_id, user_id, room).await {
+        return Some(Some(InviteRole::Invitee { from_id }));
+    }
+    None
+}
+
+async fn handle_socket(
+    socket: WebSocket,
+    state: Arc<AppState>,
+    user_id: i64,
+    session_username: String,
+) {
     let (mut sender, mut receiver) = socket.split();
     let mut username = String::new();
     let mut channel = String::new();
     let mut tx = None;
     let mut slot: usize = 0;
+    let mut ready = false;
+    let mut invite_role_taken: Option<InviteRole> = None;
 
     while let Some(Ok(msg)) = receiver.next().await {
         if let Message::Text(name) = msg {
@@ -61,6 +109,14 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username
                 }
             };
 
+            let Some(role) = invite_role(&state, user_id, &connect.channel).await else {
+                let _ = sender
+                    .send(Message::from(r#"{"type":"error","reason":"not_invited"}"#))
+                    .await;
+                return;
+            };
+            invite_role_taken = role;
+
             let mut full = false;
             {
                 let mut rooms = state.rooms.lock().unwrap();
@@ -70,12 +126,14 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username
                 tx = Some(room.tx.clone());
 
                 let mut users = room.users.lock().unwrap();
-                if users.len() >= 2 {
-                    full = true;
-                } else if !users.contains(&session_username) {
-                    users.insert(session_username.clone());
-                    username = session_username.clone();
-                    slot = users.len() - 1;
+                match join_room(&mut users, &session_username) {
+                    Join::Slot(s) => {
+                        username = session_username.clone();
+                        slot = s;
+                        ready = users.len() == 2;
+                    }
+                    Join::Full => full = true,
+                    Join::Taken => {}
                 }
             }
 
@@ -104,13 +162,17 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username
     };
     let mut rx = tx.subscribe();
 
+    if let Some(InviteRole::Invitee { from_id }) = invite_role_taken {
+        cache::delete_invite(&state.redis, from_id, user_id).await;
+    }
+
     let _ = sender
         .send(Message::from(format!(
             r#"{{"type":"joined","slot":{slot}}}"#
         )))
         .await;
-    if slot == 1 {
-        let _ = tx.send(Message::from(r#"{"type":"ready"}"#));
+    if ready {
+        let _ = tx.send((None, Message::from(r#"{"type":"ready"}"#)));
     }
 
     tracing::info!("user {username} has arrived (slot {slot})");
@@ -119,7 +181,10 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username
         let username = username.clone();
         tokio::spawn(async move {
             tracing::info!("trying message recv");
-            while let Ok(msg) = rx.recv().await {
+            while let Ok((from, msg)) = rx.recv().await {
+                if from == Some(slot) {
+                    continue;
+                }
                 tracing::debug!("user {username} received a message");
                 if let Err(e) = sender.send(msg).await {
                     tracing::error!("error sending message: {e}");
@@ -141,7 +206,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username
                 match msg {
                     Message::Binary(bytes) => {
                         tracing::debug!("user {username} sent {} bytes", bytes.len());
-                        let _ = tx.send(Message::Binary(bytes));
+                        let _ = tx.send((Some(slot), Message::Binary(bytes)));
                     }
                     Message::Text(text) => {
                         handle_text(&state, &channel, &username, slot, &tx, text.as_str()).await
@@ -172,7 +237,7 @@ async fn handle_socket(socket: WebSocket, state: Arc<AppState>, session_username
         .get_mut(&channel)
         .unwrap()
         .tx
-        .send(Message::from(r#"{"type":"opponent_left"}"#));
+        .send((None, Message::from(r#"{"type":"opponent_left"}"#)));
 
     if rooms
         .get_mut(&channel)
@@ -193,7 +258,7 @@ async fn handle_text(
     channel: &str,
     username: &str,
     slot: usize,
-    tx: &broadcast::Sender<Message>,
+    tx: &broadcast::Sender<RoomMessage>,
     raw: &str,
 ) {
     let Ok(ClientText::GameResult { score }) = serde_json::from_str(raw) else {
@@ -232,8 +297,9 @@ async fn handle_text(
     match outcome {
         Outcome::Wait => {}
         Outcome::Mismatch => {
-            let _ = tx.send(Message::from(
-                r#"{"type":"error","reason":"result_mismatch"}"#,
+            let _ = tx.send((
+                None,
+                Message::from(r#"{"type":"error","reason":"result_mismatch"}"#),
             ));
         }
         Outcome::Save(p1, p2) => {
@@ -242,9 +308,10 @@ async fn handle_text(
                     tracing::info!("match {id} saved: {p1} {} - {} {p2}", score[0], score[1]);
                     // Im chaching matches only for the cqche test
                     cache::invalidate(&state.redis, cache::MATCHES_KEY).await;
-                    let _ = tx.send(Message::from(format!(
-                        r#"{{"type":"saved","match_id":{id}}}"#
-                    )));
+                    let _ = tx.send((
+                        None,
+                        Message::from(format!(r#"{{"type":"saved","match_id":{id}}}"#)),
+                    ));
                 }
                 Err(e) => {
                     tracing::error!("save_match failed: {e}");
@@ -252,9 +319,50 @@ async fn handle_text(
                         room.saved = false;
                         room.results.clear();
                     }
-                    let _ = tx.send(Message::from(r#"{"type":"error","reason":"db_error"}"#));
+                    let _ = tx.send((
+                        None,
+                        Message::from(r#"{"type":"error","reason":"db_error"}"#),
+                    ));
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn slot(j: Join) -> usize {
+        match j {
+            Join::Slot(s) => s,
+            _ => panic!("expected a slot"),
+        }
+    }
+
+    #[test]
+    fn two_players_get_slots_0_and_1() {
+        let mut users = HashMap::new();
+        assert_eq!(slot(join_room(&mut users, "alice")), 0);
+        assert_eq!(slot(join_room(&mut users, "bob")), 1);
+    }
+
+    #[test]
+    fn replacement_player_does_not_share_a_slot() {
+        let mut users = HashMap::new();
+        join_room(&mut users, "alice");
+        join_room(&mut users, "bob");
+        users.remove("alice");
+        assert_eq!(slot(join_room(&mut users, "carol")), 0);
+        assert_eq!(users["bob"], 1);
+    }
+
+    #[test]
+    fn full_and_taken() {
+        let mut users = HashMap::new();
+        join_room(&mut users, "alice");
+        assert!(matches!(join_room(&mut users, "alice"), Join::Taken));
+        join_room(&mut users, "bob");
+        assert!(matches!(join_room(&mut users, "carol"), Join::Full));
     }
 }

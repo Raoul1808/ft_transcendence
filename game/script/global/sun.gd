@@ -7,7 +7,7 @@ func _ready() -> void:
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if (blend_mode == Light2D.BLEND_MODE_SUB):
 		rotation_degrees = -90 + ($Timer.wait_time - $Timer.time_left) * (180 / $Timer.wait_time)
 	else :

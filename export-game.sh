@@ -53,7 +53,7 @@ echo "Export done!"
 
 echo "Moving export to frontend directory"
 
-mv game-export/index.html game-export/game.html
+mv game-export/index.html game-export/game.htm
 rm -rf frontend/public/game-export
 mv game-export frontend/public/
 

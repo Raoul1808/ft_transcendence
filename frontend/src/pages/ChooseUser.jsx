@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 
 function ChooseUser({ onComplete }) {
     const [username, setUsername] = useState("")
+    const [email, setEmail] = useState("")
     const [error, setError] = useState("")
     const navigate = useNavigate()
 
@@ -13,6 +14,10 @@ function ChooseUser({ onComplete }) {
             setError("Username must be less than 32 character long!")
             return
         }
+        if (!email.includes("@")) {
+            setError("Please enter a valid email address!")
+            return
+        }
 
         setError("")
 
@@ -21,7 +26,7 @@ function ChooseUser({ onComplete }) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
-                body: JSON.stringify({ username: username }),
+                body: JSON.stringify({ username: username, email: email }),
             })
             if (response.ok) {
                 if (onComplete) onComplete()
@@ -31,7 +36,7 @@ function ChooseUser({ onComplete }) {
             if (response.status === 401) {
                 setError("This session has expired. Please log in again.")
             } else if (response.status === 409) {
-                setError("Username already taken!")
+                setError("Username or email already taken!")
             } else {
                 const data = await response.json().catch(() => ({}))
                 setError(
@@ -57,6 +62,14 @@ function ChooseUser({ onComplete }) {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter username..."
+                    className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
+                />
+                <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter email address..."
                     className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
                 />
                 <button
