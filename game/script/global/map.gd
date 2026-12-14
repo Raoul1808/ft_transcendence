@@ -74,7 +74,7 @@ func interact_map(pos: Vector2, sender : Node2D, b: bool):
 func autumn_mode():
 	for _Name in DirAccess.get_files_at("res://assets/shader/shadermap/"):
 		var shader : ShaderMaterial = load("res://assets/shader/shadermap/" + _Name)
-		print(shader)
+		print(shader, " - ", _Name)
 		var palette_name : String = shader.get_shader_parameter("original_palettes").resource_path
 		#print(palette_name)
 		if (palette_name == "res://assets/palette/map/palette_bush.png"):
