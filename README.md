@@ -73,4 +73,27 @@ See [MODULES.md](MODULES.md)
 
 ## Individual Contributions
 
-TODO: individual contributions
+rrobin:
+- Game shaders
+- Game levels
+- Most of the graphics work
+
+gchauvet:
+- Networking
+- Player movement
+- Weapon system
+
+authomas:
+- Single-handedly built the website front
+
+jlegoube:
+- Developed the backend
+- Handled websocket networking and forwarding with a room system
+
+rdesprez:
+- Provided starter projects and git repository
+- Connected backend to the database
+- Wrote docker images for frontend and backend services
+- Worked on automated deployment and game export
+- Developped 2FA functionality
+- Added 42 intra authentication
