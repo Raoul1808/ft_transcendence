@@ -56,6 +56,8 @@ services:
     build: frontend
     networks:
       - tr-net
+    environment:
+      NODE_ENV: production
     restart: unless-stopped
   nginx:
     image: nginx
@@ -70,7 +72,7 @@ services:
       - ssl_cert
       - ssl_key
     networks:
-      -tr-net
+      - tr-net
     restart: unless-stopped
 
 networks:

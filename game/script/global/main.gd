@@ -66,8 +66,7 @@ func end_round(point: int, b: bool):
 	for child in get_tree().current_scene.get_node("nin").get_children():
 		child.free()
 	if (p1_point == point_rec || p2_point == point_rec):
-		if (b):
-			ReactBridge.emit_to_react("end_match", {"p1": p1_point, "p2": p2_point})
+		ReactBridge.emit_to_react("end_match", {"p1_name": Network.client_player_ins.username,"p1": p1_point, "p2_name": Network.not_client_player_ins.username, "p2": p2_point})
 		end_game()
 	else:
 		start_round()

@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import Wizard from "./../assets/Wizard.png"
+import ducking_wizard from "./../assets/ducking_wizard.png"
 
 const FriendApiFetch = ({ compact = false }) => {
     const [items, setItems] = useState([])
@@ -108,7 +110,7 @@ const FriendApiFetch = ({ compact = false }) => {
                         className="flex items-center gap-3 p-2.5 bg-black/40 border border-amber-300 rounded-lg transition"
                     >
                         <img
-                            src="./src/assets/Wizard.png"
+                            src={Wizard}
                             alt=""
                             className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple"
                         />
@@ -137,7 +139,7 @@ const FriendApiFetch = ({ compact = false }) => {
                 >
                     <img
                         className="left-0 top-0 absolute opacity-70 rounded-lg h-full w-full object-cover [image-rendering:pixelated]"
-                        src="./src/assets/ducking_wizard.png"
+                        src={ducking_wizard}
                         alt=""
                     />
                     <div className="absolute top-2 right-2 z-10 flex gap-1.5">
@@ -159,7 +161,7 @@ const FriendApiFetch = ({ compact = false }) => {
                     <div className="flex flex-col h-1/1 justify-between pointer-events-none relative no-underline">
                         <div className="grid grid-cols-[minmax(min-content,auto)_1fr]">
                             <div className="items-center flex h-(--avatar-size)">
-                                <img src="./src/assets/Wizard.png" alt="" />
+                                <img src={Wizard} alt="" />
                             </div>
                         </div>
                         <div className="flex items-center justify-center h-(--avatar-size) bg-black/50">

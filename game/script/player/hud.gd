@@ -6,11 +6,16 @@ var health_to_remove = 0
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	$CanvasLayer.hide()
-	
 
+func _input(event):
+	if event is InputEventMouseMotion:
+		$CanvasLayer/weapon_cooldown.position = event.position
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
+	var wcd: Timer = get_tree().current_scene.get_node("player").get_node("weapon_cooldown")
+	$CanvasLayer/weapon_cooldown.text = str(snappedf(wcd.time_left, 0.1))
+	
 	$CanvasLayer/Control2/healthbar.show()
 	
 	healt = Network.client_player_ins.healt

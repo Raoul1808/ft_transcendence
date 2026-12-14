@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react"
 import { toast } from "react-toastify"
+import Wizard from "./../assets/Wizard.png"
+import ducking_wizard from "./../assets/ducking_wizard.png"
+import fortytwologo from "./../assets/42-logo.png"
 
 const Settings = () => {
     const [username, setUsername] = useState("")
@@ -100,7 +103,7 @@ const Settings = () => {
                     </h2>
                     <div className="flex flex-col items-center gap-2">
                         <img
-                            src="/src/assets/Wizard.png"
+                            src={Wizard}
                             alt=""
                             className="w-24 h-24 rounded-xl border border-amber-300 object-cover bg-black/40"
                         />
@@ -116,7 +119,7 @@ const Settings = () => {
                     </div>
                     <div className="flex-1 w-full flex flex-col mt-2 items-center gap-2">
                         <img
-                            src="/src/assets/ducking_wizard.png"
+                            src={ducking_wizard}
                             alt=""
                             className="w-150 h-24 rounded-xl border border-amber-300 object-cover bg-black/40"
                         />
@@ -210,7 +213,7 @@ const Settings = () => {
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg">
                                 <img
-                                    src="/src/assets/42-logo.png"
+                                    src={fortytwologo}
                                     className="w-5 h-5"
                                     alt=""
                                 />

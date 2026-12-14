@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import NotificationBell from "./components/NotificationBell.jsx"
+import Wizard from "./assets/Wizard.png"
 
 const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navigate = useNavigate()
@@ -26,7 +27,7 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
             <ul className="flex items-center">
                 <li className="py-2 pl-2">
                     <Link to="/">
-                        <img src="./src/assets/Wizard.png" alt="" />
+                        <img src={Wizard} alt="" />
                     </Link>
                 </li>
                 <li className="p-[8px_30px] font-kiwi-soda text-white hover:text-gray-300">

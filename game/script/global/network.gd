@@ -3,11 +3,13 @@ extends Node
 @export var websocket_url = "ws://localhost:8080"
 
 var socket = WebSocketPeer.new()
+var room: String
 
 var player_list: Array = []
 var player_ins_list: Array = []
 
 var lobby_full = false
+var socket_open = false
 
 @onready var client_player_ins: CharacterBody2D = get_tree().current_scene.get_node("player")
 var not_client_player_ins: CharacterBody2D
@@ -31,6 +33,11 @@ func load_player():
 func spawn_player():
 	var spawn: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
 	client_player_ins.position = spawn.position
+	send_text(JSON.stringify({"type": "set_pos", 
+			"id": client_player_ins.player_id,
+			"pos": [client_player_ins.position.x, client_player_ins.position.y],
+			"rot": client_player_ins.rotation
+		}))
 
 func send_text(text: String):
 	var state = socket.get_ready_state()
@@ -42,25 +49,39 @@ func init_react_bridge():
 	ReactBridge.emit_to_react("ready", {})
 
 func _ready():
-	
 	init_react_bridge()
-	
-	var err = socket.connect_to_url(websocket_url)
-	if err == OK:
-		print("connecting to %s..." % websocket_url)
-		await get_tree().create_timer(2).timeout
-		
-		player_list.push_back(client_player_ins.player_id)
-		player_ins_list.push_back(client_player_ins)
-		send_text(JSON.stringify({"type": "joined"}))
-	else:
-		print("failed to connect :(")
-		set_process(false)
 
 func _on_react_event(event: String, data: Dictionary):
 	if (event == "user-info"):
 		client_player_ins.username = data["username"]
 		get_tree().current_scene.get_node("menu").update_player_info()
+	if (event == "network-info"):
+		websocket_url = data["websocket_url"]
+		room = data["room"]
+		var err = socket.connect_to_url(websocket_url)
+		if err == OK:
+			print("Connecting...")
+
+			while socket.get_ready_state() == WebSocketPeer.STATE_CONNECTING:
+				socket.poll()
+				await get_tree().create_timer(0.1).timeout
+
+			if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+				print("Connected to %s!" % websocket_url)
+				socket.send_text("{\"channel\":\"" + room +"\"}")
+				socket_open = true
+				set_process(true)
+				player_list.push_back(client_player_ins.player_id)
+				player_ins_list.push_back(client_player_ins)
+			else:
+				print("Connection failed!")
+				socket_open = false
+		else:
+			print("failed to connect :(")
+			socket_open = false
+			set_process(false)
+
+var socket_ready: bool = false
 
 func _process(_delta: float) -> void:
 	#WEBSOCKET
@@ -69,50 +90,83 @@ func _process(_delta: float) -> void:
 	var state = socket.get_ready_state()
 	
 	if (state == WebSocketPeer.STATE_OPEN):
-		
 		while socket.get_available_packet_count():
+			
 			var packet = socket.get_packet()
 			var packet_text = packet.get_string_from_utf8()
 			#print("< Got text data from server: %s" % packet_text)
 			var packet_json = JSON.new()
-			packet_json = JSON.parse_string(packet_text)
-			var data: Dictionary = packet_json
+			var error = packet_json.parse(packet_text)
+			var data: Dictionary = packet_json.data
+			if (error != OK):
+				print("je me bute")
+			
+			print(packet_text)
 			
 			#=========================================
 			#from other client
 			#=========================================
+			
 			if (data["type"] == "joined"):
-				#var new_player = load("res://scene/player/player.tscn")
-				#var player_ins : CharacterBody2D = new_player.instantiate()
-				#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
-				#player_ins.client_player = false
-				#player_ins.player_id = 2
-				##player_ins_list.push_back(player_ins)
-				lobby_full = true
-				player_list.push_back(2)
-				load_player()
-				send_text(JSON.stringify({"type": "player_ping"}))
-				send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
-				send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
-				send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
-				send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
-				send_text(JSON.stringify(
-					{"type": "map_change",
-					"map": Main.map_load}
-				))
-				send_text(JSON.stringify(
-					{
-						"type": "player_skin_update",
-						"pal": client_player_ins.player_palette_id,
-						"skin_id": client_player_ins.player_skin_id
-					}
-				))
-				
+				print("joined recv")
+				if (data["slot"] == 0):
+					#var new_player = load("res://scene/player/player.tscn")
+					#var player_ins : CharacterBody2D = new_player.instantiate()
+					#get_tree().current_scene.get_node("not_client_player").add_child(player_ins)
+					#player_ins.client_player = false
+					#player_ins.player_id = 2
+					##player_ins_list.push_back(player_ins)
+					lobby_full = true
+					client_player_ins.player_id = 1
+					player_list.push_back(2)
+					load_player()
+				elif (data["slot"] == 1):
+					lobby_full = true
+					client_player_ins.player_id = 2
+					#player_list = data["list"]
+					load_player()
+			
+			if (data["type"] == "opponent_left"):
+				ReactBridge.emit_to_react("opponent_left")
+				lobby_full = false
+				for child in get_tree().current_scene.get_node("map_container").get_children():
+					child.free()
+				for child in get_tree().current_scene.get_node("nin").get_children():
+					child.free()
+				Main.end_game()
+				for child in get_tree().current_scene.get_node("not_client_player").get_children():
+					child.queue_free()
+				client_player_ins.player_id = 1
+				player_list.clear()
+				player_list.push_back(1)
+			
+			if (data["type"] == "ready"):
+				ReactBridge.emit_to_react("game_ready")
+				if (client_player_ins.player_id == 1):
+					send_text(JSON.stringify({"type": "player_ping"}))
+					send_text(JSON.stringify({"type": "point_rec", "point": Main.point_rec}))
+					send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+					send_text(JSON.stringify({"type":"change_night", "night": Main.night_mode}))
+					send_text(JSON.stringify({"type":"change_mode", "mode": Main.game_mode}))
+					send_text(JSON.stringify(
+						{"type": "map_change",
+						"map": Main.map_load}
+					))
+					send_text(JSON.stringify(
+						{
+							"type": "player_skin_update",
+							"pal": client_player_ins.player_palette_id,
+							"skin_id": client_player_ins.player_skin_id
+						}
+					))
+				send_text(JSON.stringify({"type":"name","name":client_player_ins.username}))
+			
 			if (data["type"] == "player_ping"):
-				lobby_full = true
-				client_player_ins.player_id = 2
-				#player_list = data["list"]
-				load_player()
+				pass
+			
+			if (data["type"] == "name"):
+				not_client_player_ins.username = data["name"]
+				get_tree().current_scene.get_node("menu").update_player_info()
 			
 			if (data["type"] == "change_night"):
 				Main.night_mode = data["night"]
@@ -213,7 +267,10 @@ func _process(_delta: float) -> void:
 						data["type"] == "player_shoot"):
 					var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
 					if child.player_id == data["id"]:
+						if (data["type"] == "set_pos"):
+							child.update_player(data)
 						if (data["type"] == "player_update"):
+							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
 							child.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
 							child.interact_with_loot_not_client()
@@ -227,24 +284,12 @@ func _process(_delta: float) -> void:
 			#====================================
 			#from server
 			#====================================
-			if (data["type"] == "opponent_left"):
-				lobby_full = false
-				for child in get_tree().current_scene.get_node("map_container").get_children():
-					child.free()
-				for child in get_tree().current_scene.get_node("nin").get_children():
-					child.free()
-				Main.end_game()
-				for child in get_tree().current_scene.get_node("not_client_player").get_children():
-					child.queue_free()
-				client_player_ins.player_id = 1
-				player_list.clear()
-				player_list.push_back(1)
 		
-	elif (state == WebSocketPeer.STATE_CLOSING):
-		pass
+	#elif (state == WebSocketPeer.STATE_CLOSING):
+	#	pass
 		
 		
-	elif (state == WebSocketPeer.STATE_CLOSED):
-		var code = socket.get_close_code()
-		print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
-		set_process(false)
+	#elif (state == WebSocketPeer.STATE_CLOSED):
+	#	var code = socket.get_close_code()
+	#	print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
+	#	set_process(false)

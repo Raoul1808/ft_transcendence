@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+import logo from "./../assets/logo.png"
 
 function GameButton({ isLoggedIn }) {
     const navigate = useNavigate()
@@ -29,7 +30,7 @@ const Home = ({ isLoggedIn }) => {
     return (
         <div className="rounded-lg self-center flex-1 flex flex-col items-center justify-center">
             <img
-                src="./src/assets/logo.png"
+                src={logo}
                 alt="WizArena"
                 className="w-150 max-w-[90vw] h-auto [image-rendering:pixelated] mb-4"
             />

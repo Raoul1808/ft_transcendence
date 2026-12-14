@@ -196,4 +196,10 @@ vertical_alignment = 1
 wait_time = 4.0
 one_shot = true
 
+[node name="weapon_cooldown" type="Label" parent="CanvasLayer" unique_id=464083219]
+visible = false
+offset_right = 40.0
+offset_bottom = 23.0
+text = "10"
+
 [connection signal="timeout" from="CanvasLayer/Control2/healthbar/Timer" to="." method="_on_timer_timeout"]
