@@ -49,8 +49,14 @@ func send_text_string(text: String):
 	if (state == WebSocketPeer.STATE_OPEN):
 		socket.send_text(text)
 
-func send_chat_message():
-	pass
+func send_chat_message(mss:String):
+	var json_text = JSON.stringify({"type":"chat_message", "from": client_player_ins.username, "mss": mss})
+	var state = socket.get_ready_state()
+	if (state == WebSocketPeer.STATE_OPEN):
+		socket.send_text(json_text)
+
+func send_sys_chat_message(mss:String):
+	ReactBridge.emit_to_react("chat_recv", {"type":"chat_message", "from": "system", "mss": mss})
 
 func init_react_bridge():
 	ReactBridge.on_react_event.connect(_on_react_event)
@@ -63,6 +69,8 @@ func _on_react_event(event: String, data: Dictionary):
 	if (event == "user-info"):
 		client_player_ins.username = data["username"]
 		get_tree().current_scene.get_node("menu").update_player_info()
+	if (event == "chat_send"):
+		send_chat_message(data["mss"])
 	if (event == "network-info"):
 		websocket_url = data["websocket_url"]
 		room = data["room"]
@@ -147,6 +155,9 @@ func _process(_delta: float) -> void:
 				client_player_ins.player_id = 1
 				player_list.clear()
 				player_list.push_back(1)
+			
+			if (data["type"] == "chat_message"):
+				ReactBridge.emit_to_react("chat_recv", data)
 			
 			if (data["type"] == "ready"):
 				ReactBridge.emit_to_react("game_ready")
