@@ -29,25 +29,28 @@ function Controls({ username, wsUrl, room, onGameReady }) {
             unsubGameReady?.()
         }
     }, [on, username, wsUrl, room, emit, onGameReady])
+    return null
 }
 
 // need to listen for game-ready, match-end, opponent-left
 
 const GameFrame = ({ username, wsUrl, room, onGameReady }) => {
     return (
-        <GodotBridgeProvider appKey="">
-            <GodotFrame
-                className=" h-full w-3/4"
-                src={`/game-export/game.htm`}
-                title="game"
-            />
-            <Controls
-                username={username}
-                wsUrl={wsUrl}
-                room={room}
-                onGameReady={onGameReady}
-            />
-        </GodotBridgeProvider>
+        <div className="w-full lg:w-3/4 h-[60svh] sm:h-[68svh] lg:h-[calc(100svh-5rem)] bg-black shrink-0 [&>div]:h-full [&>div]:w-full [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:block [&_iframe]:border-0">
+            <GodotBridgeProvider appKey="">
+                <GodotFrame
+                    className="h-full w-full block"
+                    src={`/game-export/game.htm`}
+                    title="game"
+                />
+                <Controls
+                    username={username}
+                    wsUrl={wsUrl}
+                    room={room}
+                    onGameReady={onGameReady}
+                />
+            </GodotBridgeProvider>
+        </div>
     )
 }
 
@@ -118,17 +121,23 @@ const Game = () => {
     }, [])
 
     return (
-        <div className="flex w-full h-[92svh]">
-            {username && wsUrl && room && (
+        <div className="flex flex-col lg:flex-row w-full lg:h-[calc(100svh-5rem)]">
+            {username && wsUrl && room ? (
                 <GameFrame
                     username={username}
                     wsUrl={wsUrl}
                     room={room}
                     onGameReady={handleGameReady}
                 />
+            ) : (
+                <div className="w-full lg:w-3/4 h-[50svh] lg:h-[calc(100svh-5rem)] bg-black/80 flex items-center justify-center p-4 text-white">
+                    {room
+                        ? "Loading arena..."
+                        : "No room specified. Invite a friend from the Friends page to start!"}
+                </div>
             )}
 
-            <div className="flex flex-col h-1/1 w-1/4 bg-black/75 rounded border border-amber-300 text-white">
+            <div className="flex flex-col flex-1 min-h-80 lg:min-h-0 lg:h-[calc(100svh-5rem)] w-full lg:w-1/4 bg-black/75 border-t lg:border-t-0 lg:border-l border-amber-300 text-white">
                 <LobbyHeader
                     isWaitingForInvite={isWaitingForInvite}
                     isReady={isReady}
