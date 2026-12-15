@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useEffect } from "react"
 import { toast } from "react-toastify"
+import Wizard from "./../assets/Wizard.png"
 
 const Callback = ({ onLoginSuccess }) => {
     const navigate = useNavigate()
@@ -62,7 +63,20 @@ const Callback = ({ onLoginSuccess }) => {
         const _ = finalizeAuthentication()
     }, [])
 
-    return <div>Authenticating...</div>
+    return (
+        <div className="flex flex-col items-center justify-center flex-1 w-full px-4 py-10">
+            <div className="w-full max-w-sm p-6 sm:p-8 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex flex-col items-center gap-4 text-center">
+                <img
+                    src={Wizard}
+                    alt=""
+                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border border-amber-300 object-cover bg-black/40 animate-pulse"
+                />
+                <h1 className="text-2xl sm:text-3xl font-kiwi-soda text-amber-300">
+                    Authenticating with 42, please wait a moment.
+                </h1>
+            </div>
+        </div>
+    )
 }
 
 export default Callback
