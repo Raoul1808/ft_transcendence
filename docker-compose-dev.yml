@@ -50,8 +50,6 @@ services:
           initial_sync: true
           ignore:
             - target/
-        - action: rebuild
-          path: Cargo.toml
   frontend:
     build:
       context: frontend
@@ -104,7 +102,6 @@ networks:
 volumes:
   cargo-cache:
   target-cache:
-  node-cache:
   dev-db-data:
 
 secrets:
