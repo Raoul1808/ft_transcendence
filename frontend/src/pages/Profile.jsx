@@ -35,28 +35,38 @@ const Profile = () => {
         fetchProfile()
     }, [])
 
-    if (loading) return <div>Please wait...</div>
-    if (error) return <div>{error}</div>
+    if (loading)
+        return (
+            <div className="flex-1 flex items-center justify-center p-6 text-white">
+                Please wait...
+            </div>
+        )
+    if (error)
+        return (
+            <div className="flex-1 flex items-center justify-center p-6 text-white">
+                {error}
+            </div>
+        )
 
     return (
-        <div className="self-center mx-auto max-w-5xl w-1/1 h-[92svh] flex-[0_0_auto] bg-black/50">
-            <div className="h-full relative flex flex-col w-1/1">
-                <div className="ppBackground rounded-2xl relative h-62.5">
+        <div className="mx-auto max-w-5xl w-full flex-1 flex flex-col bg-black/50 pb-6">
+            <div className="flex-1 flex flex-col w-full">
+                <div className="rounded-b-2xl sm:rounded-2xl relative h-40 sm:h-56 md:h-64">
                     <img
-                        className="object-cover object-center overflow-hidden rounded-2xl h-full w-full [image-rendering:pixelated]"
+                        className="object-cover object-center overflow-hidden rounded-b-2xl sm:rounded-2xl h-full w-full [image-rendering:pixelated]"
                         src={ducking_wizard}
                         alt="background"
                     />
-                    <div className="bottom-2.5 grid justify-center absolute right-2.5 gap-2.5">
+                    <div className="bottom-2.5 right-2.5 absolute bg-black rounded-full">
                         <button
                             type="button"
                             onClick={() => {
                                 navigate("/Settings")
                             }}
-                            className="items-center text-white shadow-none inline-flex justify-center relative no-underline cursor-pointer h-8 pr-3 bg-wizard-purple border-amber-300 border rounded-full"
+                            className="items-center text-white inline-flex justify-center cursor-pointer px-3 py-1.5 bg-wizard-purple hover:bg-wizard-purple/90 border-amber-300 border rounded-full text-sm sm:text-base transition"
                         >
                             <img
-                                className="w-9 h-9 object-contain px-2"
+                                className="w-5 h-5 sm:w-6 sm:h-6 object-contain mr-1.5"
                                 src={setting_icon}
                                 alt=""
                             />
@@ -64,31 +74,33 @@ const Profile = () => {
                         </button>
                     </div>
                 </div>
-                <div className="ppMainInfo flex h-20 items-center p-[0_50px] relative">
-                    <div className="bg-wizard-purple border -mt-12 z-10 border-amber-300 self-start rounded-2xl shadow flex-none h-30 w-30 overflow-hidden transform-gpu">
+                <div className="flex items-end sm:items-center px-4 sm:px-8 md:px-12 pt-2 relative">
+                    <div className="bg-wizard-purple border -mt-14 sm:-mt-16 z-10 border-amber-300 self-start rounded-2xl shadow flex-none h-28 w-28 sm:h-32 sm:w-32 overflow-hidden transform-gpu">
                         <img
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover [image-rendering:pixelated]"
                             src={Wizard}
                             alt=""
                         />
                     </div>
-                    <div className="items-start flex flex-1 flex-col ml-5 min-w-0 shadow">
-                        <h1 className="object-contain items-center font-medium relative text-3xl m-[-5px_0_0] max-w-1/1 p-0">
+                    <div className="items-start flex flex-1 flex-col ml-3.5 sm:ml-5 min-w-0 pb-1 sm:py-2">
+                        <h1 className="font-medium text-3xl sm:text-4xl md:text-5xl text-white m-0 max-w-full truncate p-0">
                             {user.username}
                         </h1>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 px-4 flex-1 min-h-0">
-                    <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-4/5 relative flex flex-col transform-gpu">
-                        <h2 className="text-4xl my-3">Friends</h2>
-                        <div className="overflow-y-auto h-[initial] scrollbar-none rounded-lg p-2 bg-black/25 my-[10px_!important]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 px-3 sm:px-4 flex-1">
+                    <div className="bg-wizard-purple border border-amber-300 rounded-2xl shadow p-4 sm:p-5 flex flex-col min-h-64 max-h-96 md:max-h-128">
+                        <h2 className="text-2xl sm:text-3xl my-2">Friends</h2>
+                        <div className="overflow-y-auto flex-1 scrollbar-none rounded-lg p-2 bg-black/25 mt-2">
                             <FriendApiFetch compact={true} />
                         </div>
                     </div>
-                    <div className="bg-wizard-purple rounded-2xl shadow mt-3 p-[10px_20px] h-4/5 relative flex flex-col transform-gpu">
-                        <h2 className="text-4xl my-3">Match History</h2>
-                        <div className="overflow-y-auto h-[initial] scrollbar-none rounded-lg p-2 bg-black/25 my-[10px_!important]">
-                            uwu
+                    <div className="bg-wizard-purple border border-amber-300 rounded-2xl shadow p-4 sm:p-5 flex flex-col min-h-64 max-h-96 md:max-h-128">
+                        <h2 className="text-2xl sm:text-3xl my-2">
+                            Match history
+                        </h2>
+                        <div className="overflow-y-auto flex-1 scrollbar-none rounded-lg p-2 bg-black/25 mt-2">
+                            UwU
                         </div>
                     </div>
                 </div>
