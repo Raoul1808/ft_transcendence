@@ -34,7 +34,7 @@ pub async fn generate(
         return Err(crate::Error::TotpAlreadySetup);
     }
     let totp = totp_rs::Builder::new()
-        .with_algorithm(totp_rs::Algorithm::SHA256)
+        .with_algorithm(totp_rs::Algorithm::SHA1)
         // no need for .with_secret() since feature `gen_secret` is enabled
         .with_account_name(account.email.as_str())
         .with_issuer(Some("Wizarena"))
@@ -76,7 +76,7 @@ pub async fn validate(
 
     // TODO: REMOVE UNWRAP!!!!!!!!!
     let totp = Builder::new()
-        .with_algorithm(totp_rs::Algorithm::SHA256)
+        .with_algorithm(totp_rs::Algorithm::SHA1)
         .with_secret(totp_rs::Secret::try_from_base32(&secret).unwrap())
         .with_account_name(account.email.as_str())
         .with_issuer(Some("wizarena"))
