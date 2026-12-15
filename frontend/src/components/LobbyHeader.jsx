@@ -6,10 +6,10 @@ const LobbyHeader = ({
     onLeave,
 }) => {
     return (
-        <div className="p-2 bg-black border-b border-amber-300 flex items-center justify-between gap-2 text-sm">
+        <div className="p-2.5 bg-black border-b border-amber-300 flex flex-wrap items-center justify-between gap-2 text-sm text-left">
             {isWaitingForInvite ? (
-                <div className="flex flex-col leading-tight">
-                    <span>
+                <div className="flex flex-col leading-tight min-w-0">
+                    <span className="truncate">
                         Waiting for{" "}
                         <strong className="text-amber-300">
                             {invitedUser}
@@ -28,7 +28,7 @@ const LobbyHeader = ({
             <button
                 type="button"
                 onClick={onLeave}
-                className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded cursor-pointer transition shrink-0"
+                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition shrink-0 ml-auto"
             >
                 {isWaitingForInvite ? "Cancel Invite" : "Leave Game"}
             </button>

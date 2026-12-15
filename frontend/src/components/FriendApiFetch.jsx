@@ -103,24 +103,24 @@ const FriendApiFetch = ({ compact = false }) => {
 
     if (compact) {
         return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {items.map((item) => (
                     <div
                         key={item.id}
-                        className="flex items-center gap-3 p-2.5 bg-black/40 border border-amber-300 rounded-lg transition"
+                        className="flex items-center gap-2.5 p-2.5 bg-black/40 border border-amber-300 rounded-lg min-w-0 transition"
                     >
                         <img
                             src={Wizard}
                             alt=""
-                            className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple"
+                            className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple shrink-0"
                         />
-                        <p className="font-bold text-white truncate flex-1">
+                        <p className="font-bold text-white truncate flex-1 text-left min-w-0">
                             {item.username}
                         </p>
                         <button
                             type="button"
                             onClick={() => handleInviteFriend(item.username)}
-                            className="px-2.5 py-1 bg-black/40 border border-amber-300 hover:bg-black/60 text-white text-xs font-bold rounded cursor-pointer transition"
+                            className="px-3 py-1.5 bg-black/40 border border-amber-300 hover:bg-black/60 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition shrink-0"
                         >
                             Invite
                         </button>
@@ -131,10 +131,10 @@ const FriendApiFetch = ({ compact = false }) => {
     }
 
     return (
-        <div className="m-0.5 grid gap-2.5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] justify-self-center min-w-6/10">
+        <div className="w-full mt-3 grid gap-3 grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
             {items.map((item) => (
                 <div
-                    className="UserCard border border-amber-300 rounded-lg inline-block h-30 relative w-full overflow-hidden"
+                    className="border border-amber-300 rounded-lg h-32 relative w-full overflow-hidden"
                     key={item.id}
                 >
                     <img
@@ -146,28 +146,29 @@ const FriendApiFetch = ({ compact = false }) => {
                         <button
                             type="button"
                             onClick={() => handleInviteFriend(item.username)}
-                            className="px-2.5 py-0.5 bg-black/60 border border-amber-300 hover:bg-black/80 text-white text-xs font-bold rounded cursor-pointer transition"
+                            className="px-3 py-1 bg-black/70 border border-amber-300 hover:bg-black/90 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition"
                         >
                             Invite
                         </button>
                         <button
                             type="button"
                             onClick={() => handleRemoveFriend(item.username)}
-                            className="px-2 py-0.5 bg-red-600 hover:bg-red-800 text-white text-xs font-bold rounded cursor-pointer"
+                            className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition"
                         >
                             Remove
                         </button>
                     </div>
-                    <div className="flex flex-col h-1/1 justify-between pointer-events-none relative no-underline">
-                        <div className="grid grid-cols-[minmax(min-content,auto)_1fr]">
-                            <div className="items-center flex h-(--avatar-size)">
-                                <img src={Wizard} alt="" />
-                            </div>
+                    <div className="flex flex-col h-full justify-between pointer-events-none relative">
+                        <div className="flex items-center p-2">
+                            <img
+                                src={Wizard}
+                                alt=""
+                                className="w-12 h-12 rounded-lg object-cover border border-amber-300 bg-wizard-purple/80"
+                            />
                         </div>
-                        <div className="flex items-center justify-center h-(--avatar-size) bg-black/50">
-                            <div className="items-center flex flex-wrap font-bold justify-self-center self-center text-white">
-                                {" "}
-                                {item.username}{" "}
+                        <div className="flex items-center justify-center px-3 py-2 bg-black/60">
+                            <div className="font-bold text-white truncate max-w-full">
+                                {item.username}
                             </div>
                         </div>
                     </div>
