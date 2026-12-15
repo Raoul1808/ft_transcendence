@@ -300,7 +300,7 @@ const Auth = ({ onLoginSuccess }) => {
                     <h1 className="text-3xl sm:text-5xl text-center mb-5 sm:mb-6">
                         Two-Factor Authentication
                     </h1>
-                   <div className="flex flex-col items-center w-full max-w-sm gap-4 mb-5">
+                    <div className="flex flex-col items-center w-full max-w-sm gap-4 mb-5">
                         <p className="text-center text-sm sm:text-base text-gray-200">
                             Please enter the 2FA code from your App!
                         </p>
