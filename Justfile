@@ -1,4 +1,4 @@
-devcmd := "docker compose -f docker-compose-dev.yml"
+devcmd := "docker compose -f docker-compose-dev.yml -p ft_transcendence-dev"
 
 devbuild *services:
     {{ devcmd }} build {{ services }}
