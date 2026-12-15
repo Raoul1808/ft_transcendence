@@ -62,9 +62,11 @@ The website runs on Chrome, Chromium-based browsers and Firefox without any issu
 
 TODO: languages
 
-## GDPR compliance
+## Complete Notification System
 
-TODO: GDPR compliance
+Authors: jlegoube, authomas
+
+for all creation, update, and deletion actions.
 
 ## User management and authentication
 
