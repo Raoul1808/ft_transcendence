@@ -29,11 +29,17 @@ function GameButton({ isLoggedIn }) {
 const Home = ({ isLoggedIn }) => {
     return (
         <div className="w-full px-4 py-8 sm:py-12 self-center flex-1 flex flex-col items-center justify-center gap-3 sm:gap-4">
-            <img
-                src={logo}
-                alt="WizArena"
-                className="w-150 max-w-[90vw] h-auto [image-rendering:pixelated] mb-4"
-            />
+            <div className="relative flex items-center justify-center mb-4">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-6 inset-y-4 sm:inset-x-10 sm:inset-y-6 rounded-full bg-purple-400/25 blur-xl sm:blur-2xl"
+                />
+                <img
+                    src={logo}
+                    alt="WizArena"
+                    className="relative z-10 w-150 max-w-[90vw] h-auto [image-rendering:pixelated]"
+                />
+            </div>
             <p className="max-w-xl text-base sm:text-lg text-center">
                 A game about wizards shooting each other deep in the forest.
             </p>

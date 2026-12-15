@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useEffect } from "react"
 import { toast } from "react-toastify"
-import Wizard from "./../assets/Wizard.png"
+import logo_icon from "./../assets/logo_icon.png"
 
 const Callback = ({ onLoginSuccess }) => {
     const navigate = useNavigate()
@@ -67,7 +67,7 @@ const Callback = ({ onLoginSuccess }) => {
         <div className="flex flex-col items-center justify-center flex-1 w-full px-4 py-10">
             <div className="w-full max-w-sm p-6 sm:p-8 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex flex-col items-center gap-4 text-center">
                 <img
-                    src={Wizard}
+                    src={logo_icon}
                     alt=""
                     className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border border-amber-300 object-cover bg-black/40 animate-pulse"
                 />

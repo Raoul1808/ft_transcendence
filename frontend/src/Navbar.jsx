@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import NotificationBell from "./components/NotificationBell.jsx"
-import Wizard from "./assets/Wizard.png"
+import logo_icon from "./assets/logo_icon.png"
 
 const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navigate = useNavigate()
@@ -32,13 +32,16 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
                 <li className="shrink-0">
                     <Link
                         to="/"
-                        className="inline-flex items-center justify-center p-1 rounded-lg hover:bg-black/25 transition"
+                        className="relative inline-flex items-center justify-center p-1 rounded-lg hover:bg-black/25 transition"
                     >
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-1.5 rounded-full bg-purple-400/40 blur-md"
+                        />
                         <img
-                            //change the wizard for a real clear logo
-                            src={Wizard}
+                            src={logo_icon}
                             alt="Home"
-                            className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
+                            className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 object-contain [image-rendering:pixelated]"
                         />
                     </Link>
                 </li>
