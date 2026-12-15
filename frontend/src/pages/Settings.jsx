@@ -144,24 +144,24 @@ const Settings = () => {
     }
 
     return (
-        <div className="mx-auto max-w-3xl w-full flex-1 px-4 py-6 overflow-y-auto scrollbar-none">
-            <h1 className="text-5xl font-kiwi-soda text-white mb-6 text-center">
+        <div className="mx-auto max-w-3xl w-full flex-1 px-3 sm:px-4 py-4 sm:py-6 overflow-y-auto scrollbar-none">
+            <h1 className="text-3xl sm:text-5xl font-kiwi-soda text-white mb-5 sm:mb-6 text-center">
                 User Settings
             </h1>
 
-            <div className="space-y-6">
-                <div className="p-6 bg-wizard-purple rounded-xl border border-amber-300 shadow-lg">
-                    <h2 className="text-2xl font-kiwi-soda text-white mb-4">
+            <div className="space-y-5 sm:space-y-6">
+                <div className="p-4 sm:p-6 bg-wizard-purple rounded-xl border border-amber-300 shadow-lg">
+                    <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white mb-4">
                         Profile Appearance
                     </h2>
-                    <div className="flex flex-col items-center gap-2">
+                    <div className="flex flex-col items-center gap-2.5">
                         <img
                             src={Wizard}
                             alt=""
-                            className="w-24 h-24 rounded-xl border border-amber-300 object-cover bg-black/40"
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40"
                         />
                         <button
-                            className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300"
+                            className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                             type="button"
                             onClick={() => {
                                 toast.error("Coming soon")
@@ -170,14 +170,14 @@ const Settings = () => {
                             Change Avatar
                         </button>
                     </div>
-                    <div className="flex-1 w-full flex flex-col mt-2 items-center gap-2">
+                    <div className="w-full flex flex-col mt-4 items-center gap-2.5">
                         <img
                             src={ducking_wizard}
                             alt=""
-                            className="w-150 h-24 rounded-xl border border-amber-300 object-cover bg-black/40"
+                            className="w-full max-w-xl h-24 sm:h-32 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
                         />
                         <button
-                            className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300"
+                            className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                             type="button"
                             onClick={() => {
                                 toast.error("Coming soon")
@@ -190,13 +190,15 @@ const Settings = () => {
 
                 <form
                     onSubmit={handleUserChange}
-                    className="p-6 bg-wizard-purple border border-amber-300 rounded-lg shadow-lg flex flex-col gap-4"
+                    className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-4"
                 >
-                    <h2 className="text-2xl font-kiwi-soda text-white ">
+                    <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white ">
                         Account Info
                     </h2>
-                    <div className="flex flex-col gap-1">
-                        <div className="text-sm text-gray-200">Username</div>
+                    <div className="flex flex-col gap-2 text-left">
+                        <div className="text-sm text-gray-200 self-center">
+                            Username
+                        </div>
                         <input
                             type="text"
                             value={username}
@@ -204,7 +206,7 @@ const Settings = () => {
                                 setUsername(e.target.value)
                             }}
                             placeholder="New Username..."
-                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                         <input
                             type="password"
@@ -213,37 +215,39 @@ const Settings = () => {
                                 setPassword(e.target.value)
                             }}
                             placeholder="Current Password..."
-                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                     </div>
                     <button
                         type="submit"
-                        className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300"
+                        className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                     >
                         Save Info
                     </button>
                 </form>
 
-                <form className="p-6 bg-wizard-purple border border-amber-300 rounded-lg shadow-lg flex flex-col gap-4">
-                    <h2 className="text-2xl font-kiwi-soda text-white ">
+                <form className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-4">
+                    <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                         Security
                     </h2>
-                    <div className="flex flex-col gap-1">
-                        <div className="text-sm text-gray-200">Password</div>
+                    <div className="flex flex-col gap-2 text-left">
+                        <div className="text-sm text-gray-200 self-center">
+                            Password
+                        </div>
                         <input
                             type="password"
                             placeholder="Current password.."
-                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                         <input
                             type="password"
                             placeholder="New password.."
-                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                         <input
                             type="password"
                             placeholder="Confirm new password.."
-                            className="p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                     </div>
                     <button
@@ -251,20 +255,22 @@ const Settings = () => {
                         onClick={() => {
                             toast.error("Coming soon")
                         }}
-                        className="px-3 py-1 bg-black/40 border border-amber-300 text-white text-sm rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300"
+                        className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                     >
                         Save New Password
                     </button>
                 </form>
 
-                <div className="p-6 bg-wizard-purple border border-amber-300 rounded-lg shadow-lg fflex flex-col sm:flex-row justify-between items-center gap-4">
-                    <h2 className="text-2xl font-kiwi-soda text-white ">
+                <div className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-3">
+                    <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                         Link Account
                     </h2>
-                    <p>Connect your 42 account to sign-in more easily</p>
-                    <div className="flex items-center justify-between p-3 bg-black/40 border border-amber-300 rounded-xl">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg">
+                    <p className="text-sm sm:text-base">
+                        Connect your 42 account to sign-in more easily
+                    </p>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-black/40 border border-amber-300 rounded-xl">
+                        <div className="flex items-center gap-3 text-left">
+                            <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg shrink-0">
                                 <img
                                     src={fortytwologo}
                                     className="w-6 h-6"
@@ -285,14 +291,14 @@ const Settings = () => {
                             </div>
                         </div>
                         {isLinked ? (
-                            <span className="px-4 py-1.5 bg-green-500/20 border border-green-500 text-green-400 font-bold text-sm rounded-lg">
+                            <span className="px-4 py-2 bg-green-500/20 border border-green-500 text-green-400 font-bold text-sm rounded-lg text-center">
                                 Linked
                             </span>
                         ) : (
                             <button
                                 type="button"
                                 onClick={handleLink}
-                                className="px-4 py-1.5 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
+                                className="w-full sm:w-auto px-4 py-2 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
                             >
                                 Link 42 Account
                             </button>
@@ -300,15 +306,19 @@ const Settings = () => {
                     </div>
                 </div>
 
-                <div className="p-6 bg-wizard-purple border border-amber-300 rounded-lg shadow-lg fflex flex-col sm:flex-row justify-between items-center gap-4">
-                    <h2 className="text-2xl font-kiwi-soda text-white ">
+                <div className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-3">
+                    <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                         Two Factor Authentication
                     </h2>
-                    <p>Connect your 2FA app to sign-in more securely</p>
-                    <p>(Code asked only when logging in with a password)</p>
-                    <div className="flex items-center justify-between p-3 bg-black/40 border border-amber-300 rounded-xl">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg">
+                    <p className="text-sm sm:text-base">
+                        Connect your 2FA app to sign-in more securely
+                    </p>
+                    <p className="text-xs sm:text-sm text-gray-300">
+                        (Code asked only when logging in with a password)
+                    </p>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-black/40 border border-amber-300 rounded-xl">
+                        <div className="flex items-center gap-3 text-left">
+                            <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg shrink-0">
                                 <img
                                     src={totp_icon}
                                     className="w-8 h-8 [image-rendering:pixelated]"
@@ -332,7 +342,7 @@ const Settings = () => {
                             <button
                                 type="button"
                                 onClick={handleTotpRemove}
-                                className="px-5 py-2 bg-red-500 hover:bg-red-700 text-white font-bold rounded-lg cursor-pointer transition"
+                                className="w-full sm:w-auto px-4 py-2 bg-red-500 hover:bg-red-700 text-white font-bold text-sm rounded-lg cursor-pointer transition"
                             >
                                 Remove 2FA
                             </button>
@@ -340,7 +350,7 @@ const Settings = () => {
                             <button
                                 type="button"
                                 onClick={handleTotp}
-                                className="px-4 py-1.5 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
+                                className="w-full sm:w-auto px-4 py-2 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
                             >
                                 Add 2FA
                             </button>
@@ -348,7 +358,7 @@ const Settings = () => {
                     </div>
                 </div>
 
-                <div className="p-6 bg-black/60 border-2 border-red-500 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div className="p-4 sm:p-6 bg-black/60 border-2 border-red-500 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
                     <div>
                         <h2 className="text-xl font-kiwi-soda text-red-400">
                             Caution
@@ -362,7 +372,7 @@ const Settings = () => {
                         onClick={() => {
                             toast.error("coming soon....")
                         }}
-                        className="px-5 py-2 bg-red-500 hover:bg-red-700 text-white font-bold rounded-lg cursor-pointer transition"
+                        className="w-full sm:w-auto px-5 py-2.5 bg-red-500 hover:bg-red-700 text-white font-bold rounded-lg cursor-pointer transition shrink-0"
                     >
                         Delete account
                     </button>
