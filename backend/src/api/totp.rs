@@ -42,10 +42,11 @@ pub async fn generate(
 
     let url = totp.to_url()?;
 
-    cache::set(
+    cache::set_with_ttl(
         &state.redis,
         &format!("totp_setup_{}", user.id),
         &totp.secret().to_base32(),
+        180, // 3 minutes
     )
     .await;
 

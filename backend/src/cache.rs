@@ -47,7 +47,11 @@ pub async fn get(pool: &Pool, key: &str) -> Option<String> {
 }
 
 pub async fn set(pool: &Pool, key: &str, value: &str) {
-    let fut = pool.set::<(), _, _>(key, value, Some(Expiration::EX(30)), None, false);
+    set_with_ttl(pool, key, value, 30).await
+}
+
+pub async fn set_with_ttl(pool: &Pool, key: &str, value: &str, ttl: i64) {
+    let fut = pool.set::<(), _, _>(key, value, Some(Expiration::EX(ttl)), None, false);
     match tokio::time::timeout(Duration::from_millis(300), fut).await {
         Ok(Ok(())) => {}
         Ok(Err(e)) => tracing::warn!("redis set failed: {e}"),
