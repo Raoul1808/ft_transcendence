@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useRef, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import bellping from "./../assets/bellping.png"
@@ -8,6 +8,7 @@ const NotificationBell = () => {
     const [isOpen, setIsOpen] = useState(false)
     const [incomingFriendRequests, setIncomingFriendRequests] = useState([])
     const [gameInvites, setGameInvites] = useState([])
+    const containerRef = useRef(null)
     const navigate = useNavigate()
 
     const fetchAllNotifications = async () => {
@@ -35,6 +36,30 @@ const NotificationBell = () => {
         const interval = setInterval(fetchAllNotifications, 5000)
         return () => clearInterval(interval)
     }, [])
+
+    useEffect(() => {
+        if (!isOpen) return
+
+        const handleOutsideClick = (e) => {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(e.target)
+            ) {
+                setIsOpen(false)
+            }
+        }
+
+        const handleEscape = (e) => {
+            if (e.key === "Escape") setIsOpen(false)
+        }
+
+        document.addEventListener("mousedown", handleOutsideClick)
+        document.addEventListener("keydown", handleEscape)
+        return () => {
+            document.removeEventListener("mousedown", handleOutsideClick)
+            document.removeEventListener("keydown", handleEscape)
+        }
+    }, [isOpen])
 
     const handleAccept = async (username) => {
         try {
@@ -117,40 +142,32 @@ const NotificationBell = () => {
     const hasNotif = notifCount > 0
 
     return (
-        <div className="relative">
+        <div ref={containerRef} className="relative">
             <button
                 type="button"
                 onClick={() => {
                     setIsOpen(!isOpen)
                 }}
-                className="p-1 hover:scale-105 cursor-pointer transition"
+                className="inline-flex items-center justify-center p-2 hover:bg-black/25 rounded-lg cursor-pointer transition"
                 aria-label="Notification"
             >
-                {hasNotif ? (
-                    <img
-                        src={bellping}
-                        alt="Bell"
-                        className="w-8 h-8 object-contain [image-rendering:pixelated]"
-                    />
-                ) : (
-                    <img
-                        src={bellidle}
-                        alt="Bell"
-                        className="w-8 h-8 object-contain [image-rendering:pixelated]"
-                    />
-                )}
+                <img
+                    src={hasNotif ? bellping : bellidle}
+                    alt="Bell"
+                    className="w-6 h-6 sm:w-7 sm:h-7 object-contain [image-rendering:pixelated]"
+                />
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-wizard-purple border border-amber-300 rounded-lg shadow-lg z-50 p-4 text-white font-kiwi-soda">
-                    <div className="px-4 py-2 bg-black/40 border-b border-amber-300 rounded-lg text-white text-lg flex justify-between items-center">
+                <div className="fixed left-3 right-3 top-18 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-wizard-purple border border-amber-300 rounded-lg shadow-lg z-50 p-3 sm:p-4 text-white font-kiwi-soda text-left">
+                    <div className="px-3 py-2 bg-black/40 border-b border-amber-300 rounded-lg text-white text-base sm:text-lg flex justify-between items-center">
                         <span>Notifications</span>
-                        <span className="text-xs text-amber-300">
+                        <span className="text-xs text-amber-300 shrink-0">
                             {notifCount} pending
                         </span>
                     </div>
 
-                    <div className="max-h-80 overflow-y-auto divide-y divide-amber-300">
+                    <div className="max-h-[60svh] sm:max-h-80 overflow-y-auto divide-y divide-amber-300/50 mt-1">
                         {!hasNotif ? (
                             <div className="p-6 text-center text-gray-300 text-sm">
                                 No new notifications
@@ -166,20 +183,20 @@ const NotificationBell = () => {
                                             Game Invite
                                         </span>
 
-                                        <p className="text-white text-sm mb-2">
+                                        <p className="text-white text-sm mb-2 wrap-break-words">
                                             <span className="text-amber-300 font-bold">
                                                 {invite.from}
                                             </span>{" "}
                                             invited you to a match!
                                         </p>
 
-                                        <div className="flex gap-2 font-sans text-sm font-bold">
+                                        <div className="flex gap-2 font-grape-soda text-sm font-bold">
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     handleJoinGame(invite)
                                                 }
-                                                className="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
+                                                className="flex-1 py-2 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
                                             >
                                                 Join
                                             </button>
@@ -190,7 +207,7 @@ const NotificationBell = () => {
                                                         invite.from,
                                                     )
                                                 }
-                                                className="flex-1 py-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
+                                                className="flex-1 py-2 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
                                             >
                                                 Decline
                                             </button>
@@ -207,7 +224,7 @@ const NotificationBell = () => {
                                             Friend Request
                                         </span>
 
-                                        <p className="text-white text-sm mb-2">
+                                        <p className="text-white text-sm mb-2 wrap-break-word">
                                             <span className="text-amber-300 font-bold">
                                                 {request.username}
                                             </span>{" "}
@@ -222,7 +239,7 @@ const NotificationBell = () => {
                                                         request.username,
                                                     )
                                                 }
-                                                className="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
+                                                className="flex-1 py-2 bg-green-500 hover:bg-green-600 text-black rounded-md cursor-pointer transition"
                                             >
                                                 Accept
                                             </button>
@@ -233,7 +250,7 @@ const NotificationBell = () => {
                                                         request.username,
                                                     )
                                                 }
-                                                className="flex-1 py-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
+                                                className="flex-1 py-2 bg-red-500/80 hover:bg-red-500 text-white rounded-md cursor-pointer transition"
                                             >
                                                 Decline
                                             </button>
