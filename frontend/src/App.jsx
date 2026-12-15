@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
 import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+import StarryBackground from "./components/StarryBackground.jsx"
 import Navbar from "./Navbar.jsx"
 import Home from "./pages/Home.jsx"
 import Game from "./pages/Game.jsx"
@@ -71,6 +72,7 @@ function App() {
 
     return (
         <div className="flex flex-col border-box min-h-svh">
+            <StarryBackground />
             <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
             <main className="flex-1 flex flex-col min-w-0">
                 <RoutingTable
