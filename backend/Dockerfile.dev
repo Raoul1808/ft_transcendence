@@ -11,6 +11,8 @@ COPY --from=watchexec /usr/local/cargo/bin/watchexec /usr/local/cargo/bin/watche
 
 WORKDIR /app
 
+COPY . .
+
 EXPOSE 8080
 
 ENTRYPOINT ["watchexec", "-w", "src", "-w", "static", "-w", "migrations", "-r", "--", "cargo", "run"]
