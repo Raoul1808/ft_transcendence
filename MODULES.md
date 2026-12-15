@@ -14,7 +14,7 @@ Minor modules:
 - [Backend framework](#backend-framework)
 - [Support for additional browsers](#support-for-additional-browsers)
 - [Support for multiple languages](#support-for-multiple-languages)
-- [GDPR Compliance](#gdpr-compliance)
+- [Complete Notification System](#complete-notification-system)
 - [Game stats and history](#game-stats-and-history)
 - [Remote authentication](#remote-authentication)
 - [Two-Factor authentication](#two-factor-authentication)
