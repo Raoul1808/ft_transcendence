@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import NotificationBell from "./components/NotificationBell.jsx"
 import logo_icon from "./assets/logo_icon.png"
+import setting_icon_white from "./assets/setting_icon_white.png"
 
 const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navigate = useNavigate()
@@ -25,6 +26,9 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navButtonClass = `inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 bg-black/30 hover:bg-black/50 
     border border-amber-300 hover:border-amber-400 rounded-lg font-kiwi-soda text-sm sm:text-base 
     text-white hover:text-gray-300 transition cursor-pointer whitespace-nowrap`
+
+    const iconButtonClass = `inline-flex items-center justify-center p-2 bg-black/30 hover:bg-black/50 
+    border border-amber-300 hover:border-amber-400 rounded-lg transition cursor-pointer shrink-0`
 
     return (
         <nav className="bg-wizard-purple items-center border-b border-amber-300">
@@ -60,6 +64,18 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
 
                         <li className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
                             <NotificationBell />
+                            <Link
+                                to="/Settings"
+                                aria-label="Settings"
+                                title="Settings"
+                                className={iconButtonClass}
+                            >
+                                <img
+                                    src={setting_icon_white}
+                                    alt="Settings"
+                                    className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
+                                />
+                            </Link>
                             <button
                                 type="button"
                                 onClick={handleLogout}

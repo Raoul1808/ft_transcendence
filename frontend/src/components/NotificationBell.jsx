@@ -148,13 +148,13 @@ const NotificationBell = () => {
                 onClick={() => {
                     setIsOpen(!isOpen)
                 }}
-                className="inline-flex items-center justify-center p-2 hover:bg-black/25 rounded-lg cursor-pointer transition"
+                className="inline-flex items-center justify-center p-2 bg-black/30 hover:bg-black/50 border border-amber-300 hover:border-amber-400 rounded-lg cursor-pointer transition"
                 aria-label="Notification"
             >
                 <img
                     src={hasNotif ? bellping : bellidle}
                     alt="Bell"
-                    className="w-6 h-6 sm:w-7 sm:h-7 object-contain [image-rendering:pixelated]"
+                    className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
                 />
             </button>
 
