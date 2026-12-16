@@ -12,6 +12,11 @@ extends CharacterBody2D
 var player_skin_id : int = 0
 var player_palette_id : int = 0
 
+var lvl = 0
+var state: Dictionary = {
+	"kill": 0
+}
+
 #=======================================================================
 #weapon loot
 #=======================================================================
