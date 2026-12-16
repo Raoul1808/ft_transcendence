@@ -50,10 +50,10 @@ func send_text_string(text: String):
 		socket.send_text(text)
 
 func send_chat_message(mss:String):
-	var json_text = JSON.stringify({"type":"chat_message", "from": client_player_ins.username, "mss": mss})
+	var json_text: String = JSON.stringify({"type":"chat_message", "from": client_player_ins.username, "mss": mss})
 	var state = socket.get_ready_state()
 	if (state == WebSocketPeer.STATE_OPEN):
-		socket.send_text(json_text)
+		socket.send(json_text.to_utf8_buffer())
 
 func send_sys_chat_message(mss:String):
 	ReactBridge.emit_to_react("chat_recv", {"type":"chat_message", "from": "system", "mss": mss})
