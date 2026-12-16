@@ -155,6 +155,7 @@ func _process(_delta: float) -> void:
 				player_list.push_back(1)
 			
 			if (data["type"] == "chat_message"):
+				print("recv message")
 				ReactBridge.emit_to_react("chat_recv", data)
 			
 			if (data["type"] == "ready"):
