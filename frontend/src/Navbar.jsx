@@ -23,11 +23,11 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
         navigate("/Auth")
     }
 
-    const navButtonClass = `inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 bg-black/30 hover:bg-black/50 
-    border border-amber-300 hover:border-amber-400 rounded-lg font-kiwi-soda text-sm sm:text-base 
+    const navButtonClass = `inline-flex items-center justify-center px-2.5 py-1.5 sm:px-4 sm:py-2 bg-black/30 hover:bg-black/50 
+    border border-amber-300 hover:border-amber-400 rounded-lg font-kiwi-soda text-xs sm:text-base 
     text-white hover:text-gray-300 transition cursor-pointer whitespace-nowrap`
 
-    const iconButtonClass = `inline-flex items-center justify-center p-2 bg-black/30 hover:bg-black/50 
+   const iconButtonClass = `inline-flex items-center justify-center p-1.5 sm:p-2 bg-black/30 hover:bg-black/50 
     border border-amber-300 hover:border-amber-400 rounded-lg transition cursor-pointer shrink-0`
 
     return (
