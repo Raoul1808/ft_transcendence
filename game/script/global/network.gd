@@ -44,6 +44,20 @@ func send_text(text: String):
 	if (state == WebSocketPeer.STATE_OPEN):
 		socket.send(text.to_utf8_buffer())
 
+func send_text_string(text: String):
+	var state = socket.get_ready_state()
+	if (state == WebSocketPeer.STATE_OPEN):
+		socket.send_text(text)
+
+func send_chat_message(mss:String):
+	var json_text = JSON.stringify({"type":"chat_message", "from": client_player_ins.username, "mss": mss})
+	var state = socket.get_ready_state()
+	if (state == WebSocketPeer.STATE_OPEN):
+		socket.send_text(json_text)
+
+func send_sys_chat_message(mss:String):
+	ReactBridge.emit_to_react("chat_recv", {"type":"chat_message", "from": "system", "mss": mss})
+
 func init_react_bridge():
 	ReactBridge.on_react_event.connect(_on_react_event)
 	ReactBridge.emit_to_react("ready", {})
@@ -55,6 +69,8 @@ func _on_react_event(event: String, data: Dictionary):
 	if (event == "user-info"):
 		client_player_ins.username = data["username"]
 		get_tree().current_scene.get_node("menu").update_player_info()
+	if (event == "chat_send"):
+		send_chat_message(data["mss"])
 	if (event == "network-info"):
 		websocket_url = data["websocket_url"]
 		room = data["room"]
@@ -116,12 +132,10 @@ func _process(_delta: float) -> void:
 					#player_ins.client_player = false
 					#player_ins.player_id = 2
 					##player_ins_list.push_back(player_ins)
-					lobby_full = true
 					client_player_ins.player_id = 1
 					player_list.push_back(2)
 					load_player()
 				elif (data["slot"] == 1):
-					lobby_full = true
 					client_player_ins.player_id = 2
 					#player_list = data["list"]
 					load_player()
@@ -140,7 +154,11 @@ func _process(_delta: float) -> void:
 				player_list.clear()
 				player_list.push_back(1)
 			
+			if (data["type"] == "chat_message"):
+				ReactBridge.emit_to_react("chat_recv", data)
+			
 			if (data["type"] == "ready"):
+				lobby_full = true
 				ReactBridge.emit_to_react("game_ready")
 				if (client_player_ins.player_id == 1):
 					send_text(JSON.stringify({"type": "player_ping"}))
@@ -265,19 +283,18 @@ func _process(_delta: float) -> void:
 						data["type"] == "player_equip_weapon" ||
 						data["type"] == "player_drop_weapon" ||
 						data["type"] == "player_shoot"):
-					var child = get_tree().current_scene.get_node("not_client_player").get_node("player")
-					if child.player_id == data["id"]:
+					if not_client_player_ins.player_id == data["id"]:
 						if (data["type"] == "set_pos"):
-							child.update_player(data)
+							not_client_player_ins.update_player(data)
 						if (data["type"] == "player_update"):
-							child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
-							child.update_player(data)
+							#child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
+							not_client_player_ins.update_player(data)
 						elif (data["type"] == "player_equip_weapon"):
-							child.interact_with_loot_not_client()
+							not_client_player_ins.interact_with_loot_not_client()
 						elif (data["type"] == "player_drop_weapon"):
-							child.drop_weapon()
+							not_client_player_ins.drop_weapon()
 						elif (data["type"] == "player_shoot"):
-							child.shoot_particule_network(data)
+							not_client_player_ins.shoot_particule_network(data)
 			if (data["type"] == "player_get_hit"):
 				client_player_ins.get_hit(data["dmg"], false)
 			

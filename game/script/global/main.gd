@@ -35,6 +35,7 @@ func change_night(b: bool, night: bool):
 func _ready() -> void:
 	timer = get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("timer").get_node("Timer")
 	timer_label = get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("timer")
+	Engine.max_fps = 60
 
 func end_game():
 	game_state = "lobby"
@@ -66,7 +67,15 @@ func end_round(point: int, b: bool):
 	for child in get_tree().current_scene.get_node("nin").get_children():
 		child.free()
 	if (p1_point == point_rec || p2_point == point_rec):
-		ReactBridge.emit_to_react("end_match", {"p1_name": Network.client_player_ins.username,"p1": p1_point, "p2_name": Network.not_client_player_ins.username, "p2": p2_point})
+		var A:float
+		var B:float
+		if (Network.client_player_ins.player_id == 1):
+			A = p1_point
+			B = p2_point
+		else:
+			B = p1_point
+			A = p2_point
+		Network.send_text_string(JSON.stringify({"type":"result", "score":[A,B]}))
 		end_game()
 	else:
 		start_round()

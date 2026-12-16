@@ -2,6 +2,9 @@ extends Control
 
 var player_skin_id : int = 0;
 var player_palette_id : int = 0;
+var player_kill : int = 0;
+var not_player_kill : int = 0;
+
 
 func update_player_info():
 	$CanvasLayer/client_info/player_name.text = Network.client_player_ins.username
@@ -71,6 +74,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
+	
 	if (Network.lobby_full == true):
 		#$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
@@ -113,6 +117,33 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/game_leader/point_selector/pprev/AnimatedSprite2D.pause()
 	if ($CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.pause()
+		
+	
+	if (player_kill >= 10 && player_kill < 50):
+		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(32.0, 32.0));
+	elif (player_kill >= 50 && player_kill < 100):
+		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 32.0), Vector2(32.0, 32.0));
+	elif (player_kill >= 100 && player_kill < 250):
+		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 64.0), Vector2(32.0, 32.0));
+	elif (player_kill >= 250):
+		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 96.0), Vector2(32.0, 32.0));
+	else:
+		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(1.0, 1.0));
+	
+	if (not_player_kill >= 10 && not_player_kill < 50):
+		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(32.0, 32.0));
+	elif (not_player_kill >= 50 && not_player_kill < 100):
+		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 32.0), Vector2(32.0, 32.0));
+	elif (not_player_kill >= 100 && not_player_kill < 250):
+		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 64.0), Vector2(32.0, 32.0));
+	elif (not_player_kill >= 250):
+		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 96.0), Vector2(32.0, 32.0));
+	else:
+		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(1.0, 1.0));
+	
+	if Input.is_action_just_pressed("look"):
+		not_player_kill += 6
+		print(player_kill)
 
 func _on_start_pressed() -> void:
 	Main.start_game(true)
@@ -474,3 +505,23 @@ func _on_nin_pressed() -> void:
 			Network.not_client_player_ins.nin_left = 3
 		$CanvasLayer/game_leader/nin.text = "battle-gnom: on"
 	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+
+
+func _on_badge_mouse_entered() -> void:
+	$CanvasLayer/client_info/badge/nb_kill.text = str(player_kill)
+	if (player_kill >= 10):
+		$CanvasLayer/client_info/badge/nb_kill.show()
+	
+
+func _on_badge_mouse_exited() -> void:
+	$CanvasLayer/client_info/badge/nb_kill.hide()
+
+
+func _on_badge_2_mouse_entered() -> void:
+	$CanvasLayer/not_client_info/badge2/not_nb_kill.text = str(not_player_kill)
+	if (not_player_kill >= 10):
+		$CanvasLayer/not_client_info/badge2/not_nb_kill.show()
+
+
+func _on_badge_2_mouse_exited() -> void:
+	$CanvasLayer/not_client_info/badge2/not_nb_kill.hide()

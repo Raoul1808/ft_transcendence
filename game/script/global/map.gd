@@ -72,19 +72,27 @@ func interact_map(pos: Vector2, sender : Node2D, b: bool):
 
 
 func autumn_mode():
-	for _Name in DirAccess.get_files_at("res://assets/shader/shadermap/"):
-		var shader : ShaderMaterial = load("res://assets/shader/shadermap/" + _Name)
-		var palette_name : String = shader.get_shader_parameter("original_palettes").resource_path
-		palette_name = palette_name.erase(palette_name.length() - 4, palette_name.length())
-		shader.set_shader_parameter("new_palettes", load(palette_name + "_red.png"))
+	var saderlist = ["res://assets/shader/shadermap/horizontal_door.tres", 
+			"res://assets/shader/shadermap/down_door.tres",
+			"res://assets/shader/shadermap/l_door.tres",
+			"res://assets/shader/shadermap/up_door.tres",
+			"res://assets/shader/shadermap/r_door.tres",
+			"res://assets/shader/shadermap/vertical_door.tres",]
+	for shader_name in saderlist:
+		var shader = load(shader_name)
+		if (shader != null):
+			shader.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_bush_red.png"))
+	for cell in $Wall.get_used_cells():
+		if ($Wall.get_cell_tile_data(cell).material != null):
+			$Wall.get_cell_tile_data(cell).material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_bush_red.png"))
 	for cell in $Wall/plant.get_used_cells():
 		if ($Wall/plant.get_cell_tile_data(cell).material != null):
 			$Wall/plant.get_cell_tile_data(cell).material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_plant_red.png"))
 	$Wall/plant.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_plant_red.png"))
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass_red.png"))
+	$Wall/plant/ground1/ground0.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_gravel.png"))
 
 func dark_mode():
-	print($Wall/plant/ground1.material.shader)
 	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_swap.tres")
 	$Wall/plant/ground1.material.set_shader_parameter("original_palettes", load("res://assets/palette/map/palette_grass.png"))
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
