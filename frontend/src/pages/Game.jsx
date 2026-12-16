@@ -172,7 +172,7 @@ const Game = () => {
     const handleSendMessage = useCallback(
         (text) => {
             const msg = {
-                id: `${Date.now()}`,
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
                 user: username,
                 text,
             }
@@ -186,17 +186,29 @@ const Game = () => {
     const handleIncomingMessage = useCallback((payload) => {
         if (!payload) return
 
+        let parsed = payload
+        if (typeof payload === "string") {
+            try {
+                parsed = JSON.parse(payload)
+            } catch {
+                parsed = { from: "Opponent", mss: payload }
+            }
+        }
+
+        const text = parsed.mss ?? ""
+        if (!text) return
+
         setMessages((prev) =>
             appendToBuffer(prev, {
-                id: `${Date.now()}`,
-                user: payload.from,
-                text: payload.mss,
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                user: parsed.from ?? "Opponent",
+                text,
             }),
         )
     }, [])
 
     const clearOutgoingMessage = useCallback(() => {
-        setToSendMessage(null)
+        setToSendMessage("")
     }, [])
 
     return (
