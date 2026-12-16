@@ -27,7 +27,7 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     border border-amber-300 hover:border-amber-400 rounded-lg font-kiwi-soda text-xs sm:text-base 
     text-white hover:text-gray-300 transition cursor-pointer whitespace-nowrap`
 
-   const iconButtonClass = `inline-flex items-center justify-center p-1.5 sm:p-2 bg-black/30 hover:bg-black/50 
+    const iconButtonClass = `inline-flex items-center justify-center p-1.5 sm:p-2 bg-black/30 hover:bg-black/50 
     border border-amber-300 hover:border-amber-400 rounded-lg transition cursor-pointer shrink-0`
 
     return (
