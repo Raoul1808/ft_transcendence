@@ -3,9 +3,9 @@ import { useState, useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
 import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+import StarryBackground from "./components/StarryBackground.jsx"
 import Navbar from "./Navbar.jsx"
 import Home from "./pages/Home.jsx"
-import Test from "./pages/Test.jsx"
 import Game from "./pages/Game.jsx"
 import Friends from "./pages/Friends.jsx"
 import Profile from "./pages/Profile.jsx"
@@ -23,7 +23,6 @@ const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
                 path="/"
                 element={<Home isLoggedIn={isLoggedIn} />}
             ></Route>
-            <Route exact path="/test" element={<Test />}></Route>
             <Route exact path="/Game" element={<Game />}></Route>
             <Route exact path="/Friends" element={<Friends />}></Route>
             <Route exact path="/Profile" element={<Profile />}></Route>
@@ -72,19 +71,22 @@ function App() {
     }, [])
 
     return (
-        <div className="flex flex-col border-box min-h-svh h-svh">
+        <div className="flex flex-col border-box min-h-svh">
+            <StarryBackground />
             <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
-            <RoutingTable
-                isLoggedIn={isLoggedIn}
-                setIsLoggedIn={setIsLoggedIn}
-            />
+            <main className="flex-1 flex flex-col min-w-0">
+                <RoutingTable
+                    isLoggedIn={isLoggedIn}
+                    setIsLoggedIn={setIsLoggedIn}
+                />
+            </main>
             <ToastContainer
                 position="bottom-right"
                 autoClose={3000}
                 hideProgressBar={false}
                 closeOnClick
                 pauseOnHover
-                toastClassName="!bg-wizard-purple !text-white border border-amber-300 rounded-lg shadow-lg !font-kiwi-soda"
+                toastClassName="!bg-wizard-purple !text-white border border-amber-300 rounded-lg shadow-lg !font-kiwi-soda max-w-[calc(100vw-2rem)]"
             />
         </div>
     )

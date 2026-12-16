@@ -95,16 +95,19 @@ const Friends = () => {
     }
 
     return (
-        <div className="mx-auto max-w-5xl w-full flex-1 px-4 py-6 flex flex-col gap-6 overflow-y-auto">
-            <h1 className="text-5xl font-kiwi-soda text-white text-center">
+        <div className="mx-auto max-w-5xl w-full flex-1 px-3 sm:px-4 py-4 sm:py-6 flex flex-col gap-5 sm:gap-6">
+            <h1 className="text-3xl sm:text-5xl font-kiwi-soda text-white text-center">
                 Friends
             </h1>
 
-            <div className="p-5 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex flex-col justify-between gap-3">
-                <h2 className="text-2xl font-kiwi-soda text-amber-300">
+            <div className="p-4 sm:p-5 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex flex-col gap-3">
+                <h2 className="text-xl sm:text-2xl font-kiwi-soda text-amber-300">
                     Add a Friend
                 </h2>
-                <form onSubmit={handleSendRequest} className="flex gap-2">
+                <form
+                    onSubmit={handleSendRequest}
+                    className="flex flex-col sm:flex-row gap-2.5"
+                >
                     <input
                         type="text"
                         placeholder="Enter a username..."
@@ -112,22 +115,22 @@ const Friends = () => {
                             setTargetUser(e.target.value)
                         }}
                         value={targetUser}
-                        className="flex-1 p-2 text-lg bg-black/40 border border-amber-300 rounded-lg text-white focus:outline-none"
+                        className="flex-1 min-w-0 p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white focus:outline-none"
                     />
                     <button
                         type="submit"
-                        className="px-5 py-2 bg-black/40 border border-amber-300 text-white font-bold rounded-lg cursor-pointer hover:bg-black/60 transition"
+                        className="w-full sm:w-auto px-6 py-2.5 bg-black/40 border border-amber-300 text-white font-bold rounded-lg cursor-pointer hover:bg-black/60 transition"
                     >
                         Add
                     </button>
                 </form>
             </div>
 
-            <div className="p-5 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex flex-col gap-2 max-h-48">
-                <h2 className="text-2xl font-kiwi-soda text-amber-300">
+            <div className="p-4 sm:p-5 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex flex-col gap-2.5 max-h-56">
+                <h2 className="text-xl sm:text-2xl font-kiwi-soda text-amber-300">
                     Sent Requests: ({sentRequests.length})
                 </h2>
-                <div className="overflow-y-auto flex-1">
+                <div className="overflow-y-auto flex-1 space-y-2">
                     {sentRequests.length === 0 ? (
                         <p className="text-sm text-gray-300">
                             No pending sent requests.
@@ -136,9 +139,9 @@ const Friends = () => {
                         sentRequests.map((request) => (
                             <div
                                 key={request.id}
-                                className="flex items-center justify-between p-2 bg-black/40 border border-amber-300/40 rounded-lg"
+                                className="flex items-center justify-between gap-2 p-2.5 bg-black/40 border border-amber-300/40 rounded-lg"
                             >
-                                <span className="font-bold text-white">
+                                <span className="font-bold text-white truncate min-w-0">
                                     {request.username}
                                 </span>
                                 <button
@@ -146,7 +149,7 @@ const Friends = () => {
                                     onClick={() =>
                                         handleCancel(request.username)
                                     }
-                                    className="px-3 py-1 bg-red-500/80 hover:bg-red-500 text-white text-sm font-bold rounded cursor-pointer transition"
+                                    className="px-3.5 py-1.5 bg-red-500/80 hover:bg-red-500 text-white text-sm font-bold rounded cursor-pointer transition shrink-0"
                                 >
                                     Cancel
                                 </button>
@@ -156,8 +159,11 @@ const Friends = () => {
                 </div>
             </div>
 
-            <div className="p-5 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex-1">
-                <h2 className="text-2xl"> Friends List </h2>
+            <div className="p-4 sm:p-5 bg-wizard-purple border-2 border-amber-300 rounded-2xl shadow-lg flex-1">
+                <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
+                    {" "}
+                    Friends List{" "}
+                </h2>
                 <FriendApiFetch key={refreshKey} />
             </div>
         </div>

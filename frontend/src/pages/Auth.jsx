@@ -169,13 +169,13 @@ const Auth = ({ onLoginSuccess }) => {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center flex-1">
+        <div className="flex flex-col items-center justify-center flex-1 w-full px-4 py-8 sm:py-10">
             {!needTotp ? (
                 <>
-                    <h1 className="text-5xl mb-6">
+                    <h1 className="text-4xl sm:text-5xl text-center mb-5 sm:mb-6">
                         {isSignUp ? "Sign Up" : "Sign In"}
                     </h1>
-                    <div className="text-center mb-3 min-h-6">
+                    <div className="w-full max-w-sm text-center mb-3 min-h-6 text-sm sm:text-base">
                         {submitted && <div>Success!</div>}
                         {error && <div>{error}</div>}
                         {usernameTooShort && (
@@ -200,11 +200,11 @@ const Auth = ({ onLoginSuccess }) => {
                     </div>
                     <form
                         onSubmit={handleSubmit}
-                        className="flex flex-col w-80 gap-3"
+                        className="flex flex-col w-full max-w-sm gap-3"
                     >
                         {isSignUp && (
                             <input
-                                className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
+                                className="px-3.5 py-2.5 text-base sm:text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
                                 type="email"
                                 id="email"
                                 name="email"
@@ -219,7 +219,7 @@ const Auth = ({ onLoginSuccess }) => {
                             />
                         )}
                         <input
-                            className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
+                            className="px-3.5 py-2.5 text-base sm:text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
                             type="text"
                             id="name"
                             name="name"
@@ -236,7 +236,7 @@ const Auth = ({ onLoginSuccess }) => {
                             value={name}
                         />
                         <input
-                            className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
+                            className="px-3.5 py-2.5 text-base sm:text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
                             type="password"
                             placeholder="Password"
                             id="password"
@@ -253,7 +253,7 @@ const Auth = ({ onLoginSuccess }) => {
                         />
                         {isSignUp && (
                             <input
-                                className="p-2 text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
+                                className="px-3.5 py-2.5 text-base sm:text-xl bg-wizard-purple border-amber-300 border rounded-md text-white"
                                 type="password"
                                 name="password"
                                 required
@@ -268,7 +268,7 @@ const Auth = ({ onLoginSuccess }) => {
                         )}
                         <button
                             type="submit"
-                            className="mt-2 bg-wizard-purple border border-amber-300 rounded-lg text-white py-3 text-2xl cursor-pointer hover:bg-wizard-purple/80"
+                            className="mt-2 bg-wizard-purple border border-amber-300 rounded-lg text-white py-3 px-4 text-xl sm:text-2xl cursor-pointer hover:bg-wizard-purple/80 transition"
                         >
                             {isSignUp ? "Create Account" : "Sign In"}
                         </button>
@@ -276,13 +276,13 @@ const Auth = ({ onLoginSuccess }) => {
                     <button
                         type="button"
                         onClick={handleToggleMode}
-                        className="mt-4 text-amber-300 underline cursor-pointer hover:text-amber-200"
+                        className="mt-4 py-1.5 px-2 text-sm sm:text-base text-amber-300 underline cursor-pointer hover:text-amber-200 transition"
                     >
                         {isSignUp
                             ? "Already have an account? Switch to Sign In"
                             : "Don't have an account? Switch to Sign Up"}
                     </button>
-                    <div className="flex items-center w-80 my-6 gap-3">
+                    <div className="flex items-center w-full max-w-sm my-5 sm:my-6 gap-3">
                         <div className="flex-1 h-px bg-gray-500"></div>
                         <span className="text-gray-400 text-sm">OR</span>
                         <div className="flex-1 h-px bg-gray-500"></div>
@@ -290,25 +290,27 @@ const Auth = ({ onLoginSuccess }) => {
                     <button
                         type="button"
                         onClick={handle42Login}
-                        className="w-80 py-3 px-4 bg-black text-white border-amber-300 border font-bold rounded-lg text-lg cursor-pointer hover:bg-gray-600 transition"
+                        className="w-full max-w-sm py-3 px-4 bg-black text-white border-amber-300 border font-bold rounded-lg text-base sm:text-lg cursor-pointer hover:bg-gray-800 transition"
                     >
                         Continue with 42
-                    </button>{" "}
+                    </button>
                 </>
             ) : (
                 <>
-                    <h1 className="text-5xl mb-6">Two-Factor Authentication</h1>
-                    <div className="flex flex-col items-center w-80 gap-4 mb-5">
-                        <p className="text-center text-sm text-gray-200">
+                    <h1 className="text-3xl sm:text-5xl text-center mb-5 sm:mb-6">
+                        Two-Factor Authentication
+                    </h1>
+                    <div className="flex flex-col items-center w-full max-w-sm gap-4 mb-5">
+                        <p className="text-center text-sm sm:text-base text-gray-200">
                             Please enter the 2FA code from your App!
                         </p>
                     </div>
                     <form
                         onSubmit={handleTotp}
-                        className="flex flex-col w-80 gap-3"
+                        className="flex flex-col w-full max-w-sm gap-3"
                     >
                         <input
-                            className="p-2 text-xl text-center tracking-widest bg-wizard-purple border-amber-300 border rounded-md text-white"
+                            className="px-3.5 py-2.5 text-xl sm:text-2xl text-center tracking-widest bg-wizard-purple border-amber-300 border rounded-md text-white"
                             type="text"
                             id="code"
                             name="code"
@@ -324,7 +326,7 @@ const Auth = ({ onLoginSuccess }) => {
 
                         <button
                             type="submit"
-                            className="mt-2 bg-wizard-purple border border-amber-300 rounded-lg text-white py-3 text-2xl cursor-pointer hover:bg-wizard-purple/80"
+                            className="mt-2 bg-wizard-purple border border-amber-300 rounded-lg text-white py-3 px-4 text-xl sm:text-2xl cursor-pointer hover:bg-wizard-purple/80 transition"
                         >
                             Verify Code
                         </button>

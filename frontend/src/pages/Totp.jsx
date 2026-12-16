@@ -43,22 +43,35 @@ const Totp = () => {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center flex-1">
-            <h1 className="text-5xl mb-6">Two-Factor Authentication</h1>
+        <div className="flex flex-col items-center justify-center flex-1 w-full px-4 py-8 sm:py-10">
+            <h1 className="text-3xl sm:text-5xl text-center mb-5 sm:mb-6">
+                Two-Factor Authentication
+            </h1>
 
-            <div className="flex flex-col items-center w-80 gap-4 mb-5">
-                <p className="text-center text-sm text-gray-200">
+            <div className="flex flex-col items-center w-full max-w-sm gap-4 mb-5">
+                <p className="text-center text-sm sm:text-base text-gray-200">
                     Scan this QR code with your phone's authenticator app
                 </p>
 
-                <div className="w-48 h-48 p-2 bg-wizard-purple border border-amber-300 rounded-md flex items-center justify-center">
-                    <QRCode value={qrCodeUrl} />
+                <div className="w-48 h-48 sm:w-52 sm:h-52 p-3 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex items-center justify-center">
+                    {qrCodeUrl ? (
+                        <div className="bg-white p-2 rounded-lg">
+                            <QRCode value={qrCodeUrl} size={152} />
+                        </div>
+                    ) : (
+                        <span className="text-xs sm:text-sm text-gray-300 text-center">
+                            Missing 2FA setup link
+                        </span>
+                    )}
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="flex flex-col w-80 gap-3">
+            <form
+                onSubmit={handleSubmit}
+                className="flex flex-col w-full max-w-sm gap-3"
+            >
                 <input
-                    className="p-2 text-xl text-center tracking-widest bg-wizard-purple border-amber-300 border rounded-md text-white"
+                    className="px-3.5 py-2.5 text-xl sm:text-2xl text-center tracking-widest bg-wizard-purple border-amber-300 border rounded-md text-white"
                     type="text"
                     id="code"
                     name="code"
@@ -74,7 +87,7 @@ const Totp = () => {
 
                 <button
                     type="submit"
-                    className="mt-2 bg-wizard-purple border border-amber-300 rounded-lg text-white py-3 text-2xl cursor-pointer hover:bg-wizard-purple/80"
+                    className="mt-2 bg-wizard-purple border border-amber-300 rounded-lg text-white py-3 px-4 text-xl sm:text-2xl cursor-pointer hover:bg-wizard-purple/80 transition"
                 >
                     Verify Code
                 </button>
@@ -83,7 +96,7 @@ const Totp = () => {
             <button
                 type="button"
                 onClick={() => navigate("/Settings")}
-                className="mt-4 text-amber-300 underline cursor-pointer hover:text-amber-200"
+                className="mt-4 py-1.5 px-3 text-sm sm:text-base text-amber-300 underline cursor-pointer hover:text-amber-200 transition"
             >
                 Back to Settings
             </button>
