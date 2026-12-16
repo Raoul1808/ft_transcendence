@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://c3h8t70dj4qyi" path="res://assets/palette/UI/palette_button_3.png" id="9_ryan0"]
 [ext_resource type="Texture2D" uid="uid://b1jhhmd85otsd" path="res://assets/img/arrow_button.png" id="9_tp5ri"]
 [ext_resource type="Texture2D" uid="uid://dx3n1ryli4s2g" path="res://assets/img/killer_badge.png" id="15_3ksf5"]
+[ext_resource type="Texture2D" uid="uid://ds3cx4hkrojr4" path="res://assets/img/lock.png" id="15_5ywbg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3j6gw"]
 shader = ExtResource("2_3j6gw")
@@ -593,6 +594,33 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("AtlasTexture_txlge")
 
+[node name="lock" type="TextureRect" parent="CanvasLayer/client_info/TextureRect" unique_id=1314785148]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("15_5ywbg")
+
+[node name="Label" type="Label" parent="CanvasLayer/client_info/TextureRect/lock" unique_id=1932408345]
+visible = false
+layout_mode = 0
+offset_left = 30.0
+offset_top = 39.0
+offset_right = 124.0
+offset_bottom = 62.0
+theme_override_fonts/font = ExtResource("1_flhli")
+text = "unclok at lv50"
+horizontal_alignment = 1
+
 [node name="prev" type="Button" parent="CanvasLayer/client_info" unique_id=906399673]
 layout_mode = 1
 anchors_preset = 4
@@ -878,6 +906,8 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/point_selector/pnext" to="." method="_on_pnext_pressed"]
+[connection signal="mouse_entered" from="CanvasLayer/client_info/TextureRect/lock" to="." method="_on_lock_mouse_entered"]
+[connection signal="mouse_exited" from="CanvasLayer/client_info/TextureRect/lock" to="." method="_on_lock_mouse_exited"]
 [connection signal="mouse_entered" from="CanvasLayer/client_info/prev" to="." method="_on_prev_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/client_info/prev" to="." method="_on_prev_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/client_info/prev" to="." method="_on_prev_pressed"]
