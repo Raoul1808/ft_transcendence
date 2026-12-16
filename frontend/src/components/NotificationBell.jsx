@@ -141,6 +141,9 @@ const NotificationBell = () => {
     const notifCount = incomingFriendRequests.length + gameInvites.length
     const hasNotif = notifCount > 0
 
+    const iconButtonClass = `inline-flex items-center justify-center p-1.5 sm:p-2 bg-black/30 hover:bg-black/50 
+    border border-amber-300 hover:border-amber-400 rounded-lg transition cursor-pointer shrink-0`
+
     return (
         <div ref={containerRef} className="relative">
             <button
@@ -148,7 +151,7 @@ const NotificationBell = () => {
                 onClick={() => {
                     setIsOpen(!isOpen)
                 }}
-                className="inline-flex items-center justify-center p-2 bg-black/30 hover:bg-black/50 border border-amber-300 hover:border-amber-400 rounded-lg cursor-pointer transition"
+                className={iconButtonClass}
                 aria-label="Notification"
             >
                 <img
