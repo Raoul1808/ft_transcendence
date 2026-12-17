@@ -13,14 +13,13 @@ Minor modules:
 - [Frontend framework](#frontend-framework)
 - [Backend framework](#backend-framework)
 - [Support for additional browsers](#support-for-additional-browsers)
-- [Support for multiple languages](#support-for-multiple-languages)
 - [Complete Notification System](#complete-notification-system)
 - [Game stats and history](#game-stats-and-history)
 - [Remote authentication](#remote-authentication)
 - [Two-Factor authentication](#two-factor-authentication)
 - [Game customization options](#game-customization-options)
 
-Module points total: 19
+Module points total: 18
 
 ## Frontend framework
 
@@ -57,10 +56,6 @@ Users can send messages during a game and send friend requests to other users.
 Authors: authomas
 
 The website runs on Chrome, Chromium-based browsers and Firefox without any issues.
-
-## Support for multiple languages
-
-TODO: languages
 
 ## Complete Notification System
 
