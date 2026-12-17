@@ -297,11 +297,9 @@ func _on_prev_pal_pressed() -> void:
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	if (PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4] > get_tree().current_scene.get_node("player").lvl):
 		$CanvasLayer/client_info/TextureRect/lock.show()
-		print("ney")
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][5]))
 	else:
 		$CanvasLayer/client_info/TextureRect/lock.hide()
-		print("hey", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4])
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
@@ -345,6 +343,7 @@ func _on_prev_pressed() -> void:
 	player_palette_id = 0
 	true_player_palette_id = player_palette_id
 	player_skin_id -= 1
+	$CanvasLayer/client_info/TextureRect/lock.hide()
 	if (player_skin_id == -1):
 		player_skin_id = PlayerSkin.player_skin.size() - 1
 	$CanvasLayer/client_info/TextureRect.texture.atlas = load(PlayerSkin.player_skin[player_skin_id][0])

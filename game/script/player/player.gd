@@ -12,7 +12,8 @@ extends CharacterBody2D
 var player_skin_id : int = 0
 var player_palette_id : int = 0
 
-var lvl = 0
+var lvl = 80
+var xp = 0
 var state: Dictionary = {
 	"kill": 0
 }
@@ -100,6 +101,16 @@ func interact_with_loot_not_client():
 				body.free()
 				break
 		
+
+#============================================================================
+#level systeme
+#============================================================================
+
+func check_level_up():
+	if ((lvl + lvl) * 30 >= xp):
+		lvl += 1
+		xp -= (lvl + lvl) * 30
+		check_level_up()
 
 #============================================================================
 #spawn nin
