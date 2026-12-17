@@ -189,7 +189,7 @@ const Settings = () => {
                             <img
                                 src={Wizard}
                                 alt=""
-                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40"
+                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
                             />
                         )}
                         <button
