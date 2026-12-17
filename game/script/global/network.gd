@@ -65,6 +65,11 @@ func init_react_bridge():
 func _ready():
 	init_react_bridge()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		print("close websocket")
+		socket.close()
+
 func _on_react_event(event: String, data: Dictionary):
 	if (event == "user-info"):
 		client_player_ins.username = data["username"]
