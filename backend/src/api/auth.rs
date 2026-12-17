@@ -142,7 +142,7 @@ pub async fn me(
     let gravatar_url = account.use_gravatar.then(|| {
         let digest = Sha256::digest(account.email.as_bytes());
         let str = digest.into_iter().fold(String::new(), |mut acc, b| {
-            let _ = write!(acc, "{b:x}");
+            let _ = write!(acc, "{b:02x}");
             acc
         });
         format!("https://gravatar.com/avatar/{str}")
@@ -176,7 +176,15 @@ pub async fn set_gravatar(
         .await?
         .ok_or(crate::Error::Unauthorized)?;
     db::set_use_gravatar(&state.db, account.id, enable).await?;
-    Ok(StatusCode::NO_CONTENT.into_response())
+    let gravatar_url = enable.then(|| {
+        let digest = Sha256::digest(account.email.as_bytes());
+        let str = digest.into_iter().fold(String::new(), |mut acc, b| {
+            let _ = write!(acc, "{b:02x}");
+            acc
+        });
+        format!("https://gravatar.com/avatar/{str}")
+    });
+    Ok(Json(json!({"gravatar_url": gravatar_url})).into_response())
 }
 
 #[derive(Deserialize)]
