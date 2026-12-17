@@ -13,6 +13,7 @@ const Settings = () => {
     const [isLinked, setIsLinked] = useState(false)
     const [isTotp, setIsTotp] = useState(false)
     const [isPass, setIsPass] = useState(false)
+    const [gravatar, setGravatar] = useState("")
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -29,6 +30,7 @@ const Settings = () => {
                     setIsLinked(data.intra42)
                     setIsPass(data.password)
                     setIsTotp(data.totp)
+                    setGravatar(data.gravatar_url)
                 }
             } catch (err) {
                 console.log(err)
@@ -64,6 +66,28 @@ const Settings = () => {
                 toast.error("Wrong password :(")
             } else if (response.status === 409) {
                 toast.error("This username is already taken")
+            }
+        } catch (err) {
+            console.log(err)
+            toast.error("Server error, try again")
+        }
+    }
+
+    const handleGravatar = async (enable) => {
+        try {
+            const response = await fetch("/api/me/gravatar", {
+                method: "PUT",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ enable: enable }),
+            })
+
+            if (response.ok) {
+                const data = await response.json()
+                console.log(data)
+                setGravatar(data.gravatar_url)
+                console.log(gravatar)
+                toast.success(`${enable ? "Enabled" : "Disabled"} gravatar`)
             }
         } catch (err) {
             console.log(err)
@@ -185,6 +209,42 @@ const Settings = () => {
                         >
                             Change Banner
                         </button>
+                    </div>
+                    <div className="w-full flex flex-col mt-4 items-center gap-2.5">
+                        <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
+                            Gravatar
+                        </h2>
+                        <p className="text-sm sm:text-base">
+                            Use your gravatar as a profile picture!
+                        </p>
+                        <p className="text-sm sm:text-sm -mt-4">
+                            (requires an account on gravatar with the same email
+                            address)
+                        </p>
+                        {gravatar ? (
+                            <div>
+                                <img
+                                    src={`${gravatar}?s=250`}
+                                    alt=""
+                                    className="mb-2.5 w-full max-w-xl h-24 sm:h-32 rounded-xl border border-amber-300 object-cover bg-black/40"
+                                />
+                                <button
+                                    className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
+                                    type="button"
+                                    onClick={() => handleGravatar(false)}
+                                >
+                                    Disable gravatar
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
+                                type="button"
+                                onClick={() => handleGravatar(true)}
+                            >
+                                Enable gravatar
+                            </button>
+                        )}
                     </div>
                 </div>
 
