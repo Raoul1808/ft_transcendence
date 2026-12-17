@@ -179,11 +179,19 @@ const Settings = () => {
                         Profile Appearance
                     </h2>
                     <div className="flex flex-col items-center gap-2.5">
-                        <img
-                            src={Wizard}
-                            alt=""
-                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40"
-                        />
+                        {gravatar ? (
+                            <img
+                                src={`${gravatar}?s=250`}
+                                alt=""
+                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40"
+                            />
+                        ) : (
+                            <img
+                                src={Wizard}
+                                alt=""
+                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40"
+                            />
+                        )}
                         <button
                             className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                             type="button"
@@ -221,30 +229,13 @@ const Settings = () => {
                             (requires an account on gravatar with the same email
                             address)
                         </p>
-                        {gravatar ? (
-                            <div>
-                                <img
-                                    src={`${gravatar}?s=250`}
-                                    alt=""
-                                    className="mb-2.5 w-full max-w-xl h-24 sm:h-32 rounded-xl border border-amber-300 object-cover bg-black/40"
-                                />
-                                <button
-                                    className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
-                                    type="button"
-                                    onClick={() => handleGravatar(false)}
-                                >
-                                    Disable gravatar
-                                </button>
-                            </div>
-                        ) : (
-                            <button
-                                className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
-                                type="button"
-                                onClick={() => handleGravatar(true)}
-                            >
-                                Enable gravatar
-                            </button>
-                        )}
+                        <button
+                            className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
+                            type="button"
+                            onClick={() => handleGravatar(gravatar === null)}
+                        >
+                            {gravatar === null ? "Enable" : "Disable"} gravatar
+                        </button>
                     </div>
                 </div>
 
