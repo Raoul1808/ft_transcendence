@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import arrow from "./../assets/arrow.png"
 
-const LobbyChat = ({ username }) => {
-    const [messages, setMessages] = useState([
-        { id: 1, user: "System", text: "Welcome to the lobby chat!" },
-    ])
+const LobbyChat = ({ username, messages, onSendMessage }) => {
     const bottomRef = useRef(null)
     const [input, setInput] = useState("")
 
@@ -16,13 +13,10 @@ const LobbyChat = ({ username }) => {
     const handleSend = (e) => {
         e.preventDefault()
 
-        if (input === "") return
-        const newMessage = {
-            id: Date.now(),
-            user: username,
-            text: input,
-        }
-        setMessages([...messages, newMessage])
+        const trimmed = input.trim()
+        if (!trimmed || !username) return
+
+        onSendMessage?.(trimmed)
         setInput("")
     }
 

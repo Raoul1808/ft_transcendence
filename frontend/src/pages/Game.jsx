@@ -7,7 +7,16 @@ import LobbyHeader from "../components/LobbyHeader"
 import LobbyChat from "../components/LobbyChat"
 import inviteCountdown from "../hooks/inviteCountdown"
 
-function Controls({ username, wsUrl, room, onGameReady }) {
+function Controls({
+    username,
+    wsUrl,
+    room,
+    onGameReady,
+    onMessage,
+    toSendMessage,
+    onSentMessage,
+    onOpponentLeft,
+}) {
     const { emit, on } = useGodot()
 
     useEffect(() => {
@@ -17,6 +26,12 @@ function Controls({ username, wsUrl, room, onGameReady }) {
             emit("network-info", { websocket_url: wsUrl, room: room })
         })
 
+        const unsubLeft = onOpponentLeft
+            ? on("opponent_left", (payload) => {
+                  console.log("opponent_left event from Godot:", payload)
+              })
+            : undefined
+
         const unsubGameReady = onGameReady
             ? on("game_ready", (payload) => {
                   console.log("game_ready event from Godot:", payload)
@@ -24,17 +39,49 @@ function Controls({ username, wsUrl, room, onGameReady }) {
               })
             : undefined
 
+        const unsubMessage = onMessage
+            ? on("chat_recv", (payload) => {
+                  console.log("chat_recv payload from Godot:", payload)
+                  onMessage(payload)
+              })
+            : undefined
+
         return () => {
             unsubReady?.()
             unsubGameReady?.()
+            unsubMessage?.()
+            unsubLeft?.()
         }
-    }, [on, username, wsUrl, room, emit, onGameReady])
+    }, [
+        on,
+        username,
+        wsUrl,
+        room,
+        emit,
+        onGameReady,
+        onMessage,
+        onOpponentLeft,
+    ])
+
+    useEffect(() => {
+        if (!toSendMessage) return
+        console.log("emitting chat_send:", { mss: toSendMessage })
+        emit("chat_send", { mss: toSendMessage })
+        onSentMessage?.()
+    }, [toSendMessage, emit, onSentMessage])
     return null
 }
 
-// need to listen for game-ready, match-end, opponent-left
-
-const GameFrame = ({ username, wsUrl, room, onGameReady }) => {
+const GameFrame = ({
+    username,
+    wsUrl,
+    room,
+    onGameReady,
+    onMessage,
+    toSendMessage,
+    onSentMessage,
+    onOpponentLeft,
+}) => {
     return (
         <div className="w-full h-full bg-black [&>div]:h-full [&>div]:w-full [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:block [&_iframe]:border-0">
             <GodotBridgeProvider appKey="">
@@ -48,6 +95,10 @@ const GameFrame = ({ username, wsUrl, room, onGameReady }) => {
                     wsUrl={wsUrl}
                     room={room}
                     onGameReady={onGameReady}
+                    onMessage={onMessage}
+                    toSendMessage={toSendMessage}
+                    onSentMessage={onSentMessage}
+                    onOpponentLeft={onOpponentLeft}
                 />
             </GodotBridgeProvider>
         </div>
@@ -121,6 +172,62 @@ const Game = () => {
         fetchUser()
     }, [])
 
+    const [messages, setMessages] = useState([
+        { id: 1, user: "System", text: "Welcome to the lobby chat!" },
+    ])
+    const [toSendMessage, setToSendMessage] = useState("")
+    const MAX_MESSAGES = 100
+
+    const appendToBuffer = (prev, msg) => {
+        const next = [...prev, msg]
+        return next.length > MAX_MESSAGES
+            ? next.slice(next.length - MAX_MESSAGES)
+            : next
+    }
+
+    //biome-ignore lint: wtf?
+    const handleSendMessage = useCallback(
+        (text) => {
+            const msg = {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                user: username,
+                text,
+            }
+            setMessages((prev) => appendToBuffer(prev, msg))
+            setToSendMessage(text)
+        },
+        [username],
+    )
+
+    //biome-ignore lint: wtf?
+    const handleIncomingMessage = useCallback((payload) => {
+        if (!payload) return
+
+        let parsed = payload
+        if (typeof payload === "string") {
+            try {
+                parsed = JSON.parse(payload)
+            } catch {
+                parsed = { from: "Opponent", mss: payload }
+            }
+        }
+
+        const text = parsed.mss ?? ""
+        if (!text) return
+
+        setMessages((prev) =>
+            appendToBuffer(prev, {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                user: parsed.from ?? "Opponent",
+                text,
+            }),
+        )
+    }, [])
+
+    const clearOutgoingMessage = useCallback(() => {
+        setToSendMessage("")
+    }, [])
+
     return (
         <div className="flex flex-col lg:flex-row w-full min-h-[calc(100svh-4.5rem)] max-lg:landscape:min-h-0 max-lg:landscape:h-auto max-lg:landscape:overflow-visible lg:h-[calc(100svh-4.5rem)] lg:overflow-hidden">
             <div className="flex lg:hidden items-center justify-between gap-2 px-3 py-2 bg-[#140b24] border-b border-amber-300 text-white shrink-0">
@@ -174,6 +281,10 @@ const Game = () => {
                         wsUrl={wsUrl}
                         room={room}
                         onGameReady={handleGameReady}
+                        onMessage={handleIncomingMessage}
+                        toSendMessage={toSendMessage}
+                        onSentMessage={clearOutgoingMessage}
+                        onOpponentLeft={navigate}
                     />
                 ) : (
                     <div className="w-full h-full bg-[#0d0718] flex items-center justify-center p-4 text-center text-white font-kiwi-soda">
@@ -198,7 +309,11 @@ const Game = () => {
                         onLeave={handleLeave}
                     />
                 </div>
-                <LobbyChat username={username} />
+                <LobbyChat
+                    username={username}
+                    messages={messages}
+                    onSendMessage={handleSendMessage}
+                />
             </div>
         </div>
     )

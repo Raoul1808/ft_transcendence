@@ -2,6 +2,7 @@ extends Control
 
 var player_skin_id : int = 0;
 var player_palette_id : int = 0;
+var true_player_palette_id : int = 0;
 var player_kill : int = 0;
 var not_player_kill : int = 0;
 
@@ -143,7 +144,7 @@ func _process(_delta: float) -> void:
 	
 	if Input.is_action_just_pressed("look"):
 		not_player_kill += 6
-		print(player_kill)
+		#print(player_kill)
 
 func _on_start_pressed() -> void:
 	Main.start_game(true)
@@ -260,11 +261,21 @@ func _on_nin_mouse_exited() -> void:
 
 func _on_next_pal_pressed() -> void:
 	player_palette_id += 1
+	#print(get_tree().current_scene.get_node("player").lvl)
 	if (player_palette_id == PlayerSkin.player_skin[player_skin_id][1].size()):
 		player_palette_id = 0
+	$CanvasLayer/client_info/TextureRect/lock/Label.text = "unlock at lv" + str(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4])
 	$CanvasLayer/client_info/skin_selection/Label.text = PlayerSkin.player_skin[player_skin_id][1][player_palette_id][0]
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
-	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	if (PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4] > get_tree().current_scene.get_node("player").lvl):
+		$CanvasLayer/client_info/TextureRect/lock.show()
+		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][5]))
+		true_player_palette_id = 0
+	else:
+		$CanvasLayer/client_info/TextureRect/lock.hide()
+		true_player_palette_id = player_palette_id
+		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
 	Network.client_player_ins.player_palette_id = player_palette_id
 	Network.client_player_ins.update_skin()
@@ -280,9 +291,17 @@ func _on_prev_pal_pressed() -> void:
 	player_palette_id -= 1
 	if (player_palette_id == -1):
 		player_palette_id = PlayerSkin.player_skin[player_skin_id][1].size() - 1
+	$CanvasLayer/client_info/TextureRect/lock/Label.text = "unlock at lv" + str(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4])
+	$CanvasLayer/client_info/TextureRect/lock.hide()
 	$CanvasLayer/client_info/skin_selection/Label.text = PlayerSkin.player_skin[player_skin_id][1][player_palette_id][0]
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
-	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	if (PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4] > get_tree().current_scene.get_node("player").lvl):
+		$CanvasLayer/client_info/TextureRect/lock.show()
+		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][5]))
+	else:
+		$CanvasLayer/client_info/TextureRect/lock.hide()
+		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
+	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
 	Network.client_player_ins.player_palette_id = player_palette_id
 	Network.client_player_ins.update_skin()
@@ -299,7 +318,9 @@ func _on_next_pressed() -> void:
 	#var t : AtlasTexture
 	#t.
 	player_palette_id = 0
+	true_player_palette_id = player_palette_id
 	player_skin_id += 1
+	$CanvasLayer/client_info/TextureRect/lock.hide()
 	if (player_skin_id == PlayerSkin.player_skin.size()):
 		player_skin_id = 0
 	$CanvasLayer/client_info/TextureRect.texture.atlas = load(PlayerSkin.player_skin[player_skin_id][0])
@@ -320,7 +341,9 @@ func _on_next_pressed() -> void:
 
 func _on_prev_pressed() -> void:
 	player_palette_id = 0
+	true_player_palette_id = player_palette_id
 	player_skin_id -= 1
+	$CanvasLayer/client_info/TextureRect/lock.hide()
 	if (player_skin_id == -1):
 		player_skin_id = PlayerSkin.player_skin.size() - 1
 	$CanvasLayer/client_info/TextureRect.texture.atlas = load(PlayerSkin.player_skin[player_skin_id][0])
@@ -403,6 +426,32 @@ func _on_pnext_mouse_exited() -> void:
 		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.play("in")
 		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame = 0
 
+func _on_badge_mouse_entered() -> void:
+	$CanvasLayer/client_info/badge/nb_kill.text = str(player_kill)
+	if (player_kill >= 10):
+		$CanvasLayer/client_info/badge/nb_kill.show()
+	
+
+func _on_badge_mouse_exited() -> void:
+	$CanvasLayer/client_info/badge/nb_kill.hide()
+
+
+func _on_badge_2_mouse_entered() -> void:
+	$CanvasLayer/not_client_info/badge2/not_nb_kill.text = str(not_player_kill)
+	if (not_player_kill >= 10):
+		$CanvasLayer/not_client_info/badge2/not_nb_kill.show()
+
+
+func _on_badge_2_mouse_exited() -> void:
+	$CanvasLayer/not_client_info/badge2/not_nb_kill.hide()
+
+
+func _on_lock_mouse_entered() -> void:
+	$CanvasLayer/client_info/TextureRect/lock/Label.show()
+
+
+func _on_lock_mouse_exited() -> void:
+	$CanvasLayer/client_info/TextureRect/lock/Label.hide()
 
 #==============================================
 #map select
@@ -505,23 +554,3 @@ func _on_nin_pressed() -> void:
 			Network.not_client_player_ins.nin_left = 3
 		$CanvasLayer/game_leader/nin.text = "battle-gnom: on"
 	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
-
-
-func _on_badge_mouse_entered() -> void:
-	$CanvasLayer/client_info/badge/nb_kill.text = str(player_kill)
-	if (player_kill >= 10):
-		$CanvasLayer/client_info/badge/nb_kill.show()
-	
-
-func _on_badge_mouse_exited() -> void:
-	$CanvasLayer/client_info/badge/nb_kill.hide()
-
-
-func _on_badge_2_mouse_entered() -> void:
-	$CanvasLayer/not_client_info/badge2/not_nb_kill.text = str(not_player_kill)
-	if (not_player_kill >= 10):
-		$CanvasLayer/not_client_info/badge2/not_nb_kill.show()
-
-
-func _on_badge_2_mouse_exited() -> void:
-	$CanvasLayer/not_client_info/badge2/not_nb_kill.hide()

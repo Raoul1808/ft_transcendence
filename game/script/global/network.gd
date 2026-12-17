@@ -50,10 +50,10 @@ func send_text_string(text: String):
 		socket.send_text(text)
 
 func send_chat_message(mss:String):
-	var json_text = JSON.stringify({"type":"chat_message", "from": client_player_ins.username, "mss": mss})
+	var json_text: String = JSON.stringify({"type":"chat_message", "from": client_player_ins.username, "mss": mss})
 	var state = socket.get_ready_state()
 	if (state == WebSocketPeer.STATE_OPEN):
-		socket.send_text(json_text)
+		socket.send(json_text.to_utf8_buffer())
 
 func send_sys_chat_message(mss:String):
 	ReactBridge.emit_to_react("chat_recv", {"type":"chat_message", "from": "system", "mss": mss})
@@ -64,6 +64,11 @@ func init_react_bridge():
 
 func _ready():
 	init_react_bridge()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		print("close websocket")
+		socket.close()
 
 func _on_react_event(event: String, data: Dictionary):
 	if (event == "user-info"):
@@ -302,11 +307,11 @@ func _process(_delta: float) -> void:
 			#from server
 			#====================================
 		
-	#elif (state == WebSocketPeer.STATE_CLOSING):
-	#	pass
+	elif (state == WebSocketPeer.STATE_CLOSING):
+		pass
 		
 		
-	#elif (state == WebSocketPeer.STATE_CLOSED):
-	#	var code = socket.get_close_code()
-	#	print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
-	#	set_process(false)
+	elif (state == WebSocketPeer.STATE_CLOSED):
+		var code = socket.get_close_code()
+		print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
+		set_process(false)
