@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{fmt::Write, sync::Arc};
 
 use axum::{
     Json,
@@ -9,6 +9,7 @@ use axum::{
 use email_address::EmailAddress;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use tower_sessions::Session;
 
 use crate::{
@@ -125,6 +126,7 @@ struct MeResponse {
     intra42: bool,
     password: bool,
     totp: bool,
+    gravatar_url: Option<String>,
 }
 
 pub async fn me(
@@ -137,6 +139,14 @@ pub async fn me(
     let account = db::find_account_by_id(&state.db, user.id)
         .await?
         .ok_or(crate::Error::Unauthorized)?;
+    let gravatar_url = account.use_gravatar.then(|| {
+        let digest = Sha256::digest(account.email.as_bytes());
+        let str = digest.into_iter().fold(String::new(), |mut acc, b| {
+            let _ = write!(acc, "{b:02x}");
+            acc
+        });
+        format!("https://gravatar.com/avatar/{str}")
+    });
     Ok(Json(MeResponse {
         id: account.id,
         username: account.username,
@@ -144,8 +154,37 @@ pub async fn me(
         intra42: account.intra_42_id.is_some(),
         password: account.password_hash.is_some(),
         totp: account.totp_secret.is_some(),
+        gravatar_url,
     })
     .into_response())
+}
+
+#[derive(Deserialize)]
+pub struct SetGravatar {
+    enable: bool,
+}
+
+pub async fn set_gravatar(
+    State(state): State<Arc<AppState>>,
+    session: Session,
+    Json(SetGravatar { enable }): Json<SetGravatar>,
+) -> Result<Response, crate::Error> {
+    let user = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    let account = db::find_account_by_id(&state.db, user.id)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+    db::set_use_gravatar(&state.db, account.id, enable).await?;
+    let gravatar_url = enable.then(|| {
+        let digest = Sha256::digest(account.email.as_bytes());
+        let str = digest.into_iter().fold(String::new(), |mut acc, b| {
+            let _ = write!(acc, "{b:02x}");
+            acc
+        });
+        format!("https://gravatar.com/avatar/{str}")
+    });
+    Ok(Json(json!({"gravatar_url": gravatar_url})).into_response())
 }
 
 #[derive(Deserialize)]

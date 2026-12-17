@@ -76,11 +76,19 @@ const Profile = () => {
                 </div>
                 <div className="flex items-end sm:items-center px-4 sm:px-8 md:px-12 pt-2 relative">
                     <div className="bg-wizard-purple border -mt-14 sm:-mt-16 z-10 border-amber-300 self-start rounded-2xl shadow flex-none h-28 w-28 sm:h-32 sm:w-32 overflow-hidden transform-gpu">
-                        <img
-                            className="w-full h-full object-cover [image-rendering:pixelated]"
-                            src={Wizard}
-                            alt=""
-                        />
+                        {user.gravatar_url ? (
+                            <img
+                                className="w-full h-full object-cover"
+                                src={`${user.gravatar_url}?s=250`}
+                                alt={Wizard}
+                            />
+                        ) : (
+                            <img
+                                className="w-full h-full object-cover [image-rendering:pixelated]"
+                                src={Wizard}
+                                alt=""
+                            />
+                        )}
                     </div>
                     <div className="items-start flex flex-1 flex-col ml-3.5 sm:ml-5 min-w-0 pb-1 sm:py-2">
                         <h1 className="font-medium text-3xl sm:text-4xl md:text-5xl text-white m-0 max-w-full truncate p-0">
