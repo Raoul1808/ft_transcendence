@@ -21,3 +21,7 @@
 How TOTP works
 
 https://www.panicvault.org/two-factor-authentication/how-totp-works/
+
+Gravatar Profiles API documentation
+
+https://docs.gravatar.com/sdk/profiles/
