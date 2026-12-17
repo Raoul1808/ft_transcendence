@@ -15,6 +15,7 @@ function Controls({
     onMessage,
     toSendMessage,
     onSentMessage,
+    onOpponentLeft,
 }) {
     const { emit, on } = useGodot()
 
@@ -24,6 +25,12 @@ function Controls({
             emit("user-info", { username: username })
             emit("network-info", { websocket_url: wsUrl, room: room })
         })
+
+        const unsubLeft = onOpponentLeft
+            ? on("opponent_left", (payload) => {
+                  console.log("opponent_left event from Godot:", payload)
+              })
+            : undefined
 
         const unsubGameReady = onGameReady
             ? on("game_ready", (payload) => {
@@ -43,6 +50,7 @@ function Controls({
             unsubReady?.()
             unsubGameReady?.()
             unsubMessage?.()
+            unsubLeft?.()
         }
     }, [on, username, wsUrl, room, emit, onGameReady, onMessage])
 
@@ -55,8 +63,6 @@ function Controls({
     return null
 }
 
-// need to listen for game-ready, match-end, opponent-left
-
 const GameFrame = ({
     username,
     wsUrl,
@@ -65,6 +71,7 @@ const GameFrame = ({
     onMessage,
     toSendMessage,
     onSentMessage,
+    onOpponentLeft,
 }) => {
     return (
         <div className="w-full h-full bg-black [&>div]:h-full [&>div]:w-full [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:block [&_iframe]:border-0">
@@ -82,6 +89,7 @@ const GameFrame = ({
                     onMessage={onMessage}
                     toSendMessage={toSendMessage}
                     onSentMessage={onSentMessage}
+                    onOpponentLeft={onOpponentLeft}
                 />
             </GodotBridgeProvider>
         </div>
@@ -267,6 +275,7 @@ const Game = () => {
                         onMessage={handleIncomingMessage}
                         toSendMessage={toSendMessage}
                         onSentMessage={clearOutgoingMessage}
+                        onOpponentLeft={navigate}
                     />
                 ) : (
                     <div className="w-full h-full bg-[#0d0718] flex items-center justify-center p-4 text-center text-white font-kiwi-soda">
