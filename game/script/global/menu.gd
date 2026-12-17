@@ -144,7 +144,7 @@ func _process(_delta: float) -> void:
 	
 	if Input.is_action_just_pressed("look"):
 		not_player_kill += 6
-		print(player_kill)
+		#print(player_kill)
 
 func _on_start_pressed() -> void:
 	Main.start_game(true)
@@ -261,7 +261,7 @@ func _on_nin_mouse_exited() -> void:
 
 func _on_next_pal_pressed() -> void:
 	player_palette_id += 1
-	print(get_tree().current_scene.get_node("player").lvl)
+	#print(get_tree().current_scene.get_node("player").lvl)
 	if (player_palette_id == PlayerSkin.player_skin[player_skin_id][1].size()):
 		player_palette_id = 0
 	$CanvasLayer/client_info/TextureRect/lock/Label.text = "unlock at lv" + str(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4])
