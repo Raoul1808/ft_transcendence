@@ -54,6 +54,7 @@ pub struct AccountRow {
     pub password_hash: Option<String>,
     pub intra_42_id: Option<i32>,
     pub totp_secret: Option<String>,
+    pub use_gravatar: bool,
 }
 
 pub async fn create_account_with_password(
@@ -178,6 +179,19 @@ pub async fn insert_totp_secret(
 pub async fn remove_totp_secret(pool: &PgPool, user_id: i64) -> Result<(), sqlx::Error> {
     sqlx::query("UPDATE players SET totp_secret = NULL WHERE id = $1")
         .bind(user_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+pub async fn set_use_gravatar(
+    pool: &PgPool,
+    user_id: i64,
+    use_gravatar: bool,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE players SET use_gravatar = $2 WHERE id = $1")
+        .bind(user_id)
+        .bind(use_gravatar)
         .execute(pool)
         .await?;
     Ok(())
