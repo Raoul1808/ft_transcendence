@@ -1,4 +1,3 @@
-
 const MobileLobbyHeader = ({
     mobileTab,
     setMobileTab,

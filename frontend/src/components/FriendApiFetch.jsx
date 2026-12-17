@@ -29,39 +29,8 @@ const FriendApiFetch = ({ compact = false }) => {
         }
     }
 
-    const handleInviteFriend = async (username) => {
-        try {
-            const res = await fetch("/api/invites", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({ username }),
-            })
-
-            if (res.status === 201) {
-                const data = await res.json()
-                toast.success(`Invited ${username}! Joining lobby...`)
-                navigate(
-                    `/Game?room=${encodeURIComponent(data.room)}&invited=${encodeURIComponent(username)}`,
-                )
-                return
-            }
-
-            if (res.status === 404) {
-                toast.error("Friend not found.")
-            } else if (res.status === 409) {
-                toast.error(`An invite to ${username} is already pending!`)
-            } else if (res.status === 503) {
-                toast.error("Server busy, please try again.")
-            } else if (res.status === 401) {
-                toast.error("You need to be signed in.")
-            } else {
-                toast.error("Could not send invite.")
-            }
-        } catch (err) {
-            console.error(err)
-            toast.error("Server error.")
-        }
+    const handleInviteFriend = (username) => {
+        navigate(`/Game?invited=${encodeURIComponent(username)}`)
     }
 
     useEffect(() => {

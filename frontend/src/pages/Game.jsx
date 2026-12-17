@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
 import { toast } from "react-toastify"
@@ -44,15 +44,33 @@ const parseIncomingChatPayload = (payload) => {
     }
 }
 
+const parseErrorPayload = (payload) => {
+    if (!payload) return null
+    if (typeof payload === "string") {
+        try {
+            return JSON.parse(payload)
+        } catch {
+            return { reason: payload }
+        }
+    }
+    return payload
+}
+
+const getInviteStorageKey = (currentUser, targetUser) =>
+    `wizarena:invite:${currentUser}:${targetUser}`
+
 function Controls({
     username,
     wsUrl,
     room,
+    closeWsSignal,
+    reconnectSignal,
     onGameReady,
     onMessage,
     toSendMessage,
     onSentMessage,
     onOpponentLeft,
+    onError,
 }) {
     const { emit, on } = useGodot()
 
@@ -74,13 +92,38 @@ function Controls({
             ? on("opponent_left", (payload) => onOpponentLeft(payload))
             : undefined
 
+        const unsubError = onError
+            ? on("error", (payload) => onError(payload))
+            : undefined
+
         return () => {
             unsubReady?.()
             unsubGameReady?.()
             unsubMessage?.()
             unsubLeft?.()
+            unsubError?.()
         }
-    }, [on, emit, username, wsUrl, room, onGameReady, onMessage, onOpponentLeft])
+    }, [
+        on,
+        emit,
+        username,
+        wsUrl,
+        room,
+        onGameReady,
+        onMessage,
+        onOpponentLeft,
+        onError,
+    ])
+
+    useEffect(() => {
+        if (!closeWsSignal) return
+        emit("close_ws", {})
+    }, [closeWsSignal, emit])
+
+    useEffect(() => {
+        if (!reconnectSignal || !room || !wsUrl) return
+        emit("network-info", { websocket_url: wsUrl, room })
+    }, [reconnectSignal, room, wsUrl, emit])
 
     useEffect(() => {
         if (!toSendMessage) return
@@ -109,14 +152,17 @@ const GameFrame = ({ username, wsUrl, room, ...bridgeProps }) => (
     </div>
 )
 
-
 const Game = () => {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const room = searchParams.get("room")
     const invitedUser = searchParams.get("invited")
+    const [activeRoom, setActiveRoom] = useState(room || "")
+    const [currentInvitedUser, setCurrentInvitedUser] = useState(
+        invitedUser || "",
+    )
 
-    const {user} = useCurrentUser()
+    const { user } = useCurrentUser()
     const username = user?.username ?? ""
     const [mobileTab, setMobileTab] = useState("game")
     const [isReady, setIsReady] = useState(false)
@@ -125,13 +171,29 @@ const Game = () => {
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
     const wsUrl = `${protocol}//${window.location.host}/ws`
-    const isWaitingForInvite = Boolean(invitedUser && !isReady)
+    const isWaitingForInvite = Boolean(currentInvitedUser && !isReady)
+    const sentInviteKeyRef = useRef("")
 
+    useEffect(() => {
+        if (room) {
+            setActiveRoom(room)
+        }
+    }, [room])
 
+    useEffect(() => {
+        if (invitedUser) {
+            setCurrentInvitedUser(invitedUser)
+        }
+    }, [invitedUser])
     const cancelOutgoingInvite = useCallback(async () => {
-        if (!invitedUser) return
+        if (!currentInvitedUser) return
+        if (username) {
+            sessionStorage.removeItem(
+                getInviteStorageKey(username, currentInvitedUser),
+            )
+        }
         try {
-            await fetch(`/api/invites/to/${invitedUser}`, {
+            await fetch(`/api/invites/to/${currentInvitedUser}`, {
                 method: "DELETE",
                 credentials: "include",
                 keepalive: true,
@@ -139,14 +201,141 @@ const Game = () => {
         } catch (err) {
             console.error("Failed to cancel invite:", err)
         }
-    }, [invitedUser])
+    }, [currentInvitedUser, username])
+    useEffect(() => {
+        if (!invitedUser || !username) return
+
+        const inviteKey = `${username}:${invitedUser}`
+        const storageKey = getInviteStorageKey(username, invitedUser)
+
+        if (sentInviteKeyRef.current === inviteKey) return
+        if (sessionStorage.getItem(storageKey) === "sent") {
+            sentInviteKeyRef.current = inviteKey
+            if (!room) {
+                cancelOutgoingInvite()
+                toast.info("You left the room, your invite was canceled.")
+                navigate("/Friends")
+            }
+            return
+        }
+
+        sentInviteKeyRef.current = inviteKey
+        sessionStorage.setItem(storageKey, "sent")
+
+        const createInvite = async () => {
+            try {
+                const res = await fetch("/api/invites", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ username: invitedUser }),
+                })
+
+                if (res.status === 201) {
+                    const data = await res.json()
+                    if (!data?.room) {
+                        sentInviteKeyRef.current = ""
+                        sessionStorage.removeItem(storageKey)
+                        toast.error("Invite created, but no room was returned.")
+                        navigate("/Friends")
+                        return
+                    }
+                    setActiveRoom(data.room)
+                    toast.success(
+                        `Invited ${invitedUser}! Waiting for them to join...`,
+                    )
+                    return
+                }
+
+                sentInviteKeyRef.current = ""
+                sessionStorage.removeItem(storageKey)
+                if (res.status === 404) {
+                    toast.error("Friend not found.")
+                } else if (res.status === 409) {
+                    toast.error(
+                        `An invite to ${invitedUser} is already pending!`,
+                    )
+                } else if (res.status === 503) {
+                    toast.error("Server busy, please try again.")
+                } else if (res.status === 401) {
+                    toast.error("You need to be signed in.")
+                } else {
+                    toast.error("Could not send invite.")
+                }
+                navigate("/Friends")
+            } catch (err) {
+                console.error("Failed to create invite:", err)
+                sentInviteKeyRef.current = ""
+                sessionStorage.removeItem(storageKey)
+                toast.error("Server error while sending invite.")
+                navigate("/Friends")
+            }
+        }
+
+        createInvite()
+    }, [invitedUser, username, navigate, cancelOutgoingInvite, room])
 
     const timeLeft = inviteCountdown({
         isActive: isWaitingForInvite,
-        invitedUser,
+        invitedUser: currentInvitedUser,
         onExpire: cancelOutgoingInvite,
         navigate,
     })
+
+    const [closeWsSignal, setCloseWsSignal] = useState(0)
+    const [reconnectSignal, setReconnectSignal] = useState(0)
+
+    const sendInviteToUser = useCallback(
+        async (targetUsername) => {
+            if (!targetUsername) return
+            try {
+                const res = await fetch("/api/invites", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ username: targetUsername }),
+                })
+
+                if (res.status === 201) {
+                    const data = await res.json().catch(() => ({}))
+                    if (data?.room) {
+                        setActiveRoom(data.room)
+                        setReconnectSignal((prev) => prev + 1)
+                    }
+                    toast.info(
+                        `Re-invited ${targetUsername}. Waiting for them to join...`,
+                    )
+                } else {
+                    toast.error(`Could not re-invite ${targetUsername}.`)
+                    navigate("/Friends")
+                }
+            } catch (err) {
+                console.error("Failed to re-invite opponent:", err)
+                toast.error("Server error while sending new invite.")
+                navigate("/Friends")
+            }
+        },
+        [navigate],
+    )
+
+    const handleOpponentLeft = useCallback(
+        async (payload) => {
+            const target = typeof payload === "object" && payload?.username
+
+            toast.info("Your opponent left the match.")
+            setCloseWsSignal((prev) => prev + 1)
+            setIsReady(false)
+
+            if (!target) {
+                navigate("/Friends")
+                return
+            }
+            setCurrentInvitedUser(target)
+            sentInviteKeyRef.current = `${username}:${target}`
+            await sendInviteToUser(target)
+        },
+        [sendInviteToUser, navigate, username],
+    )
 
     const handleLeave = useCallback(async () => {
         if (isWaitingForInvite) {
@@ -161,11 +350,6 @@ const Game = () => {
     const handleGameReady = useCallback(() => {
         setIsReady(true)
     }, [])
-
-    const handleOpponentLeft = useCallback(() => {
-        toast.info("Your opponent left the match.")
-        navigate("/Friends")
-    }, [navigate])
 
     const handleSendMessage = useCallback(
         (text) => {
@@ -198,13 +382,31 @@ const Game = () => {
         setToSendMessage("")
     }, [])
 
+    const handleBridgeError = useCallback(
+        (payload) => {
+            const parsed = parseErrorPayload(payload)
+            if (parsed?.reason === "not invited") {
+                setCloseWsSignal((prev) => prev + 1)
+                toast.error(
+                    "You are not invited to this room. Try checking your invites!",
+                )
+                navigate("/")
+            }
+            if (parsed?.reason === "ws") {
+                toast.error("Invalid connection. Try again.")
+                navigate("/")
+            }
+        },
+        [navigate],
+    )
+
     return (
         <div className="flex flex-col lg:flex-row w-full min-h-[calc(100svh-4.5rem)] max-lg:landscape:min-h-0 max-lg:landscape:h-auto max-lg:landscape:overflow-visible lg:h-[calc(100svh-4.5rem)] lg:overflow-hidden">
             <MobileLobbyHeader
                 mobileTab={mobileTab}
                 setMobileTab={setMobileTab}
                 isWaitingForInvite={isWaitingForInvite}
-                invitedUser={invitedUser}
+                invitedUser={currentInvitedUser}
                 timeLeft={timeLeft}
                 onLeave={handleLeave}
             />
@@ -214,21 +416,24 @@ const Game = () => {
                     mobileTab === "game" ? "flex" : "hidden"
                 } lg:flex flex-1 lg:w-3/4 h-full min-h-0`}
             >
-                {username && wsUrl && room ? (
+                {username && wsUrl && activeRoom ? (
                     <GameFrame
                         username={username}
                         wsUrl={wsUrl}
-                        room={room}
+                        room={activeRoom}
+                        closeWsSignal={closeWsSignal}
+                        reconnectSignal={reconnectSignal}
                         onGameReady={handleGameReady}
                         onMessage={handleIncomingMessage}
                         toSendMessage={toSendMessage}
                         onSentMessage={clearOutgoingMessage}
                         onOpponentLeft={handleOpponentLeft}
+                        onError={handleBridgeError}
                     />
                 ) : (
                     <div className="w-full h-full bg-[#0d0718] flex items-center justify-center p-4 text-center text-white font-kiwi-soda">
-                        {room
-                            ? "Loading arena..."
+                        {currentInvitedUser || activeRoom
+                            ? "Preparing arena and sending invite..."
                             : "No room specified. Invite a friend from the Friends page to start!"}
                     </div>
                 )}
@@ -243,7 +448,7 @@ const Game = () => {
                     <LobbyHeader
                         isWaitingForInvite={isWaitingForInvite}
                         isReady={isReady}
-                        invitedUser={invitedUser}
+                        invitedUser={currentInvitedUser}
                         timeLeft={timeLeft}
                         onLeave={handleLeave}
                     />

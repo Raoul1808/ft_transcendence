@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
 import setting_icon from "./../assets/setting_icon.png"
@@ -7,9 +6,8 @@ import ducking_wizard from "./../assets/ducking_wizard.png"
 import useCurrentUser from "../hooks/useCurrentUser"
 
 const Profile = () => {
-    const { user, loading, error} = useCurrentUser()
+    const { user, loading, error } = useCurrentUser()
     const navigate = useNavigate()
-
 
     if (loading)
         return (
