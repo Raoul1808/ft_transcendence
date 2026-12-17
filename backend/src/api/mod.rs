@@ -16,6 +16,7 @@ mod friends;
 mod game;
 mod intra42;
 pub mod invite;
+mod matchmaking;
 mod totp;
 
 #[derive(Serialize)]
@@ -68,5 +69,9 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/invites", get(invite::list).post(invite::create))
         .route("/invites/from/{username}", delete(invite::decline))
         .route("/invites/to/{username}", delete(invite::cancel))
+        .route(
+            "/matchmaking",
+            post(matchmaking::queue).delete(matchmaking::cancel),
+        )
         .layer(from_fn(jsonize))
 }
