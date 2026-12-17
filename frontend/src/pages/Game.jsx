@@ -52,7 +52,16 @@ function Controls({
             unsubMessage?.()
             unsubLeft?.()
         }
-    }, [on, username, wsUrl, room, emit, onGameReady, onMessage])
+    }, [
+        on,
+        username,
+        wsUrl,
+        room,
+        emit,
+        onGameReady,
+        onMessage,
+        onOpponentLeft,
+    ])
 
     useEffect(() => {
         if (!toSendMessage) return
