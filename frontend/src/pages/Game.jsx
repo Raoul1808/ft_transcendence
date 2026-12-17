@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
 import { toast } from "react-toastify"
+import MobileLobbyHeader from "../components/MobileLobbyHeader"
 import LobbyHeader from "../components/LobbyHeader"
 import LobbyChat from "../components/LobbyChat"
 import inviteCountdown from "../hooks/inviteCountdown"
+import useCurrentUser from "../hooks/useCurrentUser"
 
 const MAX_MESSAGES = 100
 const INITIAL_MESSAGES = [
@@ -107,47 +109,6 @@ const GameFrame = ({ username, wsUrl, room, ...bridgeProps }) => (
     </div>
 )
 
-const MobileLobbyBar = ({
-    mobileTab,
-    setMobileTab,
-    isWaitingForInvite,
-    invitedUser,
-    timeLeft,
-    onLeave,
-}) => (
-    <div className="flex lg:hidden items-center justify-between gap-2 px-3 py-2 bg-[#140b24] border-b border-amber-300 text-white shrink-0">
-        <div className="flex rounded-lg bg-black/50 p-0.5 border border-amber-300/60 font-kiwi-soda text-sm">
-            {["game", "chat"].map((tab) => (
-                <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setMobileTab(tab)}
-                    className={`px-3 py-1 rounded-md transition cursor-pointer ${
-                        mobileTab === tab
-                            ? "bg-wizard-purple text-amber-300 font-bold"
-                            : "text-gray-300 hover:text-white"
-                    }`}
-                >
-                    {tab === "game" ? "Arena" : "Chat"}
-                </button>
-            ))}
-        </div>
-
-        {isWaitingForInvite && (
-            <span className="text-xs font-kiwi-soda text-amber-300 truncate">
-                {invitedUser} ({timeLeft}s)
-            </span>
-        )}
-
-        <button
-            type="button"
-            onClick={onLeave}
-            className="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white font-kiwi-soda text-xs rounded-md shrink-0 cursor-pointer"
-        >
-            {isWaitingForInvite ? "Cancel" : "Leave"}
-        </button>
-    </div>
-)
 
 const Game = () => {
     const navigate = useNavigate()
@@ -155,7 +116,8 @@ const Game = () => {
     const room = searchParams.get("room")
     const invitedUser = searchParams.get("invited")
 
-    const [username, setUsername] = useState("")
+    const {user} = useCurrentUser()
+    const username = user?.username ?? ""
     const [mobileTab, setMobileTab] = useState("game")
     const [isReady, setIsReady] = useState(false)
     const [messages, setMessages] = useState(INITIAL_MESSAGES)
@@ -165,22 +127,6 @@ const Game = () => {
     const wsUrl = `${protocol}//${window.location.host}/ws`
     const isWaitingForInvite = Boolean(invitedUser && !isReady)
 
-    useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const response = await fetch("/api/me", {
-                    credentials: "include",
-                })
-                if (response.ok) {
-                    const data = await response.json()
-                    setUsername(data.username)
-                }
-            } catch (err) {
-                console.log("Could not fetch user data for the chat:", err)
-            }
-        }
-        fetchUser()
-    }, [])
 
     const cancelOutgoingInvite = useCallback(async () => {
         if (!invitedUser) return
@@ -254,7 +200,7 @@ const Game = () => {
 
     return (
         <div className="flex flex-col lg:flex-row w-full min-h-[calc(100svh-4.5rem)] max-lg:landscape:min-h-0 max-lg:landscape:h-auto max-lg:landscape:overflow-visible lg:h-[calc(100svh-4.5rem)] lg:overflow-hidden">
-            <MobileLobbyBar
+            <MobileLobbyHeader
                 mobileTab={mobileTab}
                 setMobileTab={setMobileTab}
                 isWaitingForInvite={isWaitingForInvite}

@@ -10,7 +10,7 @@ const Callback = ({ onLoginSuccess }) => {
     const finalizeAuthentication = async () => {
         const code = params.get("code")
         if (code === null) {
-            alert("no code provided")
+            toast.error("No code provided")
             navigate("/Auth")
             return
         }

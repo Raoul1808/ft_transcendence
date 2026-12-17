@@ -5,8 +5,10 @@ import Wizard from "./../assets/Wizard.png"
 import ducking_wizard from "./../assets/ducking_wizard.png"
 import fortytwologo from "./../assets/42-logo.png"
 import totp_icon from "./../assets/totp_icon.png"
+import useCurrentUser from "../hooks/useCurrentUser"
 
 const Settings = () => {
+    const { user } = useCurrentUser()
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     // const [newPassword, setNewPassword] = useState("")
@@ -17,27 +19,13 @@ const Settings = () => {
     const navigate = useNavigate()
 
     useEffect(() => {
-        const fetchUserData = async () => {
-            try {
-                const response = await fetch("/api/me", {
-                    method: "GET",
-                    credentials: "include",
-                })
-
-                if (response.ok) {
-                    const data = await response.json()
-                    setUsername(data.username || "")
-                    setIsLinked(data.intra42)
-                    setIsPass(data.password)
-                    setIsTotp(data.totp)
-                    setGravatar(data.gravatar_url)
-                }
-            } catch (err) {
-                console.log(err)
-            }
-        }
-        fetchUserData()
-    }, [])
+        if (!user) return
+        setUsername(user.username || "")
+        setIsLinked(user.intra42)
+        setIsPass(user.password)
+        setIsTotp(user.totp)
+        setGravatar(user.gravatar_url)
+    }, [user])
 
     const handleUserChange = async (e) => {
         e.preventDefault()
@@ -232,7 +220,7 @@ const Settings = () => {
                         <button
                             className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                             type="button"
-                            onClick={() => handleGravatar(gravatar === null)}
+                            onClick={() => handleGravatar(!gravatar)}
                         >
                             {gravatar === null ? "Enable" : "Disable"} gravatar
                         </button>
