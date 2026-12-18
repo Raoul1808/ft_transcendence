@@ -18,7 +18,6 @@ Minor modules:
 - [Remote authentication](#remote-authentication)
 - [Two-Factor authentication](#two-factor-authentication)
 - [Game customization options](#game-customization-options)
-- [Badges, achievements and progression system](#badges-achievements-and-progression-system)
 
 Module points total: 19
 
@@ -103,9 +102,3 @@ Players can play online in 1v1 matches. Online functionality is implemented usin
 Authors: rrobin, gchauvet
 
 TODO: game customization options
-
-## Badges, achievements and progression system
-
-Authors: rrobin, jlegoube, gchauvet, authomas
-
-Players will gain experience points when playing. They can unlock evolving badges and achievements that will be displayed on their profile.
