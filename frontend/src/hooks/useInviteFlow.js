@@ -124,7 +124,14 @@ const useInviteFlow = ({
         }
 
         createInvite()
-    }, [invitedUser, username, room, navigate, cancelOutgoingInvite, postInvite])
+    }, [
+        invitedUser,
+        username,
+        room,
+        navigate,
+        cancelOutgoingInvite,
+        postInvite,
+    ])
 
     const timeLeft = inviteCountdown({
         isActive: isWaitingForInvite,

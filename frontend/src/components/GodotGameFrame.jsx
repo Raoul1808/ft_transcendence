@@ -17,20 +17,34 @@ function Controls({
     const { emit, on } = useGodot()
 
     useEffect(() => {
-        const unsubs = [
-            on("ready", () => {
-                emit("user-info", { username })
-                emit("network-info", { websocket_url: wsUrl, room })
-            }),
-            onGameReady ? on("game_ready", () => onGameReady()) : null,
-            onMessage ? on("chat_recv", (payload) => onMessage(payload)) : null,
-            onOpponentLeft
-                ? on("opponent_left", (payload) => onOpponentLeft(payload))
-                : null,
-            onError ? on("error", (payload) => onError(payload)) : null,
-        ]
+        const unsubReady = on("ready", () => {
+            emit("user-info", { username })
+            emit("network-info", { websocket_url: wsUrl, room })
+        })
 
-        return () => unsubs.forEach((unsub) => unsub?.())
+        const unsubGameReady = onGameReady
+            ? on("game_ready", () => onGameReady())
+            : undefined
+
+        const unsubMessage = onMessage
+            ? on("chat_recv", (payload) => onMessage(payload))
+            : undefined
+
+        const unsubLeft = onOpponentLeft
+            ? on("opponent_left", (payload) => onOpponentLeft(payload))
+            : undefined
+
+        const unsubError = onError
+            ? on("error", (payload) => onError(payload))
+            : undefined
+
+        return () => {
+            unsubReady?.()
+            unsubGameReady?.()
+            unsubMessage?.()
+            unsubLeft?.()
+            unsubError?.()
+        }
     }, [
         on,
         emit,
