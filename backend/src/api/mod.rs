@@ -59,6 +59,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/me", get(auth::me))
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
+        .route("/me/password", put(auth::change_password))
         .route("/friends", get(friends::list))
         .route(
             "/friends/requests",

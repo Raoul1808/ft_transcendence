@@ -119,6 +119,19 @@ pub async fn rename_player(
     Ok(res.rows_affected() == 1)
 }
 
+pub async fn update_password_hash(
+    pool: &PgPool,
+    user_id: i64,
+    password_hash: &str,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query("UPDATE players SET password_hash = $2 WHERE id = $1")
+        .bind(user_id)
+        .bind(password_hash)
+        .execute(pool)
+        .await?;
+    Ok(res.rows_affected() == 1)
+}
+
 pub async fn find_account_by_username(
     pool: &PgPool,
     username: &str,
