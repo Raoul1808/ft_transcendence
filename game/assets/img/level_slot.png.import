@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://75jnj2ti2ls4"
-path="res://.godot/imported/nin_staff.png-f76c03aeb601bf645710d2a728eb0490.ctex"
+uid="uid://bh0edlumgudsx"
+path="res://.godot/imported/level_slot.png-cbb3d36df3d2b3f00433495c639779f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/nin_staff.png"
-dest_files=["res://.godot/imported/nin_staff.png-f76c03aeb601bf645710d2a728eb0490.ctex"]
+source_file="res://assets/img/level_slot.png"
+dest_files=["res://.godot/imported/level_slot.png-cbb3d36df3d2b3f00433495c639779f4.ctex"]
 
 [params]
 

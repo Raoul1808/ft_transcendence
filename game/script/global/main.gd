@@ -19,8 +19,6 @@ var timer_label
 var can_move = false
 var map_load = "map_1"
 
-var nin_staff_spawn:bool = false
-
 var nin_id = 0
 
 func change_mode(b: bool, mode: String):
@@ -95,17 +93,12 @@ func start_game(b: bool):
 	for child in get_tree().current_scene.get_node("body").get_children():
 		child.free()
 	Round = 1
-	var ns:bool = false
-	if (randi_range(1,5) == 1):
-		ns = true
-		nin_staff_spawn = true
 	if (b):
 		Network.send_text(JSON.stringify(
 			{
 				"type": "start_game",
 				"mode": game_mode,
 				"time": infinit_time,
-				"nin_staff": ns
 			}
 		))
 	start_round()

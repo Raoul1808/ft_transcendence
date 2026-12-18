@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://5e51hvdgx1ty" path="res://assets/palette/UI/palette_button.png" id="7_ryan0"]
 [ext_resource type="Texture2D" uid="uid://c3h8t70dj4qyi" path="res://assets/palette/UI/palette_button_3.png" id="9_ryan0"]
 [ext_resource type="Texture2D" uid="uid://b1jhhmd85otsd" path="res://assets/img/arrow_button.png" id="9_tp5ri"]
-[ext_resource type="Texture2D" uid="uid://dx3n1ryli4s2g" path="res://assets/img/killer_badge.png" id="15_3ksf5"]
+[ext_resource type="Texture2D" uid="uid://bh0edlumgudsx" path="res://assets/img/level_slot.png" id="13_5ywbg"]
 [ext_resource type="Texture2D" uid="uid://ds3cx4hkrojr4" path="res://assets/img/lock.png" id="15_5ywbg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3j6gw"]
@@ -169,14 +169,6 @@ shader = ExtResource("5_0qjki")
 shader_parameter/original_palettes = ExtResource("7_ryan0")
 shader_parameter/new_palettes = ExtResource("6_b5xf3")
 shader_parameter/colors_counts = 15
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ntpym"]
-atlas = ExtResource("15_3ksf5")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qfh5x"]
-atlas = ExtResource("15_3ksf5")
-region = Rect2(0, 0, 32, 32)
 
 [node name="menu" type="Control" unique_id=1183571336]
 layout_mode = 3
@@ -580,6 +572,34 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
+[node name="lvlRect" type="TextureRect" parent="CanvasLayer/client_info/NinePatchRect" unique_id=1617440412]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60.0
+offset_bottom = 60.0
+grow_horizontal = 0
+texture = ExtResource("13_5ywbg")
+
+[node name="Label" type="Label" parent="CanvasLayer/client_info/NinePatchRect/lvlRect" unique_id=1839113126]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_top = -11.0
+offset_right = 48.0
+offset_bottom = 13.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("1_flhli")
+theme_override_font_sizes/font_size = 23
+text = "50"
+horizontal_alignment = 1
+
 [node name="player_name" type="Label" parent="CanvasLayer/client_info" unique_id=144303835]
 layout_mode = 1
 anchors_preset = 10
@@ -731,25 +751,6 @@ theme_override_fonts/font = ExtResource("1_flhli")
 theme_override_font_sizes/font_size = 25
 text = "Purple Wizard"
 
-[node name="badge" type="TextureRect" parent="CanvasLayer/client_info" unique_id=1869404289]
-layout_mode = 0
-offset_left = 6.0
-offset_top = 7.0
-offset_right = 46.0
-offset_bottom = 47.0
-texture = SubResource("AtlasTexture_ntpym")
-
-[node name="nb_kill" type="Label" parent="CanvasLayer/client_info/badge" unique_id=389325031]
-visible = false
-layout_mode = 0
-offset_left = 1.0
-offset_top = 37.0
-offset_right = 36.0
-offset_bottom = 60.0
-theme_override_fonts/font = ExtResource("1_flhli")
-text = "0"
-horizontal_alignment = 1
-
 [node name="not_client_info" type="Control" parent="CanvasLayer" unique_id=222965880]
 layout_mode = 3
 anchor_left = 0.78800005
@@ -775,6 +776,30 @@ patch_margin_left = 32
 patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
+
+[node name="lvlRect" type="TextureRect" parent="CanvasLayer/not_client_info/NinePatchRect" unique_id=395881459]
+layout_mode = 1
+offset_right = 60.0
+offset_bottom = 60.0
+texture = ExtResource("13_5ywbg")
+
+[node name="Label" type="Label" parent="CanvasLayer/not_client_info/NinePatchRect/lvlRect" unique_id=1193555882]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_top = -11.0
+offset_right = 48.0
+offset_bottom = 13.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("1_flhli")
+theme_override_font_sizes/font_size = 23
+text = "50"
+horizontal_alignment = 1
 
 [node name="player_connected" type="Control" parent="CanvasLayer/not_client_info" unique_id=1640124288]
 visible = false
@@ -836,25 +861,6 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("1_flhli")
 theme_override_font_sizes/font_size = 30
 text = "waiting for player..."
-
-[node name="badge2" type="TextureRect" parent="CanvasLayer/not_client_info" unique_id=45506107]
-layout_mode = 0
-offset_left = 6.0
-offset_top = 7.0
-offset_right = 46.0
-offset_bottom = 47.0
-texture = SubResource("AtlasTexture_qfh5x")
-
-[node name="not_nb_kill" type="Label" parent="CanvasLayer/not_client_info/badge2" unique_id=1561201184]
-visible = false
-layout_mode = 0
-offset_left = 1.0
-offset_top = 37.0
-offset_right = 36.0
-offset_bottom = 60.0
-theme_override_fonts/font = ExtResource("1_flhli")
-text = "0"
-horizontal_alignment = 1
 
 [node name="not_game_leader" type="Control" parent="CanvasLayer" unique_id=906950895]
 layout_mode = 3
@@ -933,7 +939,3 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/client_info/skin_selection/next_pal" to="." method="_on_next_pal_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/client_info/skin_selection/next_pal" to="." method="_on_next_pal_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/client_info/skin_selection/next_pal" to="." method="_on_next_pal_pressed"]
-[connection signal="mouse_entered" from="CanvasLayer/client_info/badge" to="." method="_on_badge_mouse_entered"]
-[connection signal="mouse_exited" from="CanvasLayer/client_info/badge" to="." method="_on_badge_mouse_exited"]
-[connection signal="mouse_entered" from="CanvasLayer/not_client_info/badge2" to="." method="_on_badge_2_mouse_entered"]
-[connection signal="mouse_exited" from="CanvasLayer/not_client_info/badge2" to="." method="_on_badge_2_mouse_exited"]

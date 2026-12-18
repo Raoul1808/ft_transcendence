@@ -75,7 +75,11 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	
+	$CanvasLayer/client_info/NinePatchRect/lvlRect/Label.text = str(Network.client_player_ins.lvl);
+	if (Network.lobby_full):
+		$CanvasLayer/not_client_info/NinePatchRect/lvlRect/Label.text = str(Network.not_client_player_ins.lvl);
+	else:
+		$CanvasLayer/not_client_info/NinePatchRect/lvlRect/Label.text = "---";
 	if (Network.lobby_full == true):
 		#$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
@@ -119,32 +123,6 @@ func _process(_delta: float) -> void:
 	if ($CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.frame == 2):
 		$CanvasLayer/game_leader/point_selector/pnext/AnimatedSprite2D.pause()
 		
-	
-	if (player_kill >= 10 && player_kill < 50):
-		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(32.0, 32.0));
-	elif (player_kill >= 50 && player_kill < 100):
-		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 32.0), Vector2(32.0, 32.0));
-	elif (player_kill >= 100 && player_kill < 250):
-		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 64.0), Vector2(32.0, 32.0));
-	elif (player_kill >= 250):
-		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 96.0), Vector2(32.0, 32.0));
-	else:
-		$CanvasLayer/client_info/badge.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(1.0, 1.0));
-	
-	if (not_player_kill >= 10 && not_player_kill < 50):
-		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(32.0, 32.0));
-	elif (not_player_kill >= 50 && not_player_kill < 100):
-		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 32.0), Vector2(32.0, 32.0));
-	elif (not_player_kill >= 100 && not_player_kill < 250):
-		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 64.0), Vector2(32.0, 32.0));
-	elif (not_player_kill >= 250):
-		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 96.0), Vector2(32.0, 32.0));
-	else:
-		$CanvasLayer/not_client_info/badge2.texture.region = Rect2(Vector2(0.0, 0.0), Vector2(1.0, 1.0));
-	
-	if Input.is_action_just_pressed("look"):
-		not_player_kill += 6
-		#print(player_kill)
 
 func _on_start_pressed() -> void:
 	Main.start_game(true)
