@@ -11,6 +11,8 @@
   - https://docs.rs/sqlx/0.9.1/sqlx/
 - totp-rs
   - https://docs.rs/totp-rs/latest/totp_rs/
+- tower\_governor
+  - https://docs.rs/tower_governor/latest/tower_governor/
 
 ## Frontend
 
