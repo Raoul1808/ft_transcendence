@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx3n1ryli4s2g"
-path="res://.godot/imported/killer_badge.png-c2b7c4546f6b1e4615c7611828372829.ctex"
+uid="uid://bybbqoutfn5u6"
+path="res://.godot/imported/palette_logo_2.png-e509b8b7081a4647ad8d71dc65b967ee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/killer_badge.png"
-dest_files=["res://.godot/imported/killer_badge.png-c2b7c4546f6b1e4615c7611828372829.ctex"]
+source_file="res://assets/palette/UI/palette_logo_2.png"
+dest_files=["res://.godot/imported/palette_logo_2.png-e509b8b7081a4647ad8d71dc65b967ee.ctex"]
 
 [params]
 

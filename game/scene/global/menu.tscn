@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://dsky86ep17jm7" path="res://assets/img/button.png" id="3_u82at"]
 [ext_resource type="Shader" uid="uid://duab7l8wf8vb1" path="res://assets/shader/palette_swap.tres" id="5_0qjki"]
 [ext_resource type="Texture2D" uid="uid://cuk57md37gq2c" path="res://assets/palette/UI/palette_button_2.png" id="6_b5xf3"]
+[ext_resource type="Texture2D" uid="uid://c0hts60n7jcen" path="res://assets/palette/UI/palette_logo.png" id="6_np7kg"]
 [ext_resource type="Texture2D" uid="uid://dwsiktkipyu5m" path="res://assets/palette/player/wizard_palette.png" id="7_pdutf"]
 [ext_resource type="Texture2D" uid="uid://5e51hvdgx1ty" path="res://assets/palette/UI/palette_button.png" id="7_ryan0"]
 [ext_resource type="Texture2D" uid="uid://c3h8t70dj4qyi" path="res://assets/palette/UI/palette_button_3.png" id="9_ryan0"]
@@ -19,6 +20,12 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3j6gw"]
 shader = ExtResource("2_3j6gw")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5ywbg"]
+shader = ExtResource("5_0qjki")
+shader_parameter/original_palettes = ExtResource("6_np7kg")
+shader_parameter/new_palettes = ExtResource("6_np7kg")
+shader_parameter/colors_counts = 24
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u82at"]
 shader = ExtResource("5_0qjki")
@@ -192,18 +199,6 @@ grow_vertical = 2
 texture = ExtResource("2_b5xf3")
 stretch_mode = 1
 
-[node name="title" type="TextureRect" parent="CanvasLayer" unique_id=692985954]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -282.0
-offset_top = -43.0
-offset_right = 282.0
-offset_bottom = 333.0
-grow_horizontal = 2
-texture = ExtResource("3_0qjki")
-stretch_mode = 5
-
 [node name="game_leader" type="Control" parent="CanvasLayer" unique_id=2124292821]
 layout_mode = 3
 anchors_preset = 15
@@ -211,6 +206,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="logo" type="TextureButton" parent="CanvasLayer/game_leader" unique_id=174363594]
+material = SubResource("ShaderMaterial_5ywbg")
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -261.5
+offset_right = 261.5
+offset_bottom = 342.0
+grow_horizontal = 2
+texture_normal = ExtResource("3_0qjki")
+stretch_mode = 5
 
 [node name="map_select" type="NinePatchRect" parent="CanvasLayer/game_leader" unique_id=1813144566]
 layout_mode = 0
@@ -876,6 +884,21 @@ offset_bottom = 97.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="title" type="TextureRect" parent="CanvasLayer/not_game_leader" unique_id=692985954]
+z_index = -1
+material = SubResource("ShaderMaterial_5ywbg")
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -136.5
+offset_top = -529.0
+offset_right = 386.5
+offset_bottom = -187.0
+grow_horizontal = 2
+texture = ExtResource("3_0qjki")
+stretch_mode = 5
+
 [node name="Label" type="Label" parent="CanvasLayer/not_game_leader" unique_id=2070293500]
 layout_mode = 1
 anchors_preset = 8
@@ -895,6 +918,7 @@ text = "game start soon..."
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[connection signal="pressed" from="CanvasLayer/game_leader/logo" to="." method="_on_texture_button_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_pressed"]

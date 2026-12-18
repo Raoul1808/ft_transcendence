@@ -432,6 +432,8 @@ func _on_lock_mouse_entered() -> void:
 func _on_lock_mouse_exited() -> void:
 	$CanvasLayer/client_info/TextureRect/lock/Label.hide()
 
+
+
 #==============================================
 #map select
 #==============================================
@@ -533,3 +535,7 @@ func _on_nin_pressed() -> void:
 			Network.not_client_player_ins.nin_left = 3
 		$CanvasLayer/game_leader/nin.text = "magic mine: on"
 	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))
+
+func _on_texture_button_pressed() -> void:
+	$CanvasLayer/game_leader/logo.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_logo_2.png"))
+	
