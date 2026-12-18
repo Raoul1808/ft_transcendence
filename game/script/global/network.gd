@@ -241,6 +241,7 @@ func _process(_delta: float) -> void:
 			if (data["type"] == "start_game"):
 				Main.game_mode = data["mode"]
 				Main.infinit_time = data["time"]
+				Main.nin_staff_spawn = data["nin_staff"]
 				Main.start_game(false)
 				get_tree().current_scene.get_node("menu").get_node("CanvasLayer").hide()
 				get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()

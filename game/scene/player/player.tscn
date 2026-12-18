@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://drox8ohbjr1bs" path="res://assets/img/blue_particle2.png" id="11_1wtbu"]
 [ext_resource type="Texture2D" uid="uid://sftvqb2p51av" path="res://assets/img/leaf.png" id="12_1wtbu"]
 [ext_resource type="Texture2D" uid="uid://uyr6alvfxdob" path="res://assets/img/purple_particle.png" id="12_p3aiu"]
+[ext_resource type="Texture2D" uid="uid://e5pyegmf2yar" path="res://assets/img/nin.png" id="14_f5r2w"]
 
 [sub_resource type="Gradient" id="Gradient_oypl4"]
 offsets = PackedFloat32Array(0, 0.003787879, 1)
@@ -174,7 +175,7 @@ font = ExtResource("10_oypl4")
 font_size = 48
 
 [sub_resource type="AnimatedTexture" id="AnimatedTexture_2m5q5"]
-frames = 3
+frames = 4
 pause = true
 speed_scale = 0.0
 frame_0/texture = ExtResource("11_1wtbu")
@@ -182,6 +183,8 @@ frame_1/texture = ExtResource("12_p3aiu")
 frame_1/duration = 1.0
 frame_2/texture = ExtResource("12_1wtbu")
 frame_2/duration = 1.0
+frame_3/texture = ExtResource("14_f5r2w")
+frame_3/duration = 1.0
 
 [sub_resource type="Curve" id="Curve_p3aiu"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.16194332, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
