@@ -150,6 +150,7 @@ func _on_start_pressed() -> void:
 	Main.start_game(true)
 	$CanvasLayer.hide()
 	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func _on_night_pressed() -> void:
 	Main.change_night(true, not Main.night_mode)
@@ -277,12 +278,12 @@ func _on_next_pal_pressed() -> void:
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = player_palette_id
+	Network.client_player_ins.player_palette_id = true_player_palette_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": player_palette_id,
+					"pal": true_player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -303,12 +304,12 @@ func _on_prev_pal_pressed() -> void:
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = player_palette_id
+	Network.client_player_ins.player_palette_id = true_player_palette_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": player_palette_id,
+					"pal": true_player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -328,13 +329,13 @@ func _on_next_pressed() -> void:
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = player_palette_id
+	Network.client_player_ins.player_palette_id = true_player_palette_id
 	Network.client_player_ins.player_skin_id = player_skin_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": player_palette_id,
+					"pal": true_player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -351,13 +352,13 @@ func _on_prev_pressed() -> void:
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = player_palette_id
+	Network.client_player_ins.player_palette_id = true_player_palette_id
 	Network.client_player_ins.player_skin_id = player_skin_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": player_palette_id,
+					"pal": true_player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -545,12 +546,12 @@ func _on_nin_pressed() -> void:
 		Network.client_player_ins.nin_left = 0
 		if (not Network.not_client_player_ins == null):
 			Network.not_client_player_ins.nin_left = 0
-		$CanvasLayer/game_leader/nin.text = "battle-gnom: off"
+		$CanvasLayer/game_leader/nin.text = "magic mine: off"
 		$CanvasLayer/game_leader/nin/AnimatedSprite2D.play("lock")
 	else:
 		Main.nin = true
 		Network.client_player_ins.nin_left = 3
 		if (not Network.not_client_player_ins == null):
 			Network.not_client_player_ins.nin_left = 3
-		$CanvasLayer/game_leader/nin.text = "battle-gnom: on"
+		$CanvasLayer/game_leader/nin.text = "magic mine: on"
 	Network.send_text(JSON.stringify({"type":"nin", "nin": Main.nin}))

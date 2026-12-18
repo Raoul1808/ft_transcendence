@@ -421,7 +421,7 @@ grow_horizontal = 0
 grow_vertical = 0
 theme_override_fonts/font = ExtResource("1_flhli")
 theme_override_font_sizes/font_size = 30
-text = "battle-gnom: off"
+text = "magic mine: off"
 flat = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CanvasLayer/game_leader/nin" unique_id=1494265375]

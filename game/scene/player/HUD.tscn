@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dixy2cc2e26he" path="res://assets/img/heathbar-1-2.png" id="4_yku6q"]
 [ext_resource type="Texture2D" uid="uid://dfmmujx1kk1m0" path="res://assets/palette/UI/palette_healthbar.png" id="5_na530"]
 [ext_resource type="Texture2D" uid="uid://c7ksnb2kkjbfp" path="res://assets/img/mine.png" id="8_v1hmg"]
+[ext_resource type="Texture2D" uid="uid://wapyfaem0ia8" path="res://assets/img/crossair.png" id="9_na530"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sacm7"]
 shader = ExtResource("3_yku6q")
@@ -121,8 +122,8 @@ size_flags_vertical = 0
 z_index = 100
 z_as_relative = false
 material = SubResource("ShaderMaterial_sacm7")
-position = Vector2(150, 0)
-scale = Vector2(2, 2)
+position = Vector2(108.80208, 17.5)
+scale = Vector2(1.6354166, 1.6354166)
 texture = ExtResource("3_xlll8")
 region_filter_clip_enabled = true
 
@@ -201,5 +202,9 @@ visible = false
 offset_right = 40.0
 offset_bottom = 23.0
 text = "10"
+
+[node name="crossair" type="Sprite2D" parent="CanvasLayer" unique_id=1104584804]
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("9_na530")
 
 [connection signal="timeout" from="CanvasLayer/Control2/healthbar/Timer" to="." method="_on_timer_timeout"]

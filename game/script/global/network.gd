@@ -63,11 +63,11 @@ func init_react_bridge():
 	ReactBridge.emit_to_react("ready", {})
 
 func _ready():
+	set_process(false)
 	init_react_bridge()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		print("close websocket")
 		socket.close()
 
 func _on_react_event(event: String, data: Dictionary):
@@ -76,6 +76,9 @@ func _on_react_event(event: String, data: Dictionary):
 		get_tree().current_scene.get_node("menu").update_player_info()
 	if (event == "chat_send"):
 		send_chat_message(data["mss"])
+	if (event == "close_ws"):
+		socket.close()
+		set_process(false)
 	if (event == "network-info"):
 		websocket_url = data["websocket_url"]
 		room = data["room"]
@@ -145,8 +148,11 @@ func _process(_delta: float) -> void:
 					#player_list = data["list"]
 					load_player()
 			
+			if (data["type"] == "error"):
+				ReactBridge.emit_to_react("error", {"reason": data["reason"]})
+			
 			if (data["type"] == "opponent_left"):
-				ReactBridge.emit_to_react("opponent_left")
+				ReactBridge.emit_to_react("opponent_left", {"username":not_client_player_ins.username})
 				lobby_full = false
 				for child in get_tree().current_scene.get_node("map_container").get_children():
 					child.free()
@@ -158,6 +164,10 @@ func _process(_delta: float) -> void:
 				client_player_ins.player_id = 1
 				player_list.clear()
 				player_list.push_back(1)
+			
+			if (data["type"] == "xp_update"):
+				not_client_player_ins.lvl = data["lvl"]
+				not_client_player_ins.xp = data["xp"]
 			
 			if (data["type"] == "chat_message"):
 				ReactBridge.emit_to_react("chat_recv", data)

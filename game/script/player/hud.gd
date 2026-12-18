@@ -10,6 +10,7 @@ func _ready() -> void:
 func _input(event):
 	if event is InputEventMouseMotion:
 		$CanvasLayer/weapon_cooldown.position = event.position
+		$CanvasLayer/crossair.position = event.position
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
