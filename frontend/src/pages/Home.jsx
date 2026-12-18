@@ -17,8 +17,7 @@ const Home = ({ isLoggedIn }) => {
     }
 
     const handleMatchmaking = () => {
-        toast.info("Coming soon")
-        // navigate("/Auth")
+        navigate("/Game?matchmaking=true")
     }
 
     const handleRedirect = () => {

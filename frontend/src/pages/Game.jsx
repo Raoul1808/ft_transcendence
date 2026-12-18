@@ -6,6 +6,7 @@ import LobbyHeader from "../components/LobbyHeader"
 import LobbyChat from "../components/LobbyChat"
 import GodotGameFrame from "../components/GodotGameFrame"
 import useCurrentUser from "../hooks/useCurrentUser"
+import useMatchmakingFlow from "../hooks/useMatchmakingFlow"
 import useGameChat from "../hooks/useGameChat"
 import useInviteFlow from "../hooks/useInviteFlow"
 import { parseErrorPayload } from "../utils/gameHelpers"
@@ -15,6 +16,10 @@ const Game = () => {
     const [searchParams] = useSearchParams()
     const room = searchParams.get("room")
     const invitedUser = searchParams.get("invited")
+    const isMatchmaking = searchParams.get("matchmaking") === "true"
+    const [matchmakingCloseWsSignal, setMatchmakingCloseWsSignal] = useState(0)
+    const [matchmakingReconnectSignal, setMatchmakingReconnectSignal] =
+        useState(0)
 
     const { user } = useCurrentUser()
     const username = user?.username ?? ""
@@ -29,21 +34,77 @@ const Game = () => {
     const invite = useInviteFlow({
         username,
         room,
-        invitedUser,
+        invitedUser: isMatchmaking ? "" : invitedUser,
         isReady,
         setIsReady,
         navigate,
     })
 
+    const handleMatchmakingRoomReady = useCallback((nextRoom) => {
+        setIsReady(false)
+        if (nextRoom) {
+            setMatchmakingCloseWsSignal(0)
+        }
+    }, [])
+
+    const handleMatchmakingCloseWs = useCallback(() => {
+        setMatchmakingCloseWsSignal((prev) => prev + 1)
+    }, [])
+
+    const handleMatchmakingReconnectWs = useCallback(() => {
+        setMatchmakingReconnectSignal((prev) => prev + 1)
+    }, [])
+
+    const matchmaking = useMatchmakingFlow({
+        enabled: isMatchmaking,
+        username,
+        onRoomReady: handleMatchmakingRoomReady,
+        onCloseWs: handleMatchmakingCloseWs,
+        onReconnectWs: handleMatchmakingReconnectWs,
+        onErrorRedirect: (path) => navigate(path),
+    })
+
+    const activeRoom = isMatchmaking ? matchmaking.room : invite.activeRoom
+    const closeWsSignal = isMatchmaking
+        ? matchmakingCloseWsSignal
+        : invite.closeWsSignal
+    const reconnectSignal = isMatchmaking
+        ? matchmakingReconnectSignal
+        : invite.reconnectSignal
+    const isWaitingForInvite = isMatchmaking
+        ? matchmaking.status === "waiting" && !isReady
+        : invite.isWaitingForInvite
+    const headerTargetUser = isMatchmaking
+        ? "Quick Play"
+        : invite.currentInvitedUser
+    const headerTimeLeft = isMatchmaking
+        ? matchmaking.secondsLeft
+        : invite.timeLeft
+
     const handleGameReady = useCallback(() => {
         setIsReady(true)
-    }, [])
+        if (isMatchmaking) {
+            matchmaking.handleGameReady()
+        }
+    }, [isMatchmaking, matchmaking])
+
+    const handleLeave = useCallback(async () => {
+        if (isMatchmaking) {
+            await matchmaking.cancelMatchmaking()
+            setMatchmakingCloseWsSignal((prev) => prev + 1)
+            toast.info("Left matchmaking queue.")
+            navigate("/")
+            return
+        }
+        await invite.handleLeave()
+    }, [isMatchmaking, matchmaking, invite, navigate])
 
     const handleBridgeError = useCallback(
         (payload) => {
             const parsed = parseErrorPayload(payload)
             if (parsed?.reason === "not invited") {
                 invite.setCloseWsSignal((prev) => prev + 1)
+                setMatchmakingCloseWsSignal((prev) => prev + 1)
                 toast.error(
                     "You are not invited to this room. Try checking your invites!",
                 )
@@ -61,10 +122,10 @@ const Game = () => {
             <MobileLobbyHeader
                 mobileTab={mobileTab}
                 setMobileTab={setMobileTab}
-                isWaitingForInvite={invite.isWaitingForInvite}
-                invitedUser={invite.currentInvitedUser}
-                timeLeft={invite.timeLeft}
-                onLeave={invite.handleLeave}
+                isWaitingForInvite={isWaitingForInvite}
+                invitedUser={headerTargetUser}
+                timeLeft={headerTimeLeft}
+                onLeave={handleLeave}
             />
 
             <div
@@ -72,13 +133,13 @@ const Game = () => {
                     mobileTab === "game" ? "flex" : "hidden"
                 } lg:flex flex-1 lg:w-3/4 h-full min-h-0`}
             >
-                {username && wsUrl && invite.activeRoom ? (
+                {username && wsUrl && activeRoom ? (
                     <GodotGameFrame
                         username={username}
                         wsUrl={wsUrl}
-                        room={invite.activeRoom}
-                        closeWsSignal={invite.closeWsSignal}
-                        reconnectSignal={invite.reconnectSignal}
+                        room={activeRoom}
+                        closeWsSignal={closeWsSignal}
+                        reconnectSignal={reconnectSignal}
                         onGameReady={handleGameReady}
                         onMessage={chat.handleIncomingMessage}
                         toSendMessage={chat.toSendMessage}
@@ -88,9 +149,11 @@ const Game = () => {
                     />
                 ) : (
                     <div className="w-full h-full bg-[#0d0718] flex items-center justify-center p-4 text-center text-white font-kiwi-soda">
-                        {invite.currentInvitedUser || invite.activeRoom
-                            ? "Preparing arena and sending invite..."
-                            : "No room specified. Invite a friend from the Friends page to start!"}
+                        {isMatchmaking
+                            ? "Searching for a match..."
+                            : invite.currentInvitedUser || invite.activeRoom
+                              ? "Preparing arena and sending invite..."
+                              : "No room specified. Invite a friend from the Friends page to start!"}
                     </div>
                 )}
             </div>
@@ -102,11 +165,11 @@ const Game = () => {
             >
                 <div className="hidden lg:block">
                     <LobbyHeader
-                        isWaitingForInvite={invite.isWaitingForInvite}
+                        isWaitingForInvite={isWaitingForInvite}
                         isReady={isReady}
-                        invitedUser={invite.currentInvitedUser}
-                        timeLeft={invite.timeLeft}
-                        onLeave={invite.handleLeave}
+                        invitedUser={headerTargetUser}
+                        timeLeft={headerTimeLeft}
+                        onLeave={handleLeave}
                     />
                 </div>
                 <LobbyChat
