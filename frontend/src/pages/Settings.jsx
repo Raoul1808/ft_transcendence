@@ -11,7 +11,8 @@ const Settings = () => {
     const { user } = useCurrentUser()
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
-    // const [newPassword, setNewPassword] = useState("")
+    const [newPassword, setNewPassword] = useState("")
+    const [checkNewPassword, setCheckNewPassword] = useState("")
     const [isLinked, setIsLinked] = useState(false)
     const [isTotp, setIsTotp] = useState(false)
     const [isPass, setIsPass] = useState(false)
@@ -50,6 +51,43 @@ const Settings = () => {
             }
             if (response.status === 401) {
                 toast.error("You need to be connected to change your username.")
+            } else if (response.status === 403) {
+                toast.error("Wrong password :(")
+            } else if (response.status === 409) {
+                toast.error("This username is already taken")
+            }
+        } catch (err) {
+            console.log(err)
+            toast.error("Server error, try again")
+        }
+    }
+
+    const handlePassChange = async (e) => {
+        e.preventDefault()
+        if (newPassword.length < 8 || newPassword.length > 32) {
+            toast.error("Your password must be between 8 and 32 characters!")
+            return
+        }
+        if (newPassword !== checkNewPassword) {
+            toast.error("Register all the fields properly!")
+            return
+        }
+        let body = { current_password: password, new_password: newPassword }
+        if (isLinked && !isPass) body = { new_password: newPassword }
+        try {
+            const response = await fetch("/api/me/password", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify(body),
+            })
+
+            if (response.ok) {
+                toast.success("Your password was changed :D")
+                return
+            }
+            if (response.status === 401) {
+                toast.error("You need to be connected to change your password.")
             } else if (response.status === 403) {
                 toast.error("Wrong password :(")
             } else if (response.status === 409) {
@@ -265,7 +303,10 @@ const Settings = () => {
                     </button>
                 </form>
 
-                <form className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-4">
+                <form
+                    onSubmit={handlePassChange}
+                    className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-4"
+                >
                     <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                         Security
                     </h2>
@@ -273,27 +314,39 @@ const Settings = () => {
                         <div className="text-sm text-gray-200 self-center">
                             Password
                         </div>
+                        {isPass && (
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => {
+                                    setPassword(e.target.value)
+                                }}
+                                placeholder="Current password.."
+                                className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            />
+                        )}
+
                         <input
                             type="password"
-                            placeholder="Current password.."
-                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
-                        />
-                        <input
-                            type="password"
+                            value={newPassword}
+                            onChange={(e) => {
+                                setNewPassword(e.target.value)
+                            }}
                             placeholder="New password.."
                             className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                         <input
                             type="password"
+                            value={checkNewPassword}
+                            onChange={(e) => {
+                                setCheckNewPassword(e.target.value)
+                            }}
                             placeholder="Confirm new password.."
                             className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                         />
                     </div>
                     <button
-                        type="button"
-                        onClick={() => {
-                            toast.error("Coming soon")
-                        }}
+                        type="submit"
                         className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                     >
                         Save New Password

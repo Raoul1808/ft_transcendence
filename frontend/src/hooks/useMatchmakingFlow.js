@@ -57,84 +57,91 @@ const useMatchmakingFlow = ({
         }
     }, [])
 
-    const requestMatchmaking = useCallback(async ({ isRetry = false } = {}) => {
-        if (cancelledRef.current || finishedRef.current || inFlightRef.current) {
-            return
-        }
-
-        inFlightRef.current = true
-        try {
-            const res = await fetch("/api/matchmaking", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-            })
-
-            if (cancelledRef.current || finishedRef.current) return
-
-            if (res.status === 401) {
-                toast.error("You need to be signed in for matchmaking.")
-                callbacksRef.current.onErrorRedirect?.("/")
+    const requestMatchmaking = useCallback(
+        async ({ isRetry = false } = {}) => {
+            if (
+                cancelledRef.current ||
+                finishedRef.current ||
+                inFlightRef.current
+            ) {
                 return
             }
 
-            if (!res.ok) {
-                toast.error("Matchmaking failed. Please try again.")
-                callbacksRef.current.onErrorRedirect?.("/")
-                return
-            }
+            inFlightRef.current = true
+            try {
+                const res = await fetch("/api/matchmaking", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                })
 
-            const data = await res.json().catch(() => null)
-            if (!data?.room) {
-                toast.error("Matchmaking did not return a room.")
-                callbacksRef.current.onErrorRedirect?.("/")
-                return
-            }
+                if (cancelledRef.current || finishedRef.current) return
 
-            setRoom(data.room)
-            callbacksRef.current.onRoomReady?.(data.room, { isRetry })
+                if (res.status === 401) {
+                    toast.error("You need to be signed in for matchmaking.")
+                    callbacksRef.current.onErrorRedirect?.("/")
+                    return
+                }
 
-            if (data.status === "matched") {
-                stopTimers()
-                setSecondsLeft(0)
-                setStatus("matched")
-                if (isRetry) callbacksRef.current.onReconnectWs?.()
-                return
-            }
+                if (!res.ok) {
+                    toast.error("Matchmaking failed. Please try again.")
+                    callbacksRef.current.onErrorRedirect?.("/")
+                    return
+                }
 
-            if (data.status === "waiting") {
-                setStatus("waiting")
-                if (isRetry) callbacksRef.current.onReconnectWs?.()
+                const data = await res.json().catch(() => null)
+                if (!data?.room) {
+                    toast.error("Matchmaking did not return a room.")
+                    callbacksRef.current.onErrorRedirect?.("/")
+                    return
+                }
 
-                stopTimers()
-                const endAt = Date.now() + RETRY_DELAY_MS
-                setSecondsLeft(Math.ceil(RETRY_DELAY_MS / 1000))
+                setRoom(data.room)
+                callbacksRef.current.onRoomReady?.(data.room, { isRetry })
 
-                tickIntervalRef.current = setInterval(() => {
-                    if (cancelledRef.current || finishedRef.current) return
-                    const left = Math.max(
-                        0,
-                        Math.ceil((endAt - Date.now()) / 1000),
-                    )
-                    setSecondsLeft(left)
-                }, 1000)
-
-                retryTimeoutRef.current = setTimeout(() => {
+                if (data.status === "matched") {
                     stopTimers()
-                    if (cancelledRef.current || finishedRef.current) return
-                    callbacksRef.current.onCloseWs?.()
-                    requestMatchmaking({ isRetry: true })
-                }, RETRY_DELAY_MS)
+                    setSecondsLeft(0)
+                    setStatus("matched")
+                    if (isRetry) callbacksRef.current.onReconnectWs?.()
+                    return
+                }
+
+                if (data.status === "waiting") {
+                    setStatus("waiting")
+                    if (isRetry) callbacksRef.current.onReconnectWs?.()
+
+                    stopTimers()
+                    const endAt = Date.now() + RETRY_DELAY_MS
+                    setSecondsLeft(Math.ceil(RETRY_DELAY_MS / 1000))
+
+                    tickIntervalRef.current = setInterval(() => {
+                        if (cancelledRef.current || finishedRef.current) return
+                        const left = Math.max(
+                            0,
+                            Math.ceil((endAt - Date.now()) / 1000),
+                        )
+                        setSecondsLeft(left)
+                    }, 1000)
+
+                    retryTimeoutRef.current = setTimeout(() => {
+                        stopTimers()
+                        if (cancelledRef.current || finishedRef.current) return
+                        callbacksRef.current.onCloseWs?.()
+                        requestMatchmaking({ isRetry: true })
+                    }, RETRY_DELAY_MS)
+                }
+            } catch (err) {
+                if (cancelledRef.current) return
+                console.error("[matchmaking] POST error:", err)
+                toast.error("Server error during matchmaking.")
+                callbacksRef.current.onErrorRedirect?.("/")
+            } finally {
+                inFlightRef.current = false
             }
-        } catch (err) {
-            if (cancelledRef.current) return
-            console.error("[matchmaking] POST error:", err)
-            toast.error("Server error during matchmaking.")
-            callbacksRef.current.onErrorRedirect?.("/")
-        } finally {
-            inFlightRef.current = false
-        }
-    }, [stopTimers])
+        },
+        [stopTimers],
+    )
 
     useEffect(() => {
         if (!enabled || !username) return
