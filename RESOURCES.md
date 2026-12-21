@@ -20,6 +20,9 @@
 
 ## Game
 
+- Godot Docs
+  - https://docs.godotengine.org/en/stable/index.html
+
 ## Misc
 
 How TOTP works
