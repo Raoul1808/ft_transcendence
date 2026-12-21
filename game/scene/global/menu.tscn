@@ -865,14 +865,6 @@ text = "game start soon..."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label" type="Label" parent="CanvasLayer" unique_id=1213600707]
-offset_left = 413.0
-offset_top = 11.0
-offset_right = 954.0
-offset_bottom = 294.0
-theme_override_font_sizes/font_size = 50
-text = "PUTE"
-
 [connection signal="pressed" from="CanvasLayer/game_leader/logo" to="." method="_on_texture_button_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_mouse_exited"]
