@@ -10,6 +10,7 @@ func _ready() -> void:
 func _input(event):
 	if event is InputEventMouseMotion:
 		$CanvasLayer/weapon_cooldown.position = event.position
+		$CanvasLayer/crossair.position = event.position
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
@@ -33,7 +34,12 @@ func _process(_delta: float) -> void:
 	health_to_remove *= $CanvasLayer/Control2/healthbar/Timer.time_left
 	#print(Network.client_player_ins.healt)
 	$CanvasLayer/timer.text = str(int(floor($CanvasLayer/timer/Timer.time_left)))
-
+	
+	if (Network.client_player_ins.weapon != -1):
+		$CanvasLayer/weapon/TextureRect.texture = load(WeaponData.weapon_data[Network.client_player_ins.weapon][3])
+	else:
+		$CanvasLayer/weapon/TextureRect.texture = null
+	
 
 func healthbar_(dmg: int):
 	
