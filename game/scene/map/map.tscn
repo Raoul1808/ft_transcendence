@@ -43,7 +43,6 @@
 [ext_resource type="Material" uid="uid://c0rcpx05ev03u" path="res://assets/shader/shadermap/grass.tres" id="39_fkf0t"]
 [ext_resource type="PackedScene" uid="uid://4jfsayoov75b" path="res://scene/map/sun.tscn" id="41_7arbw"]
 [ext_resource type="Material" uid="uid://c57yf55jwffd0" path="res://assets/shader/shadermap/gravel.tres" id="41_uhfd2"]
-[ext_resource type="PackedScene" uid="uid://cm5yd1svl3nhq" path="res://scene/item/loot_weapon.tscn" id="43_fkf0t"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_7e1d4"]
 tile_data = PackedInt32Array(0, 65537, 196609, 65536, 1, 1, 1, 65537, 65537, 65537, 131073, 131073)
@@ -2322,11 +2321,6 @@ tile_set = SubResource("TileSet_rtavr")
 [node name="spawns" type="Node" parent="." unique_id=1695211574]
 
 [node name="weapons" type="Node" parent="." unique_id=1920750391]
-
-[node name="weapon_loot" parent="weapons" unique_id=1684534147 instance=ExtResource("43_fkf0t")]
-position = Vector2(1254, 739)
-weapon_id = 3
-nin_staff = true
 
 [node name="PointLight2D" type="PointLight2D" parent="." unique_id=1831965099]
 visible = false

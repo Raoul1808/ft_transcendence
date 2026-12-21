@@ -269,6 +269,7 @@ func _ready() -> void:
 		$Camera2D.enabled = false
 	$AnimatedSprite2D.material = $AnimatedSprite2D.material.duplicate()
 	update_skin()
+	$GPUParticles2D.restart()
 
 #===========================================================================
 #network function
