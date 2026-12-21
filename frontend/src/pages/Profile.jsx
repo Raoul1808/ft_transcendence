@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
+import MatchesApiFetch from "../components/MatchesApiFetch"
 import setting_icon from "./../assets/setting_icon.png"
 import Wizard from "./../assets/Wizard.png"
 import ducking_wizard from "./../assets/ducking_wizard.png"
@@ -82,7 +83,7 @@ const Profile = () => {
                             Match history
                         </h2>
                         <div className="overflow-y-auto flex-1 scrollbar-none rounded-lg p-2 bg-black/25 mt-2">
-                            UwU
+                            <MatchesApiFetch username={user.username} />
                         </div>
                     </div>
                 </div>
