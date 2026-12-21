@@ -3,6 +3,8 @@ use std::sync::Arc;
 use axum::{http::StatusCode, response::IntoResponse};
 use thiserror::Error;
 
+use crate::avatar_cache::AvatarCacheError;
+
 #[derive(Debug, Error)]
 pub enum Error {
     #[error("resource not found")]
@@ -82,6 +84,10 @@ pub enum Error {
 
     #[error("totp setup expired")]
     TotpExpired,
+
+    // TODO: implement status codes for avatar cache errors!
+    #[error("avatar cache error: {0}")]
+    AvatarCache(#[from] AvatarCacheError),
 }
 
 impl Error {
@@ -129,6 +135,10 @@ impl IntoResponse for Error {
             }
             Self::Totp(e) => {
                 tracing::error!("{e}");
+            }
+            Self::AvatarCache(e) => {
+                tracing::error!("{e}");
+                tracing::debug!("{e:?}");
             }
             _ => {}
         };

@@ -43,6 +43,7 @@ func end_game():
 	p2_point = 0
 	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").hide()
 	get_tree().current_scene.get_node("menu").get_node("CanvasLayer").show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func end_round(point: int, b: bool):
 	#del map
@@ -70,12 +71,19 @@ func end_round(point: int, b: bool):
 		var A:float
 		var B:float
 		if (Network.client_player_ins.player_id == 1):
+			Network.client_player_ins.add_xp(5 * p1_point)
+			if (p1_point > p2_point):
+				Network.client_player_ins.add_xp(25)
 			A = p1_point
 			B = p2_point
 		else:
+			Network.client_player_ins.add_xp(5 * p2_point)
+			if (p2_point > p1_point):
+				Network.client_player_ins.add_xp(25)
 			B = p1_point
 			A = p2_point
-		Network.send_text_string(JSON.stringify({"type":"result", "score":[A,B]}))
+		Network.send_text_string(JSON.stringify({"type":"result", "score":[A,B], "lvl":Network.client_player_ins.lvl, "xp":Network.client_player_ins.xp}))
+		Network.send_text(JSON.stringify({"type":"xp_update", "lvl":Network.client_player_ins.lvl, "xp":Network.client_player_ins.xp}))
 		end_game()
 	else:
 		start_round()
@@ -85,12 +93,16 @@ func start_game(b: bool):
 	for child in get_tree().current_scene.get_node("body").get_children():
 		child.free()
 	Round = 1
+	#var ns:bool = false
+	#if (randi_range(1,50) == 1):
+		#ns = true
+		#nin_staff_spawn = true
 	if (b):
 		Network.send_text(JSON.stringify(
 			{
 				"type": "start_game",
 				"mode": game_mode,
-				"time": infinit_time
+				"time": infinit_time,
 			}
 		))
 	start_round()

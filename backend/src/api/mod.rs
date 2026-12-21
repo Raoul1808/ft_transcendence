@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use axum::{
     Json, Router,
@@ -8,12 +8,16 @@ use axum::{
     routing::{delete, get, post, put},
 };
 use serde::Serialize;
+use tower_governor::{
+    GovernorLayer, governor::GovernorConfigBuilder, key_extractor::SmartIpKeyExtractor,
+};
 
 use crate::AppState;
 
 pub mod auth;
 mod friends;
 mod game;
+mod gravatar;
 mod intra42;
 pub mod invite;
 mod matchmaking;
@@ -40,6 +44,23 @@ async fn jsonize(request: Request, next: Next) -> Response {
 }
 
 pub fn build_router() -> Router<Arc<AppState>> {
+    let totp_rate_limiter_conf = GovernorConfigBuilder::default()
+        .burst_size(5)
+        .per_second(20)
+        .key_extractor(SmartIpKeyExtractor)
+        .use_headers()
+        .finish()
+        .unwrap();
+
+    let governor_limiter = totp_rate_limiter_conf.limiter().clone();
+    let interval = Duration::from_secs(60);
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(interval).await;
+            governor_limiter.retain_recent();
+        }
+    });
+
     Router::new()
         .route("/matches", get(game::matches))
         .route("/users/{username}/matches", get(game::user_matches))
@@ -53,7 +74,10 @@ pub fn build_router() -> Router<Arc<AppState>> {
         )
         .route("/totp/generate", post(totp::generate))
         .route("/totp/validate", post(totp::validate))
-        .route("/totp/verify", post(totp::verify))
+        .route(
+            "/totp/verify",
+            post(totp::verify).layer(GovernorLayer::new(totp_rate_limiter_conf)),
+        )
         .route("/totp/remove", post(totp::remove))
         .route("/oauth/42/link", post(intra42::link))
         .route("/oauth/42/complete", post(intra42::complete))
@@ -61,6 +85,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
         .route("/me/password", put(auth::change_password))
+        .route("/user/{username}/gravatar", get(gravatar::get_gravatar))
         .route("/friends", get(friends::list))
         .route(
             "/friends/requests",
