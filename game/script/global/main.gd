@@ -93,10 +93,10 @@ func start_game(b: bool):
 	for child in get_tree().current_scene.get_node("body").get_children():
 		child.free()
 	Round = 1
-	var ns:bool = false
-	if (randi_range(1,50) == 1):
-		ns = true
-		nin_staff_spawn = true
+	#var ns:bool = false
+	#if (randi_range(1,50) == 1):
+		#ns = true
+		#nin_staff_spawn = true
 	if (b):
 		Network.send_text(JSON.stringify(
 			{

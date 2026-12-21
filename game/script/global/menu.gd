@@ -75,11 +75,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	$CanvasLayer/client_info/NinePatchRect/lvlRect/Label.text = str(Network.client_player_ins.lvl);
-	if (Network.lobby_full):
-		$CanvasLayer/not_client_info/NinePatchRect/lvlRect/Label.text = str(Network.not_client_player_ins.lvl);
-	else:
-		$CanvasLayer/not_client_info/NinePatchRect/lvlRect/Label.text = "---";
+
 	if (Network.lobby_full == true):
 		#$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()

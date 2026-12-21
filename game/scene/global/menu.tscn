@@ -15,7 +15,6 @@
 [ext_resource type="Texture2D" uid="uid://5e51hvdgx1ty" path="res://assets/palette/UI/palette_button.png" id="7_ryan0"]
 [ext_resource type="Texture2D" uid="uid://c3h8t70dj4qyi" path="res://assets/palette/UI/palette_button_3.png" id="9_ryan0"]
 [ext_resource type="Texture2D" uid="uid://b1jhhmd85otsd" path="res://assets/img/arrow_button.png" id="9_tp5ri"]
-[ext_resource type="Texture2D" uid="uid://bh0edlumgudsx" path="res://assets/img/level_slot.png" id="13_5ywbg"]
 [ext_resource type="Texture2D" uid="uid://ds3cx4hkrojr4" path="res://assets/img/lock.png" id="15_5ywbg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3j6gw"]
@@ -580,34 +579,6 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
-[node name="lvlRect" type="TextureRect" parent="CanvasLayer/client_info/NinePatchRect" unique_id=1617440412]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -60.0
-offset_bottom = 60.0
-grow_horizontal = 0
-texture = ExtResource("13_5ywbg")
-
-[node name="Label" type="Label" parent="CanvasLayer/client_info/NinePatchRect/lvlRect" unique_id=1839113126]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -46.0
-offset_top = -11.0
-offset_right = 48.0
-offset_bottom = 13.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("1_flhli")
-theme_override_font_sizes/font_size = 23
-text = "50"
-horizontal_alignment = 1
-
 [node name="player_name" type="Label" parent="CanvasLayer/client_info" unique_id=144303835]
 layout_mode = 1
 anchors_preset = 10
@@ -784,30 +755,6 @@ patch_margin_left = 32
 patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
-
-[node name="lvlRect" type="TextureRect" parent="CanvasLayer/not_client_info/NinePatchRect" unique_id=395881459]
-layout_mode = 1
-offset_right = 60.0
-offset_bottom = 60.0
-texture = ExtResource("13_5ywbg")
-
-[node name="Label" type="Label" parent="CanvasLayer/not_client_info/NinePatchRect/lvlRect" unique_id=1193555882]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -46.0
-offset_top = -11.0
-offset_right = 48.0
-offset_bottom = 13.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("1_flhli")
-theme_override_font_sizes/font_size = 23
-text = "50"
-horizontal_alignment = 1
 
 [node name="player_connected" type="Control" parent="CanvasLayer/not_client_info" unique_id=1640124288]
 visible = false
