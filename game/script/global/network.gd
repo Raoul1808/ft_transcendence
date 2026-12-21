@@ -31,13 +31,20 @@ func load_player():
 	not_client_player_ins = player_ins
 
 func spawn_player():
-	var spawn: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
-	client_player_ins.position = spawn.position
-	send_text(JSON.stringify({"type": "set_pos", 
-			"id": client_player_ins.player_id,
-			"pos": [client_player_ins.position.x, client_player_ins.position.y],
-			"rot": client_player_ins.rotation
-		}))
+	if (client_player_ins.player_id == 1):
+		var spawn: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
+		client_player_ins.position = spawn.position
+		send_text(JSON.stringify({"type": "set_pos", 
+				"id": client_player_ins.player_id,
+				"pos": [client_player_ins.position.x, client_player_ins.position.y],
+				"rot": client_player_ins.rotation
+			}))
+		var spawn_2: Marker2D = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
+		while (spawn_2.name == spawn.name):
+			spawn_2 = pick_random_child(get_tree().current_scene.get_node("map_container").get_node("map").get_node("spawns"))
+		send_text(JSON.stringify({"type": "spawn", 
+				"pos": [spawn_2.position.x, spawn_2.position.y],
+			}))
 
 func send_text(text: String):
 	var state = socket.get_ready_state()
@@ -63,11 +70,11 @@ func init_react_bridge():
 	ReactBridge.emit_to_react("ready", {})
 
 func _ready():
+	set_process(false)
 	init_react_bridge()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		print("close websocket")
 		socket.close()
 
 func _on_react_event(event: String, data: Dictionary):
@@ -76,6 +83,9 @@ func _on_react_event(event: String, data: Dictionary):
 		get_tree().current_scene.get_node("menu").update_player_info()
 	if (event == "chat_send"):
 		send_chat_message(data["mss"])
+	if (event == "close_ws"):
+		socket.close()
+		set_process(false)
 	if (event == "network-info"):
 		websocket_url = data["websocket_url"]
 		room = data["room"]
@@ -145,8 +155,11 @@ func _process(_delta: float) -> void:
 					#player_list = data["list"]
 					load_player()
 			
+			if (data["type"] == "error"):
+				ReactBridge.emit_to_react("error", {"reason": data["reason"]})
+			
 			if (data["type"] == "opponent_left"):
-				ReactBridge.emit_to_react("opponent_left")
+				ReactBridge.emit_to_react("opponent_left", {"username":not_client_player_ins.username})
 				lobby_full = false
 				for child in get_tree().current_scene.get_node("map_container").get_children():
 					child.free()
@@ -158,6 +171,10 @@ func _process(_delta: float) -> void:
 				client_player_ins.player_id = 1
 				player_list.clear()
 				player_list.push_back(1)
+			
+			if (data["type"] == "xp_update"):
+				not_client_player_ins.lvl = data["lvl"]
+				not_client_player_ins.xp = data["xp"]
 			
 			if (data["type"] == "chat_message"):
 				ReactBridge.emit_to_react("chat_recv", data)
@@ -282,6 +299,15 @@ func _process(_delta: float) -> void:
 				#tex.current_frame = int(data["tex"])
 				get_tree().current_scene.add_child(hit_ins)
 				
+			elif (data["type"] == "spawn"):
+				client_player_ins.position.x = data["pos"][0]
+				client_player_ins.position.y = data["pos"][1]
+				send_text(JSON.stringify({"type": "set_pos", 
+						"id": client_player_ins.player_id,
+						"pos": [client_player_ins.position.x, client_player_ins.position.y],
+						"rot": client_player_ins.rotation
+					}))
+
 			#player update
 			if (get_tree().current_scene.get_node("not_client_player").get_child_count() > 0):
 				if (data["type"] == "player_update" ||
@@ -291,15 +317,20 @@ func _process(_delta: float) -> void:
 					if not_client_player_ins.player_id == data["id"]:
 						if (data["type"] == "set_pos"):
 							not_client_player_ins.update_player(data)
-						if (data["type"] == "player_update"):
+							
+						elif (data["type"] == "player_update"):
 							#child.add_snapshots(Vector2(data["pos"][0],data["pos"][1]), data["sequ"])
 							not_client_player_ins.update_player(data)
+							
 						elif (data["type"] == "player_equip_weapon"):
 							not_client_player_ins.interact_with_loot_not_client()
+							
 						elif (data["type"] == "player_drop_weapon"):
 							not_client_player_ins.drop_weapon()
+							
 						elif (data["type"] == "player_shoot"):
 							not_client_player_ins.shoot_particule_network(data)
+							
 			if (data["type"] == "player_get_hit"):
 				client_player_ins.get_hit(data["dmg"], false)
 			

@@ -30,7 +30,6 @@ window/size/viewport_width=1440
 window/size/viewport_height=864
 window/stretch/mode="canvas_items"
 window/stretch/aspect="ignore"
-mouse_cursor/custom_image="uid://wapyfaem0ia8"
 mouse_cursor/custom_image_hotspot=Vector2(32, 32)
 
 [input]

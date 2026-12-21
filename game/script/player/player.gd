@@ -107,10 +107,17 @@ func interact_with_loot_not_client():
 #============================================================================
 
 func check_level_up():
-	if ((lvl + lvl) * 30 >= xp):
-		lvl += 1
-		xp -= (lvl + lvl) * 30
-		check_level_up()
+	if (not lvl >= 100):
+		if ((lvl + lvl) * 30 >= xp):
+			lvl += 1
+			xp -= (lvl + lvl) * 30
+			check_level_up()
+			return (true)
+	return (false)
+
+func add_xp(xpp: int):
+	xp += xpp
+	check_level_up()
 
 #============================================================================
 #spawn nin
@@ -180,7 +187,7 @@ func drop_weapon():
 		droped_weapon_ins.add_to_group("weapon_loot")
 		droped_weapon_ins.weapon_id = weapon
 		droped_weapon_ins.position = position
-		get_tree().current_scene.add_child(droped_weapon_ins)
+		get_tree().current_scene.get_node("map_container").get_node("map").get_node("weapons").add_child(droped_weapon_ins)
 		weapon = -1
 		$hand/Sprite2D.texture = null
 		if client_player:
@@ -218,7 +225,6 @@ func shoot_particule_network(data: Dictionary):
 
 func _on_weapon_cooldown_timeout() -> void:
 	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("weapon_cooldown").hide()
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func use_weapon():
 	if (weapon != -1):
@@ -228,7 +234,6 @@ func use_weapon():
 			$weapon_cooldown.wait_time = WeaponData.weapon_data[weapon][6]
 			$weapon_cooldown.start()
 			get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").get_node("weapon_cooldown").show()
-			Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 		var shoot = load("res://scene/item/ray_bullet.tscn")
 		var shoot_ins : Node2D = shoot.instantiate()
 		shoot_ins.position = position
@@ -264,6 +269,7 @@ func _ready() -> void:
 		$Camera2D.enabled = false
 	$AnimatedSprite2D.material = $AnimatedSprite2D.material.duplicate()
 	update_skin()
+	$GPUParticles2D.restart()
 
 #===========================================================================
 #network function

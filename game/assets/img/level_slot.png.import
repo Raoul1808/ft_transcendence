@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx3n1ryli4s2g"
-path="res://.godot/imported/killer_badge.png-c2b7c4546f6b1e4615c7611828372829.ctex"
+uid="uid://bh0edlumgudsx"
+path="res://.godot/imported/level_slot.png-cbb3d36df3d2b3f00433495c639779f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/img/killer_badge.png"
-dest_files=["res://.godot/imported/killer_badge.png-c2b7c4546f6b1e4615c7611828372829.ctex"]
+source_file="res://assets/img/level_slot.png"
+dest_files=["res://.godot/imported/level_slot.png-cbb3d36df3d2b3f00433495c639779f4.ctex"]
 
 [params]
 
