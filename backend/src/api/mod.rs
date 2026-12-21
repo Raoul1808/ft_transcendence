@@ -14,6 +14,7 @@ use crate::AppState;
 pub mod auth;
 mod friends;
 mod game;
+mod gravatar;
 mod intra42;
 pub mod invite;
 mod totp;
@@ -58,6 +59,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/me", get(auth::me))
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
+        .route("/user/{username}/gravatar", get(gravatar::get_gravatar))
         .route("/friends", get(friends::list))
         .route(
             "/friends/requests",
