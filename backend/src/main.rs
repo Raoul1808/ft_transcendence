@@ -24,6 +24,7 @@ use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitEx
 
 mod api;
 mod auth;
+mod avatar_cache;
 mod cache;
 mod db;
 mod error;
@@ -74,6 +75,8 @@ async fn main() -> io::Result<()> {
         .init();
 
     let _ = dotenvy::dotenv();
+
+    let _ = tokio::fs::create_dir(".avatar_cache").await;
 
     let pool = db::init_db().await;
     db::run_migrations(&pool).await;
