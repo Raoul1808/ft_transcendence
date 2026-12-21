@@ -1,32 +1,30 @@
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import logo from "./../assets/logo.png"
+import { useState } from "react"
 
-function GameButton({ isLoggedIn }) {
+const Home = ({ isLoggedIn }) => {
+    const [playStart, setPlayStart] = useState(false)
     const navigate = useNavigate()
 
-    function handleClick() {
+    const handleClick = () => {
         if (isLoggedIn) {
-            toast.info("To start playing, invite a friend!")
-            navigate("/Friends")
+            setPlayStart(true)
         } else {
             toast.info("Sign in or create an account to play!")
             navigate("/Auth")
         }
     }
 
-    return (
-        <button
-            onClick={handleClick}
-            type="button"
-            className="px-5 py-2.5 sm:px-7 sm:py-3.5 self-center border border-amber-300 bg-wizard-purple hover:bg-wizard-purple/80 rounded-lg text-white text-2xl sm:text-4xl mt-4 cursor-pointer shadow-sm transition"
-        >
-            Start Playing
-        </button>
-    )
-}
+    const handleMatchmaking = () => {
+        navigate("/Game?matchmaking=true")
+    }
 
-const Home = ({ isLoggedIn }) => {
+    const handleRedirect = () => {
+        toast.info("Try adding or inviting a friend!")
+        navigate("/Friends")
+    }
+
     return (
         <div className="w-full px-4 py-8 sm:py-12 self-center flex-1 flex flex-col items-center justify-center gap-3 sm:gap-4">
             <div className="relative flex items-center justify-center mb-4">
@@ -43,7 +41,32 @@ const Home = ({ isLoggedIn }) => {
             <p className="max-w-xl text-base sm:text-lg text-center">
                 A game about wizards shooting each other deep in the forest.
             </p>
-            <GameButton isLoggedIn={isLoggedIn} />
+            {playStart ? (
+                <div className="flex flex-row flex-wrap items-center justify-center gap-4 mt-4">
+                    <button
+                        onClick={handleMatchmaking}
+                        type="button"
+                        className="px-5 py-2.5 sm:px-7 sm:py-3.5 border border-amber-300 bg-wizard-purple hover:bg-wizard-purple/80 rounded-lg text-white text-2xl sm:text-4xl cursor-pointer shadow-sm transition"
+                    >
+                        Quick Start
+                    </button>
+                    <button
+                        onClick={handleRedirect}
+                        type="button"
+                        className="px-5 py-2.5 sm:px-7 sm:py-3.5 border border-amber-300 bg-wizard-purple hover:bg-wizard-purple/80 rounded-lg text-white text-2xl sm:text-4xl cursor-pointer shadow-sm transition"
+                    >
+                        With Friends
+                    </button>
+                </div>
+            ) : (
+                <button
+                    onClick={handleClick}
+                    type="button"
+                    className="px-5 py-2.5 sm:px-7 sm:py-3.5 self-center border border-amber-300 bg-wizard-purple hover:bg-wizard-purple/80 rounded-lg text-white text-2xl sm:text-4xl mt-4 cursor-pointer shadow-sm transition"
+                >
+                    Start Playing
+                </button>
+            )}
         </div>
     )
 }

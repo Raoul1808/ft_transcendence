@@ -20,6 +20,7 @@ mod game;
 mod gravatar;
 mod intra42;
 pub mod invite;
+mod matchmaking;
 mod totp;
 
 #[derive(Serialize)]
@@ -62,6 +63,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
 
     Router::new()
         .route("/matches", get(game::matches))
+        .route("/users/{username}/matches", get(game::user_matches))
         .route("/register", post(auth::register))
         .route("/login", post(auth::login))
         .route("/logout", post(auth::logout))
@@ -82,6 +84,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/me", get(auth::me))
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
+        .route("/me/password", put(auth::change_password))
         .route("/user/{username}/gravatar", get(gravatar::get_gravatar))
         .route("/friends", get(friends::list))
         .route(
@@ -93,5 +96,9 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/invites", get(invite::list).post(invite::create))
         .route("/invites/from/{username}", delete(invite::decline))
         .route("/invites/to/{username}", delete(invite::cancel))
+        .route(
+            "/matchmaking",
+            post(matchmaking::queue).delete(matchmaking::cancel),
+        )
         .layer(from_fn(jsonize))
 }

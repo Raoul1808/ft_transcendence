@@ -1,296 +1,159 @@
-import { useCallback, useEffect, useState } from "react"
-import { useSearchParams } from "react-router-dom"
-import { useNavigate } from "react-router-dom"
-import { GodotBridgeProvider, GodotFrame, useGodot } from "react-godot-bridge"
+import { useCallback, useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "react-toastify"
+import MobileLobbyHeader from "../components/MobileLobbyHeader"
 import LobbyHeader from "../components/LobbyHeader"
 import LobbyChat from "../components/LobbyChat"
-import inviteCountdown from "../hooks/inviteCountdown"
-
-function Controls({
-    username,
-    wsUrl,
-    room,
-    onGameReady,
-    onMessage,
-    toSendMessage,
-    onSentMessage,
-    onOpponentLeft,
-}) {
-    const { emit, on } = useGodot()
-
-    useEffect(() => {
-        const unsubReady = on("ready", () => {
-            console.log("Game launched")
-            emit("user-info", { username: username })
-            emit("network-info", { websocket_url: wsUrl, room: room })
-        })
-
-        const unsubLeft = onOpponentLeft
-            ? on("opponent_left", (payload) => {
-                  console.log("opponent_left event from Godot:", payload)
-              })
-            : undefined
-
-        const unsubGameReady = onGameReady
-            ? on("game_ready", (payload) => {
-                  console.log("game_ready event from Godot:", payload)
-                  onGameReady()
-              })
-            : undefined
-
-        const unsubMessage = onMessage
-            ? on("chat_recv", (payload) => {
-                  console.log("chat_recv payload from Godot:", payload)
-                  onMessage(payload)
-              })
-            : undefined
-
-        return () => {
-            unsubReady?.()
-            unsubGameReady?.()
-            unsubMessage?.()
-            unsubLeft?.()
-        }
-    }, [
-        on,
-        username,
-        wsUrl,
-        room,
-        emit,
-        onGameReady,
-        onMessage,
-        onOpponentLeft,
-    ])
-
-    useEffect(() => {
-        if (!toSendMessage) return
-        console.log("emitting chat_send:", { mss: toSendMessage })
-        emit("chat_send", { mss: toSendMessage })
-        onSentMessage?.()
-    }, [toSendMessage, emit, onSentMessage])
-    return null
-}
-
-const GameFrame = ({
-    username,
-    wsUrl,
-    room,
-    onGameReady,
-    onMessage,
-    toSendMessage,
-    onSentMessage,
-    onOpponentLeft,
-}) => {
-    return (
-        <div className="w-full h-full bg-black [&>div]:h-full [&>div]:w-full [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:block [&_iframe]:border-0">
-            <GodotBridgeProvider appKey="">
-                <GodotFrame
-                    className="w-full h-[78svh] min-h-85 lg:h-full block"
-                    src={`/game-export/game.htm`}
-                    title="game"
-                />
-                <Controls
-                    username={username}
-                    wsUrl={wsUrl}
-                    room={room}
-                    onGameReady={onGameReady}
-                    onMessage={onMessage}
-                    toSendMessage={toSendMessage}
-                    onSentMessage={onSentMessage}
-                    onOpponentLeft={onOpponentLeft}
-                />
-            </GodotBridgeProvider>
-        </div>
-    )
-}
+import GodotGameFrame from "../components/GodotGameFrame"
+import useCurrentUser from "../hooks/useCurrentUser"
+import useMatchmakingFlow from "../hooks/useMatchmakingFlow"
+import useGameChat from "../hooks/useGameChat"
+import useInviteFlow from "../hooks/useInviteFlow"
+import { parseErrorPayload } from "../utils/gameHelpers"
 
 const Game = () => {
-    const [username, setUsername] = useState("")
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    const room = searchParams.get("room")
+    const invitedUser = searchParams.get("invited")
+    const isMatchmaking = searchParams.get("matchmaking") === "true"
+    const [matchmakingCloseWsSignal, setMatchmakingCloseWsSignal] = useState(0)
+    const [matchmakingReconnectSignal, setMatchmakingReconnectSignal] =
+        useState(0)
+
+    const { user } = useCurrentUser()
+    const username = user?.username ?? ""
+
     const [mobileTab, setMobileTab] = useState("game")
+    const [isReady, setIsReady] = useState(false)
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
     const wsUrl = `${protocol}//${window.location.host}/ws`
-    const [searchParams] = useSearchParams()
-    const room = searchParams.get("room")
 
-    const invitedUser = searchParams.get("invited")
-    const [isReady, setIsReady] = useState(false)
-
-    const isWaitingForInvite = invitedUser && !isReady
-    const navigate = useNavigate()
-
-    const cancelOutgoingInvite = useCallback(async () => {
-        if (!invitedUser) return
-        try {
-            await fetch(`/api/invites/to/${invitedUser}`, {
-                method: "DELETE",
-                credentials: "include",
-                keepalive: true,
-            })
-        } catch (err) {
-            console.error("Failed to cancel invite:", err)
-        }
-    }, [invitedUser])
-
-    const timeLeft = inviteCountdown({
-        isActive: isWaitingForInvite,
-        invitedUser,
-        onExpire: cancelOutgoingInvite,
+    const chat = useGameChat(username)
+    const invite = useInviteFlow({
+        username,
+        room,
+        invitedUser: isMatchmaking ? "" : invitedUser,
+        isReady,
+        setIsReady,
         navigate,
     })
 
-    const handleLeave = async () => {
-        if (isWaitingForInvite) {
-            await cancelOutgoingInvite()
-            toast.info("Invite cancelled.")
-        } else {
-            toast.info("You left the game.")
+    const handleMatchmakingRoomReady = useCallback((nextRoom) => {
+        setIsReady(false)
+        if (nextRoom) {
+            setMatchmakingCloseWsSignal(0)
         }
-        navigate("/Friends")
-    }
+    }, [])
+
+    const handleMatchmakingCloseWs = useCallback(() => {
+        setMatchmakingCloseWsSignal((prev) => prev + 1)
+    }, [])
+
+    const handleMatchmakingReconnectWs = useCallback(() => {
+        setMatchmakingReconnectSignal((prev) => prev + 1)
+    }, [])
+
+    const matchmaking = useMatchmakingFlow({
+        enabled: isMatchmaking,
+        username,
+        onRoomReady: handleMatchmakingRoomReady,
+        onCloseWs: handleMatchmakingCloseWs,
+        onReconnectWs: handleMatchmakingReconnectWs,
+        onErrorRedirect: (path) => navigate(path),
+    })
+
+    const activeRoom = isMatchmaking ? matchmaking.room : invite.activeRoom
+    const closeWsSignal = isMatchmaking
+        ? matchmakingCloseWsSignal
+        : invite.closeWsSignal
+    const reconnectSignal = isMatchmaking
+        ? matchmakingReconnectSignal
+        : invite.reconnectSignal
+    const isWaitingForInvite = isMatchmaking
+        ? matchmaking.status === "waiting" && !isReady
+        : invite.isWaitingForInvite
+    const headerTargetUser = isMatchmaking
+        ? "Quick Play"
+        : invite.currentInvitedUser
+    const headerTimeLeft = isMatchmaking
+        ? matchmaking.secondsLeft
+        : invite.timeLeft
 
     const handleGameReady = useCallback(() => {
-        console.log("game_ready received")
         setIsReady(true)
-    }, [])
-
-    useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const response = await fetch("/api/me", {
-                    credentials: "include",
-                })
-                if (response.ok) {
-                    const data = await response.json()
-                    setUsername(data.username)
-                }
-            } catch (err) {
-                console.log("Could not fetch user data for the chat:", err)
-            }
+        if (isMatchmaking) {
+            matchmaking.handleGameReady()
         }
-        fetchUser()
-    }, [])
+    }, [isMatchmaking, matchmaking])
 
-    const [messages, setMessages] = useState([
-        { id: 1, user: "System", text: "Welcome to the lobby chat!" },
-    ])
-    const [toSendMessage, setToSendMessage] = useState("")
-    const MAX_MESSAGES = 100
+    const handleLeave = useCallback(async () => {
+        if (isMatchmaking) {
+            await matchmaking.cancelMatchmaking()
+            setMatchmakingCloseWsSignal((prev) => prev + 1)
+            toast.info("Left matchmaking queue.")
+            navigate("/")
+            return
+        }
+        await invite.handleLeave()
+    }, [isMatchmaking, matchmaking, invite, navigate])
 
-    const appendToBuffer = (prev, msg) => {
-        const next = [...prev, msg]
-        return next.length > MAX_MESSAGES
-            ? next.slice(next.length - MAX_MESSAGES)
-            : next
-    }
-
-    //biome-ignore lint: wtf?
-    const handleSendMessage = useCallback(
-        (text) => {
-            const msg = {
-                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                user: username,
-                text,
+    const handleBridgeError = useCallback(
+        (payload) => {
+            const parsed = parseErrorPayload(payload)
+            if (parsed?.reason === "not invited") {
+                invite.setCloseWsSignal((prev) => prev + 1)
+                setMatchmakingCloseWsSignal((prev) => prev + 1)
+                toast.error(
+                    "You are not invited to this room. Try checking your invites!",
+                )
+                navigate("/")
+            } else if (parsed?.reason === "ws") {
+                toast.error("Invalid connection. Try again.")
+                navigate("/")
             }
-            setMessages((prev) => appendToBuffer(prev, msg))
-            setToSendMessage(text)
         },
-        [username],
+        [invite, navigate],
     )
-
-    //biome-ignore lint: wtf?
-    const handleIncomingMessage = useCallback((payload) => {
-        if (!payload) return
-
-        let parsed = payload
-        if (typeof payload === "string") {
-            try {
-                parsed = JSON.parse(payload)
-            } catch {
-                parsed = { from: "Opponent", mss: payload }
-            }
-        }
-
-        const text = parsed.mss ?? ""
-        if (!text) return
-
-        setMessages((prev) =>
-            appendToBuffer(prev, {
-                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                user: parsed.from ?? "Opponent",
-                text,
-            }),
-        )
-    }, [])
-
-    const clearOutgoingMessage = useCallback(() => {
-        setToSendMessage("")
-    }, [])
 
     return (
         <div className="flex flex-col lg:flex-row w-full min-h-[calc(100svh-4.5rem)] max-lg:landscape:min-h-0 max-lg:landscape:h-auto max-lg:landscape:overflow-visible lg:h-[calc(100svh-4.5rem)] lg:overflow-hidden">
-            <div className="flex lg:hidden items-center justify-between gap-2 px-3 py-2 bg-[#140b24] border-b border-amber-300 text-white shrink-0">
-                <div className="flex rounded-lg bg-black/50 p-0.5 border border-amber-300/60 font-kiwi-soda text-sm">
-                    <button
-                        type="button"
-                        onClick={() => setMobileTab("game")}
-                        className={`px-3 py-1 rounded-md transition cursor-pointer ${
-                            mobileTab === "game"
-                                ? "bg-wizard-purple text-amber-300 font-bold"
-                                : "text-gray-300 hover:text-white"
-                        }`}
-                    >
-                        Arena
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setMobileTab("chat")}
-                        className={`px-3 py-1 rounded-md transition cursor-pointer ${
-                            mobileTab === "chat"
-                                ? "bg-wizard-purple text-amber-300 font-bold"
-                                : "text-gray-300 hover:text-white"
-                        }`}
-                    >
-                        Chat
-                    </button>
-                </div>
-                {isWaitingForInvite && (
-                    <span className="text-xs font-kiwi-soda text-amber-300 truncate">
-                        {invitedUser} ({timeLeft}s)
-                    </span>
-                )}
-
-                <button
-                    type="button"
-                    onClick={handleLeave}
-                    className="px-2.5 py-1 bg-red-600 hover:bg-red-500 text-white font-kiwi-soda text-xs rounded-md shrink-0 cursor-pointer"
-                >
-                    {isWaitingForInvite ? "Cancel" : "Leave"}
-                </button>
-            </div>
+            <MobileLobbyHeader
+                mobileTab={mobileTab}
+                setMobileTab={setMobileTab}
+                isWaitingForInvite={isWaitingForInvite}
+                invitedUser={headerTargetUser}
+                timeLeft={headerTimeLeft}
+                onLeave={handleLeave}
+            />
 
             <div
                 className={`${
                     mobileTab === "game" ? "flex" : "hidden"
                 } lg:flex flex-1 lg:w-3/4 h-full min-h-0`}
             >
-                {username && wsUrl && room ? (
-                    <GameFrame
+                {username && wsUrl && activeRoom ? (
+                    <GodotGameFrame
                         username={username}
                         wsUrl={wsUrl}
-                        room={room}
+                        room={activeRoom}
+                        closeWsSignal={closeWsSignal}
+                        reconnectSignal={reconnectSignal}
                         onGameReady={handleGameReady}
-                        onMessage={handleIncomingMessage}
-                        toSendMessage={toSendMessage}
-                        onSentMessage={clearOutgoingMessage}
-                        onOpponentLeft={navigate}
+                        onMessage={chat.handleIncomingMessage}
+                        toSendMessage={chat.toSendMessage}
+                        onSentMessage={chat.clearOutgoingMessage}
+                        onOpponentLeft={invite.handleOpponentLeft}
+                        onError={handleBridgeError}
                     />
                 ) : (
                     <div className="w-full h-full bg-[#0d0718] flex items-center justify-center p-4 text-center text-white font-kiwi-soda">
-                        {room
-                            ? "Loading arena..."
-                            : "No room specified. Invite a friend from the Friends page to start!"}
+                        {isMatchmaking
+                            ? "Searching for a match..."
+                            : invite.currentInvitedUser || invite.activeRoom
+                              ? "Preparing arena and sending invite..."
+                              : "No room specified. Invite a friend from the Friends page to start!"}
                     </div>
                 )}
             </div>
@@ -304,15 +167,15 @@ const Game = () => {
                     <LobbyHeader
                         isWaitingForInvite={isWaitingForInvite}
                         isReady={isReady}
-                        invitedUser={invitedUser}
-                        timeLeft={timeLeft}
+                        invitedUser={headerTargetUser}
+                        timeLeft={headerTimeLeft}
                         onLeave={handleLeave}
                     />
                 </div>
                 <LobbyChat
                     username={username}
-                    messages={messages}
-                    onSendMessage={handleSendMessage}
+                    messages={chat.messages}
+                    onSendMessage={chat.handleSendMessage}
                 />
             </div>
         </div>

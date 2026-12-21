@@ -22,7 +22,7 @@ const Auth = ({ onLoginSuccess }) => {
     const usernameTooLong = isSignUp && name.length > 32 && !email.includes("@")
     const passwordTooShort =
         isSignUp && password.length > 0 && password.length < 8
-    const passwordTooLong = isSignUp && password.length > 32
+    const passwordTooLong = isSignUp && password.length > 128
     const passwordsDoNotMatch =
         isSignUp && passcheckstr.length > 0 && password !== passcheckstr
 
@@ -45,7 +45,7 @@ const Auth = ({ onLoginSuccess }) => {
                 !email.includes("@") ||
                 passcheckstr === "" ||
                 password.length < 8 ||
-                password.length > 32 ||
+                password.length > 128 ||
                 password !== passcheckstr
             ) {
                 setSubmitted(false)
@@ -195,7 +195,7 @@ const Auth = ({ onLoginSuccess }) => {
                         )}
                         {passwordTooLong && (
                             <div>
-                                Password must be less than 32 characters...
+                                Password must be less than 128 characters...
                             </div>
                         )}
                         {passwordsDoNotMatch && (

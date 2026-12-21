@@ -1,39 +1,14 @@
-import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
+import MatchesApiFetch from "../components/MatchesApiFetch"
 import setting_icon from "./../assets/setting_icon.png"
 import Wizard from "./../assets/Wizard.png"
 import ducking_wizard from "./../assets/ducking_wizard.png"
+import useCurrentUser from "../hooks/useCurrentUser"
 
 const Profile = () => {
-    const [user, setUser] = useState(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
+    const { user, loading, error } = useCurrentUser()
     const navigate = useNavigate()
-
-    useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                const response = await fetch("/api/me", {
-                    method: "GET",
-                    cretendials: "include",
-                })
-
-                if (response.ok) {
-                    const data = await response.json()
-                    setUser(data)
-                } else {
-                    setError("Please sign-in to see your profile!")
-                }
-            } catch (err) {
-                console.log(err)
-                setError("Profile couldn't load, try again later :(")
-            } finally {
-                setLoading(false)
-            }
-        }
-        fetchProfile()
-    }, [])
 
     if (loading)
         return (
@@ -108,7 +83,7 @@ const Profile = () => {
                             Match history
                         </h2>
                         <div className="overflow-y-auto flex-1 scrollbar-none rounded-lg p-2 bg-black/25 mt-2">
-                            UwU
+                            <MatchesApiFetch username={user.username} />
                         </div>
                     </div>
                 </div>

@@ -219,3 +219,48 @@ pub async fn update_username(
     cache::invalidate(&state.redis, cache::MATCHES_KEY).await;
     Ok(Json(user).into_response())
 }
+
+#[derive(Deserialize)]
+pub struct ChangePassword {
+    current_password: Option<String>,
+    new_password: String,
+}
+
+pub async fn change_password(
+    State(state): State<Arc<AppState>>,
+    session: Session,
+    Json(body): Json<ChangePassword>,
+) -> Result<StatusCode, crate::Error> {
+    let me = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+
+    let len = body.new_password.chars().count();
+    if !(8..=128).contains(&len) {
+        return Err(crate::Error::InvalidPasswordLength);
+    }
+
+    let account = db::find_account_by_id(&state.db, me.id)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+
+    if let Some(stored_hash) = account.password_hash {
+        let current = body.current_password.ok_or(crate::Error::WrongPassword)?;
+        let ok = tokio::task::spawn_blocking(move || verify_password(&current, &stored_hash))
+            .await
+            .unwrap_or(false);
+        if !ok {
+            return Err(crate::Error::WrongPassword);
+        }
+    }
+
+    let new_password = body.new_password;
+    let hash = tokio::task::spawn_blocking(move || hash_password(&new_password)).await??;
+
+    if !db::update_password_hash(&state.db, me.id, &hash).await? {
+        return Err(crate::Error::NotFound);
+    }
+
+    session.cycle_id().await?;
+    Ok(StatusCode::NO_CONTENT)
+}

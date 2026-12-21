@@ -95,6 +95,38 @@ pub async fn create_account_with_intra_id(
     Ok(row.map(|(id,)| id))
 }
 
+pub async fn count_matches_for(pool: &PgPool, player_id: i64) -> Result<i64, sqlx::Error> {
+    let (count,): (i64,) =
+        sqlx::query_as("SELECT COUNT(*) FROM matches WHERE player1_id = $1 OR player2_id = $1")
+            .bind(player_id)
+            .fetch_one(pool)
+            .await?;
+    Ok(count)
+}
+
+pub async fn list_matches_for(
+    pool: &PgPool,
+    player_id: i64,
+    limit: i64,
+    offset: i64,
+) -> Result<Vec<MatchRow>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT m.id, p1.username AS player1, p2.username AS player2,
+                m.score1, m.score2, m.played_at::text AS played_at
+         FROM matches m
+         JOIN players p1 ON p1.id = m.player1_id
+         JOIN players p2 ON p2.id = m.player2_id
+         WHERE m.player1_id = $1 OR m.player2_id = $1
+         ORDER BY m.id DESC
+         LIMIT $2 OFFSET $3",
+    )
+    .bind(player_id)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn find_account_by_id(pool: &PgPool, id: i64) -> Result<Option<AccountRow>, sqlx::Error> {
     sqlx::query_as("SELECT * FROM players WHERE id = $1")
         .bind(id)
@@ -114,6 +146,19 @@ pub async fn rename_player(
     let res = sqlx::query("UPDATE players SET username = $2 WHERE id = $1")
         .bind(user_id)
         .bind(new_username)
+        .execute(pool)
+        .await?;
+    Ok(res.rows_affected() == 1)
+}
+
+pub async fn update_password_hash(
+    pool: &PgPool,
+    user_id: i64,
+    password_hash: &str,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query("UPDATE players SET password_hash = $2 WHERE id = $1")
+        .bind(user_id)
+        .bind(password_hash)
         .execute(pool)
         .await?;
     Ok(res.rows_affected() == 1)

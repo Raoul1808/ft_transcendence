@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { Routes, Route } from "react-router-dom"
 import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+import useCurrentUser from "./hooks/useCurrentUser.js"
 import StarryBackground from "./components/StarryBackground.jsx"
 import Navbar from "./Navbar.jsx"
 import Home from "./pages/Home.jsx"
@@ -50,25 +51,12 @@ const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
 }
 
 function App() {
+    const { user } = useCurrentUser()
     const [isLoggedIn, setIsLoggedIn] = useState(false)
 
     useEffect(() => {
-        const checkLoginStatus = async () => {
-            try {
-                const response = await fetch("/api/me", {
-                    credentials: "include",
-                })
-
-                if (response.ok) {
-                    setIsLoggedIn(true)
-                }
-            } catch (_err) {
-                setIsLoggedIn(false)
-            }
-        }
-
-        checkLoginStatus()
-    }, [])
+        setIsLoggedIn(Boolean(user))
+    }, [user])
 
     return (
         <div className="flex flex-col border-box min-h-svh">
