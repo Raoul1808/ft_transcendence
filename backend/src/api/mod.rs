@@ -42,6 +42,7 @@ async fn jsonize(request: Request, next: Next) -> Response {
 pub fn build_router() -> Router<Arc<AppState>> {
     Router::new()
         .route("/matches", get(game::matches))
+        .route("/users/{username}/matches", get(game::user_matches))
         .route("/register", post(auth::register))
         .route("/login", post(auth::login))
         .route("/logout", post(auth::logout))
