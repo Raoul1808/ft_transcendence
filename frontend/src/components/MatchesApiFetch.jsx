@@ -25,9 +25,7 @@ const MatchesApiFetch = ({ username }) => {
 
                 if (res.ok) {
                     const json = await res.json()
-                    const list = Array.isArray(json)
-                        ? json
-                        : (json.matches ?? json.items ?? json.data ?? [])
+                    const list = json.matches
                     setMatches(list)
                     console.log("matches? ", matches)
                 }
