@@ -132,15 +132,15 @@ region_filter_clip_enabled = true
 [node name="Sprite2D2" type="Sprite2D" parent="CanvasLayer/Control2/healthbar" unique_id=645317842]
 z_index = 1
 z_as_relative = false
-position = Vector2(95, -27)
-scale = Vector2(0.6171875, 55.00003)
+position = Vector2(95, -9)
+scale = Vector2(0.617, 27)
 texture = SubResource("GradientTexture1D_xlll8")
 centered = false
 
 [node name="Sprite2D" type="Sprite2D" parent="CanvasLayer/Control2/healthbar" unique_id=1611397395]
 z_index = 1
 z_as_relative = false
-position = Vector2(-95, -27)
+position = Vector2(-95, -9)
 texture = ExtResource("4_yku6q")
 centered = false
 
