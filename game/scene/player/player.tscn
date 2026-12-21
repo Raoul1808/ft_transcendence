@@ -315,6 +315,7 @@ position = Vector2(0.5, 2)
 shape = SubResource("CapsuleShape2D_6skho")
 
 [node name="healthbar" type="Sprite2D" parent="." unique_id=350387648]
+visible = false
 visibility_layer = 8
 z_index = 10
 position = Vector2(0, -48)

@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" uid="uid://dfmmujx1kk1m0" path="res://assets/palette/UI/palette_healthbar.png" id="5_na530"]
 [ext_resource type="Texture2D" uid="uid://c7ksnb2kkjbfp" path="res://assets/img/mine.png" id="8_v1hmg"]
 [ext_resource type="Texture2D" uid="uid://wapyfaem0ia8" path="res://assets/img/crossair.png" id="9_na530"]
+[ext_resource type="Texture2D" uid="uid://d10d4qlmoi7qs" path="res://assets/img/panel.png" id="10_j0cax"]
+[ext_resource type="Texture2D" uid="uid://88j1pa6jyty" path="res://assets/img/wand.png" id="11_a3br0"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sacm7"]
 shader = ExtResource("3_yku6q")
@@ -110,10 +112,10 @@ layout_mode = 3
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 67.0
-offset_top = -84.0
-offset_right = 107.0
-offset_bottom = -44.0
+offset_left = 68.0
+offset_top = -61.0
+offset_right = 108.0
+offset_bottom = -21.0
 grow_vertical = 0
 size_flags_horizontal = 0
 size_flags_vertical = 0
@@ -206,5 +208,25 @@ text = "10"
 [node name="crossair" type="Sprite2D" parent="CanvasLayer" unique_id=1104584804]
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("9_na530")
+
+[node name="weapon" type="NinePatchRect" parent="CanvasLayer" unique_id=1880519351]
+offset_left = 23.0
+offset_top = 652.0
+offset_right = 154.0
+offset_bottom = 783.0
+texture = ExtResource("10_j0cax")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/weapon" unique_id=2123189884]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("11_a3br0")
 
 [connection signal="timeout" from="CanvasLayer/Control2/healthbar/Timer" to="." method="_on_timer_timeout"]

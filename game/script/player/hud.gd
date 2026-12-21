@@ -34,7 +34,12 @@ func _process(_delta: float) -> void:
 	health_to_remove *= $CanvasLayer/Control2/healthbar/Timer.time_left
 	#print(Network.client_player_ins.healt)
 	$CanvasLayer/timer.text = str(int(floor($CanvasLayer/timer/Timer.time_left)))
-
+	
+	if (Network.client_player_ins.weapon != -1):
+		$CanvasLayer/weapon/TextureRect.texture = load(WeaponData.weapon_data[Network.client_player_ins.weapon][3])
+	else:
+		$CanvasLayer/weapon/TextureRect.texture = null
+	
 
 func healthbar_(dmg: int):
 	

@@ -232,7 +232,7 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
-[node name="what" type="Label" parent="CanvasLayer/game_leader/map_select" unique_id=495940776]
+[node name="title" type="Label" parent="CanvasLayer/game_leader/map_select" unique_id=495940776]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
