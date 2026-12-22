@@ -313,6 +313,10 @@ async fn handle_text(
                         None,
                         Message::from(format!(r#"{{"type":"saved","match_id":{id}}}"#)),
                     ));
+                    if let Some(room) = state.rooms.lock().unwrap().get_mut(channel) {
+                        room.saved = false;
+                        room.results.clear();
+                    }
                 }
                 Err(e) => {
                     tracing::error!("save_match failed: {e}");
