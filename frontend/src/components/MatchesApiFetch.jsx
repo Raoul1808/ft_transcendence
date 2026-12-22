@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react"
 import { toast } from "react-toastify"
-import Wizard from "./../assets/Wizard.png"
 
 const MatchesApiFetch = ({ username }) => {
     const [matches, setMatches] = useState([])
@@ -70,22 +69,17 @@ const MatchesApiFetch = ({ username }) => {
                             key={match.id ?? `${match.played_at}-${idx}`}
                             className="flex items-center gap-2.5 p-2.5 bg-black/40 border border-amber-300 rounded-lg min-w-0 transition"
                         >
-                            <img
-                                src={Wizard}
-                                alt=""
-                                className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple shrink-0"
-                            />
-                            <div className="min-w-0 flex-1 text-left">
-                                <p className="font-bold text-white truncate text-sm">
-                                    vs {match.opponent}
+                            <div className="min-w-0 flex-1 text-center">
+                                <p className="font-bold text-white truncate text-lg">
+                                    VS {match.opponent}
                                 </p>
-                                <p className="text-xs text-gray-300 tabular-nums">
+                                <p className="text-sm text-gray-300 tabular-nums">
                                     {match.player1} {match.score1} -{" "}
                                     {match.score2} {match.player2}
                                 </p>
                             </div>
                             <span
-                                className={`px-2 py-0.5 text-xs font-bold rounded uppercase shrink-0 ${
+                                className={`px-2 py-0.5 text-sm font-bold rounded uppercase shrink-0 ${
                                     isWin
                                         ? "bg-emerald-600/80 text-white"
                                         : "bg-red-600/80 text-white"
