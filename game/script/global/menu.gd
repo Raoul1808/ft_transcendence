@@ -124,7 +124,6 @@ func _on_start_pressed() -> void:
 	Main.start_game(true)
 	$CanvasLayer.hide()
 	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func _on_night_pressed() -> void:
 	Main.change_night(true, not Main.night_mode)

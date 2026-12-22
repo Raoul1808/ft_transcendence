@@ -70,25 +70,18 @@ func end_round(point: int, b: bool):
 	if (p1_point == point_rec || p2_point == point_rec):
 		var A:float
 		var B:float
-		if (Network.client_player_ins.player_id == 1):
-			Network.client_player_ins.add_xp(5 * p1_point)
-			if (p1_point > p2_point):
-				Network.client_player_ins.add_xp(25)
-			A = p1_point
-			B = p2_point
-		else:
-			Network.client_player_ins.add_xp(5 * p2_point)
-			if (p2_point > p1_point):
-				Network.client_player_ins.add_xp(25)
-			B = p1_point
-			A = p2_point
-		Network.send_text_string(JSON.stringify({"type":"result", "score":[A,B], "lvl":Network.client_player_ins.lvl, "xp":Network.client_player_ins.xp}))
-		Network.send_text(JSON.stringify({"type":"xp_update", "lvl":Network.client_player_ins.lvl, "xp":Network.client_player_ins.xp}))
+		A = p2_point
+		B = p1_point
+		var state = Network.socket.get_ready_state()
+		if (state == WebSocketPeer.STATE_OPEN):
+			print("send result to back (a " + str(A) + ", b " + str(B) + ")")
+			Network.socket.send_text(("{\"type\":\"result\",\"score\":[" + str(int(A)) + "," + str(int(B)) + "]}"))
 		end_game()
 	else:
 		start_round()
 
 func start_game(b: bool):
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	game_state = "in_game"
 	for child in get_tree().current_scene.get_node("body").get_children():
 		child.free()

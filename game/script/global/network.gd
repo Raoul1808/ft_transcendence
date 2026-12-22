@@ -131,12 +131,16 @@ func _process(_delta: float) -> void:
 			var data: Dictionary = packet_json.data
 			if (error != OK):
 				print("je me bute")
-			
-			print(packet_text)
-			
+				
 			#=========================================
 			#from other client
 			#=========================================
+			
+			if (data["type"] == "result"):
+				print(packet_text)
+			
+			if (data["type"] == "saved"):
+				print(packet_text)
 			
 			if (data["type"] == "joined"):
 				print("joined recv")
@@ -156,6 +160,7 @@ func _process(_delta: float) -> void:
 					load_player()
 			
 			if (data["type"] == "error"):
+				print("error: " + data["reason"])
 				ReactBridge.emit_to_react("error", {"reason": data["reason"]})
 			
 			if (data["type"] == "opponent_left"):
