@@ -15,6 +15,8 @@ import Callback from "./pages/Callback.jsx"
 import ChooseUser from "./pages/ChooseUser.jsx"
 import Settings from "./pages/Settings.jsx"
 import Totp from "./pages/Totp.jsx"
+import PrivacyPolicy from "./pages/PrivacyPolicy.jsx"
+import Terms from "./pages/TOS.jsx"
 
 const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
     return (
@@ -29,6 +31,12 @@ const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
             <Route exact path="/Profile" element={<Profile />}></Route>
             <Route exact path="/Settings" element={<Settings />}></Route>
             <Route exact path="/2FA" element={<Totp />}></Route>
+            <Route exact path="/TermsOfServices" element={<Terms />}></Route>
+            <Route
+                exact
+                path="/PrivacyPolicy"
+                element={<PrivacyPolicy />}
+            ></Route>
             <Route
                 exact
                 path="/Auth"
