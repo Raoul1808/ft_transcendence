@@ -35,8 +35,6 @@ const MatchesApiFetch = ({ username }) => {
             }
         }
         fetchMatches()
-        const interval = setInterval(fetchMatches, 15000)
-        return () => clearInterval(interval)
     }, [username])
 
     if (!username) {
