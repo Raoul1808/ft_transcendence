@@ -34,15 +34,11 @@ pub async fn run_migrations(pool: &PgPool) {
         .expect("cannot run migrations");
 }
 
-async fn upsert_player(conn: &mut PgConnection, username: &str) -> Result<i64, sqlx::Error> {
-    let (id,): (i64,) = sqlx::query_as(
-        "INSERT INTO players (username) VALUES ($1)
-         ON CONFLICT (username) DO UPDATE SET username = EXCLUDED.username
-         RETURNING id",
-    )
-    .bind(username)
-    .fetch_one(conn)
-    .await?;
+async fn player_id(conn: &mut PgConnection, username: &str) -> Result<i64, sqlx::Error> {
+    let (id,): (i64,) = sqlx::query_as("SELECT id FROM players WHERE username = $1")
+        .bind(username)
+        .fetch_one(conn)
+        .await?;
     Ok(id)
 }
 
@@ -251,8 +247,8 @@ pub async fn save_match(
 ) -> Result<i64, sqlx::Error> {
     let mut tx = pool.begin().await?;
 
-    let id1 = upsert_player(&mut tx, player1).await?;
-    let id2 = upsert_player(&mut tx, player2).await?;
+    let id1 = player_id(&mut tx, player1).await?;
+    let id2 = player_id(&mut tx, player2).await?;
 
     let (match_id,): (i64,) = sqlx::query_as(
         "INSERT INTO matches (player1_id, player2_id, score1, score2)

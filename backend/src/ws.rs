@@ -232,6 +232,7 @@ async fn handle_socket(
         .lock()
         .unwrap()
         .remove(&username);
+    rooms.get_mut(&channel).unwrap().results.clear();
 
     let _ = rooms
         .get_mut(&channel)
