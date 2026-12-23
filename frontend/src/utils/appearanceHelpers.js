@@ -35,7 +35,6 @@ export const AVATAR_OPTIONS = [
     { id: 12, label: "Avatar 11", src: avatar_11 },
     { id: 13, label: "Avatar 12", src: avatar_12 },
     { id: 14, label: "Avatar 13", src: avatar_13 },
-
 ]
 
 export const BANNER_OPTIONS = [
