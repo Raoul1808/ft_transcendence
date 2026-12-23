@@ -1,29 +1,41 @@
-import Wizard from "../assets/Wizard.png"
-import creature_wizard from "../assets/creature_wizard.jpg"
-import duck_wizard from "../assets/duck_wizard.jpg"
-import frog_wizard from "../assets/frog_wizard.jpg"
-import gta_wizard from "../assets/gta_wizard.jpg"
-import gun_wizard from "../assets/gun_wizard.jpg"
-import minecart_wizard from "../assets/minecart_wizard.jpg"
-import rat_wizard from "../assets/rat_wizard.jpg"
-import rich_wizard from "../assets/rich_wizard.jpg"
-import banner_0 from "../assets/banner_0.png"
-import banner_1 from "../assets/banner_1.png"
-import banner_2 from "../assets/banner_2.png"
-import banner_3 from "../assets/banner_3.png"
-import banner_4 from "../assets/banner_4.png"
+import avatar_0 from "../assets/avatar/avatar_0.png"
+import avatar_1 from "../assets/avatar/avatar_1.png"
+import avatar_2 from "../assets/avatar/avatar_2.png"
+import avatar_3 from "../assets/avatar/avatar_3.png"
+import avatar_4 from "../assets/avatar/avatar_4.png"
+import avatar_5 from "../assets/avatar/avatar_5.png"
+import avatar_6 from "../assets/avatar/avatar_6.png"
+import avatar_7 from "../assets/avatar/avatar_7.png"
+import avatar_8 from "../assets/avatar/avatar_8.png"
+import avatar_9 from "../assets/avatar/avatar_9.png"
+import avatar_10 from "../assets/avatar/avatar_10.png"
+import avatar_11 from "../assets/avatar/avatar_11.png"
+import avatar_12 from "../assets/avatar/avatar_12.png"
+import avatar_13 from "../assets/avatar/avatar_13.png"
+import banner_0 from "../assets/banner/banner_0.png"
+import banner_1 from "../assets/banner/banner_1.png"
+import banner_2 from "../assets/banner/banner_2.png"
+import banner_3 from "../assets/banner/banner_3.png"
+import banner_4 from "../assets/banner/banner_4.png"
+import banner_5 from "../assets/banner/banner_5.png"
 
 export const AVATAR_OPTIONS = [
     { id: 0, label: "Default", src: "" },
-    { id: 1, label: "Wizard", src: Wizard },
-    { id: 2, label: "Creature", src: creature_wizard },
-    { id: 3, label: "Duck", src: duck_wizard },
-    { id: 4, label: "Frog", src: frog_wizard },
-    { id: 5, label: "GTA", src: gta_wizard },
-    { id: 6, label: "Gun", src: gun_wizard },
-    { id: 7, label: "Minecart", src: minecart_wizard },
-    { id: 8, label: "Rat", src: rat_wizard },
-    { id: 9, label: "Rich", src: rich_wizard },
+    { id: 1, label: "Avatar 0", src: avatar_0 },
+    { id: 2, label: "Avatar 1", src: avatar_1 },
+    { id: 3, label: "Avatar 2", src: avatar_2 },
+    { id: 4, label: "Avatar 3", src: avatar_3 },
+    { id: 5, label: "Avatar 4", src: avatar_4 },
+    { id: 6, label: "Avatar 5", src: avatar_5 },
+    { id: 7, label: "Avatar 6", src: avatar_6 },
+    { id: 8, label: "Avatar 7", src: avatar_7 },
+    { id: 9, label: "Avatar 8", src: avatar_8 },
+    { id: 10, label: "Avatar 9", src: avatar_9 },
+    { id: 11, label: "Avatar 10", src: avatar_10 },
+    { id: 12, label: "Avatar 11", src: avatar_11 },
+    { id: 13, label: "Avatar 12", src: avatar_12 },
+    { id: 14, label: "Avatar 13", src: avatar_13 },
+
 ]
 
 export const BANNER_OPTIONS = [
@@ -33,6 +45,7 @@ export const BANNER_OPTIONS = [
     { id: 3, label: "Banner 2", src: banner_2 },
     { id: 4, label: "Banner 3", src: banner_3 },
     { id: 5, label: "Banner 4", src: banner_4 },
+    { id: 6, label: "Banner 5", src: banner_5 },
 ]
 
 export const getAvatarOption = (id) =>
@@ -50,12 +63,12 @@ export const resolveAvatarSrc = ({
         return `${gravatar_url}?s=250`
     }
     if (avatar && avatar !== 0) {
-        return getAvatarOption(avatar).src || Wizard
+        return getAvatarOption(avatar).src
     }
     if (gravatar_url) {
         return `${gravatar_url}?s=250`
     }
-    return Wizard
+    return avatar_0
 }
 
 export const resolveBannerSrc = (banner = 0) =>
