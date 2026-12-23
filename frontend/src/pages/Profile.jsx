@@ -2,8 +2,8 @@ import { useNavigate } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
 import MatchesApiFetch from "../components/MatchesApiFetch"
 import setting_icon from "./../assets/setting_icon.png"
-import Wizard from "./../assets/Wizard.png"
-import ducking_wizard from "./../assets/ducking_wizard.png"
+import { resolveAvatarSrc } from "../utils/appearanceHelpers"
+import { resolveBannerSrc } from "../utils/appearanceHelpers"
 import useCurrentUser from "../hooks/useCurrentUser"
 
 const Profile = () => {
@@ -29,7 +29,7 @@ const Profile = () => {
                 <div className="rounded-b-2xl sm:rounded-2xl relative h-40 sm:h-56 md:h-64">
                     <img
                         className="object-cover object-center overflow-hidden rounded-b-2xl sm:rounded-2xl h-full w-full [image-rendering:pixelated]"
-                        src={ducking_wizard}
+                        src={resolveBannerSrc(user.banner)}
                         alt="background"
                     />
                     <div className="bottom-2.5 right-2.5 absolute bg-black rounded-full">
@@ -51,19 +51,15 @@ const Profile = () => {
                 </div>
                 <div className="flex items-end sm:items-center px-4 sm:px-8 md:px-12 pt-2 relative">
                     <div className="bg-wizard-purple border -mt-14 sm:-mt-16 z-10 border-amber-300 self-start rounded-2xl shadow flex-none h-28 w-28 sm:h-32 sm:w-32 overflow-hidden transform-gpu">
-                        {user.gravatar_url ? (
-                            <img
-                                className="w-full h-full object-cover"
-                                src={`${user.gravatar_url}?s=250`}
-                                alt={Wizard}
-                            />
-                        ) : (
-                            <img
-                                className="w-full h-full object-cover [image-rendering:pixelated]"
-                                src={Wizard}
-                                alt=""
-                            />
-                        )}
+                        <img
+                            className="w-full h-full object-cover [image-rendering:pixelated]"
+                            src={resolveAvatarSrc({
+                                avatar: user.avatar,
+                                gravatar_url: user.gravatar_url,
+                                preferGravatar: Boolean(user.gravatar_url),
+                            })}
+                            alt=""
+                        />
                     </div>
                     <div className="items-start flex flex-1 flex-col ml-3.5 sm:ml-5 min-w-0 pb-1 sm:py-2">
                         <h1 className="font-medium text-3xl sm:text-4xl md:text-5xl text-white m-0 max-w-full truncate p-0">

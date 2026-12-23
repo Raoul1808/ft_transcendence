@@ -1,11 +1,15 @@
 import { useState, useEffect } from "react"
 import { toast } from "react-toastify"
 import { useNavigate } from "react-router-dom"
-import Wizard from "./../assets/Wizard.png"
-import ducking_wizard from "./../assets/ducking_wizard.png"
 import fortytwologo from "./../assets/42-logo.png"
 import totp_icon from "./../assets/totp_icon.png"
 import useCurrentUser from "../hooks/useCurrentUser"
+import {
+    AVATAR_OPTIONS,
+    BANNER_OPTIONS,
+    resolveAvatarSrc,
+    resolveBannerSrc,
+} from "../utils/appearanceHelpers"
 
 const Settings = () => {
     const { user } = useCurrentUser()
@@ -19,13 +23,21 @@ const Settings = () => {
     const [gravatar, setGravatar] = useState("")
     const navigate = useNavigate()
 
+    const [avatarId, setAvatarId] = useState(0)
+    const [bannerId, setBannerId] = useState(0)
+    const [showAvatars, setShowAvatars] = useState(false)
+    const [showBanners, setShowBanners] = useState(false)
+    const [savingAppearance, setSavingAppearance] = useState(false)
+
     useEffect(() => {
         if (!user) return
         setUsername(user.username || "")
         setIsLinked(user.intra42)
         setIsPass(user.password)
         setIsTotp(user.totp)
-        setGravatar(user.gravatar_url)
+        setGravatar(user.gravatar_url || "")
+        setAvatarId(user.avatar ?? 0)
+        setBannerId(user.banner ?? 0)
     }, [user])
 
     const handleUserChange = async (e) => {
@@ -193,6 +205,83 @@ const Settings = () => {
         }
     }
 
+    const handleAvatarSelect = async (nextAvatarId) => {
+        const previousAvatarId = avatarId
+        setAvatarId(nextAvatarId)
+        setShowAvatars(false)
+        setSavingAppearance(true)
+
+        try {
+            const response = await fetch("/api/me/appearance", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    avatar: nextAvatarId,
+                    banner: bannerId,
+                }),
+            })
+
+            if (!response.ok) {
+                setAvatarId(previousAvatarId)
+                toast.error("Could not update avatar.")
+                return
+            }
+            const json = await response.json()
+            console.log(json)
+            toast.success("Avatar updated!")
+        } catch (err) {
+            console.error(err)
+            setAvatarId(previousAvatarId)
+            toast.error("Server error, try again")
+        } finally {
+            setSavingAppearance(false)
+        }
+    }
+
+    const handleBannerSelect = async (nextBannerId) => {
+        const previousBannerId = bannerId
+        setBannerId(nextBannerId)
+        setShowBanners(false)
+        setSavingAppearance(true)
+
+        try {
+            const response = await fetch("/api/me/appearance", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    avatar: avatarId,
+                    banner: nextBannerId,
+                }),
+            })
+
+            if (!response.ok) {
+                setBannerId(previousBannerId)
+                toast.error("Could not update banner.")
+                return
+            }
+            const json = await response.json()
+            console.log(json)
+            toast.success("Banner updated!")
+        } catch (err) {
+            console.error(err)
+            setBannerId(previousBannerId)
+            toast.error("Server error, try again")
+        } finally {
+            setSavingAppearance(false)
+        }
+    }
+
+    const bannerSrc = resolveBannerSrc(bannerId)
+
+    if (!user)
+        return (
+            <div className="text-white text-center py-8">
+                Loading settings...
+            </div>
+        )
+
     return (
         <div className="mx-auto max-w-3xl w-full flex-1 px-3 sm:px-4 py-4 sm:py-6 overflow-y-auto scrollbar-none">
             <h1 className="text-3xl sm:text-5xl font-kiwi-soda text-white mb-5 sm:mb-6 text-center">
@@ -205,44 +294,108 @@ const Settings = () => {
                         Profile Appearance
                     </h2>
                     <div className="flex flex-col items-center gap-2.5">
-                        {gravatar ? (
-                            <img
-                                src={`${gravatar}?s=250`}
-                                alt=""
-                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40"
-                            />
-                        ) : (
-                            <img
-                                src={Wizard}
-                                alt=""
-                                className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
-                            />
-                        )}
-                        <button
-                            className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
-                            type="button"
-                            onClick={() => {
-                                toast.error("Coming soon")
-                            }}
-                        >
-                            Change Avatar
-                        </button>
-                    </div>
-                    <div className="w-full flex flex-col mt-4 items-center gap-2.5">
                         <img
-                            src={ducking_wizard}
+                            src={resolveAvatarSrc({
+                                avatar: avatarId,
+                                gravatar_url: gravatar,
+                                preferGravatar: Boolean(gravatar),
+                            })}
                             alt=""
-                            className="w-full max-w-xl h-24 sm:h-32 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
+                            className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
                         />
                         <button
                             className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
                             type="button"
-                            onClick={() => {
-                                toast.error("Coming soon")
-                            }}
+                            onClick={() => setShowAvatars((prev) => !prev)}
+                        >
+                            Change Avatar
+                        </button>
+                        {showAvatars && (
+                            <div className="w-full p-3 border border-amber-300 rounded-lg bg-black/25 grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                                {AVATAR_OPTIONS.filter(
+                                    (option) => option.id !== 0,
+                                ).map((option) => (
+                                    <button
+                                        key={option.id}
+                                        type="button"
+                                        onClick={() =>
+                                            handleAvatarSelect(option.id)
+                                        }
+                                        disabled={savingAppearance}
+                                        className={`p-1.5 rounded-lg border cursor-pointer transition bg-black/40 hover:border-amber-300 ${
+                                            avatarId === option.id
+                                                ? "border-amber-300 ring-2 ring-amber-300"
+                                                : "border-amber-300/35"
+                                        }`}
+                                    >
+                                        {option.src ? (
+                                            <img
+                                                src={option.src}
+                                                alt={option.label}
+                                                className="w-full aspect-square rounded-md object-cover [image-rendering:pixelated]"
+                                            />
+                                        ) : (
+                                            <div className="w-full aspect-square rounded-md border border-dashed border-amber-300/50 flex items-center justify-center text-xs text-gray-200">
+                                                Gravatar
+                                            </div>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <div className="w-full flex flex-col mt-4 items-center gap-2.5">
+                        {bannerSrc ? (
+                            <img
+                                src={bannerSrc}
+                                alt=""
+                                className="w-full max-w-xl h-24 sm:h-32 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
+                            />
+                        ) : (
+                            <div className="w-full max-w-xl h-24 sm:h-32 rounded-xl border border-dashed border-amber-300/60 bg-black/40 flex items-center justify-center text-sm text-gray-300">
+                                No banner
+                            </div>
+                        )}
+                        <button
+                            className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
+                            type="button"
+                            onClick={() => setShowBanners((prev) => !prev)}
                         >
                             Change Banner
                         </button>
+                        {showBanners && (
+                            <div className="w-full p-3 border border-amber-300 rounded-lg bg-black/25 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                {BANNER_OPTIONS.filter(
+                                    (option) => option.id !== 0,
+                                ).map((option) => (
+                                    <button
+                                        key={option.id}
+                                        type="button"
+                                        onClick={() =>
+                                            handleBannerSelect(option.id)
+                                        }
+                                        disabled={savingAppearance}
+                                        className={`h-20 rounded-lg overflow-hidden border cursor-pointer transition bg-black/40 hover:border-amber-300 ${
+                                            bannerId === option.id
+                                                ? "border-amber-300 ring-2 ring-amber-300"
+                                                : "border-amber-300/35"
+                                        }`}
+                                    >
+                                        {option.src ? (
+                                            <img
+                                                src={option.src}
+                                                alt={option.label}
+                                                className="w-full h-full object-cover [image-rendering:pixelated]"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-xs text-gray-300">
+                                                None
+                                            </div>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                     <div className="w-full flex flex-col mt-4 items-center gap-2.5">
                         <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
@@ -260,7 +413,7 @@ const Settings = () => {
                             type="button"
                             onClick={() => handleGravatar(!gravatar)}
                         >
-                            {gravatar === null ? "Enable" : "Disable"} gravatar
+                            {gravatar === "" ? "Enable" : "Disable"} gravatar
                         </button>
                     </div>
                 </div>

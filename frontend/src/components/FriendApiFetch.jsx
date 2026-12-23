@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import Wizard from "./../assets/Wizard.png"
-import ducking_wizard from "./../assets/ducking_wizard.png"
+import { resolveAvatarSrc } from "../utils/appearanceHelpers"
+import { resolveBannerSrc } from "../utils/appearanceHelpers"
 
 const FriendApiFetch = ({ compact = false }) => {
     const [items, setItems] = useState([])
@@ -79,7 +79,11 @@ const FriendApiFetch = ({ compact = false }) => {
                         className="flex items-center gap-2.5 p-2.5 bg-black/40 border border-amber-300 rounded-lg min-w-0 transition"
                     >
                         <img
-                            src={Wizard}
+                            src={resolveAvatarSrc({
+                                avatar: item.avatar,
+                                gravatar_url: item.gravatar_url,
+                                preferGravatar: Boolean(item.gravatar_url),
+                            })}
                             alt=""
                             className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple shrink-0"
                         />
@@ -108,7 +112,7 @@ const FriendApiFetch = ({ compact = false }) => {
                 >
                     <img
                         className="left-0 top-0 absolute opacity-70 rounded-lg h-full w-full object-cover [image-rendering:pixelated]"
-                        src={ducking_wizard}
+                        src={resolveBannerSrc(item.banner)}
                         alt=""
                     />
                     <div className="absolute top-2 right-2 z-10 flex gap-1.5">
@@ -130,7 +134,11 @@ const FriendApiFetch = ({ compact = false }) => {
                     <div className="flex flex-col h-full justify-between pointer-events-none relative">
                         <div className="flex items-center p-2">
                             <img
-                                src={Wizard}
+                                src={resolveAvatarSrc({
+                                    avatar: item.avatar,
+                                    gravatar_url: item.gravatar_url,
+                                    preferGravatar: Boolean(item.gravatar_url),
+                                })}
                                 alt=""
                                 className="w-12 h-12 rounded-lg object-cover border border-amber-300 bg-wizard-purple/80"
                             />
