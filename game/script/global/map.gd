@@ -9,6 +9,8 @@ func delete():
 func _ready() -> void:
 	if (autumn):
 		autumn_mode()
+	else:
+		not_autumn_mode()
 	GlobalEvent.map_action.connect(interact_map)
 
 	for wp_id in range(0, 3, 1):
@@ -90,6 +92,26 @@ func autumn_mode():
 			$Wall/plant.get_cell_tile_data(cell).material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_plant_red.png"))
 	$Wall/plant.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_plant_red.png"))
 	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass_red.png"))
+
+func not_autumn_mode():
+	var saderlist = ["res://assets/shader/shadermap/horizontal_door.tres", 
+			"res://assets/shader/shadermap/down_door.tres",
+			"res://assets/shader/shadermap/l_door.tres",
+			"res://assets/shader/shadermap/up_door.tres",
+			"res://assets/shader/shadermap/r_door.tres",
+			"res://assets/shader/shadermap/vertical_door.tres",]
+	for shader_name in saderlist:
+		var shader = load(shader_name)
+		if (shader != null):
+			shader.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_bush.png"))
+	for cell in $Wall.get_used_cells():
+		if ($Wall.get_cell_tile_data(cell).material != null):
+			$Wall.get_cell_tile_data(cell).material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_bush.png"))
+	for cell in $Wall/plant.get_used_cells():
+		if ($Wall/plant.get_cell_tile_data(cell).material != null):
+			$Wall/plant.get_cell_tile_data(cell).material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_plant.png"))
+	$Wall/plant.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_plant.png"))
+	$Wall/plant/ground1.material.set_shader_parameter("new_palettes", load("res://assets/palette/map/palette_grass.png"))
 
 func dark_mode():
 	$Wall/plant/ground1.material.shader = load("res://assets/shader/palette_swap.tres")

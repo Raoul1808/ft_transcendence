@@ -252,6 +252,7 @@ func _on_next_pal_pressed() -> void:
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
+	true_player_palette_id = player_palette_id
 	Network.client_player_ins.player_palette_id = true_player_palette_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
@@ -278,6 +279,7 @@ func _on_prev_pal_pressed() -> void:
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
+	true_player_palette_id = player_palette_id
 	Network.client_player_ins.player_palette_id = true_player_palette_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
