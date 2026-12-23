@@ -52,15 +52,12 @@ pub struct UserMatches {
     matches: Vec<UserMatch>,
 }
 
-pub async fn user_matches(
-    State(state): State<Arc<AppState>>,
-    Path(username): Path<String>,
-    Query(page): Query<Page>,
-) -> Result<Json<UserMatches>, crate::Error> {
-    let username = username.trim().to_owned();
-    let player_id = db::find_player_id(&state.db, &username)
-        .await?
-        .ok_or(crate::Error::NotFound)?;
+async fn matches_page(
+    state: &AppState,
+    player_id: i64,
+    username: &str,
+    page: &Page,
+) -> Result<UserMatches, crate::Error> {
     let limit = page.limit.unwrap_or(20).clamp(1, 100);
     let offset = page.offset.unwrap_or(0).max(0);
 
@@ -88,5 +85,51 @@ pub async fn user_matches(
         })
         .collect();
 
-    Ok(Json(UserMatches { total, matches }))
+    Ok(UserMatches { total, matches })
+}
+
+pub async fn user_matches(
+    State(state): State<Arc<AppState>>,
+    Path(username): Path<String>,
+    Query(page): Query<Page>,
+) -> Result<Json<UserMatches>, crate::Error> {
+    let username = username.trim().to_owned();
+    let player_id = db::find_player_id(&state.db, &username)
+        .await?
+        .ok_or(crate::Error::NotFound)?;
+    Ok(Json(
+        matches_page(&state, player_id, &username, &page).await?,
+    ))
+}
+
+#[derive(Serialize)]
+pub struct PublicProfile {
+    username: String,
+    avatar: i32,
+    banner: i32,
+    gravatar_url: Option<String>,
+    #[serde(flatten)]
+    history: UserMatches,
+}
+
+pub async fn user_profile(
+    State(state): State<Arc<AppState>>,
+    Path(username): Path<String>,
+    Query(page): Query<Page>,
+) -> Result<Json<PublicProfile>, crate::Error> {
+    let username = username.trim().to_owned();
+    let account = db::find_account_by_username(&state.db, &username)
+        .await?
+        .ok_or(crate::Error::NotFound)?;
+    let history = matches_page(&state, account.id, &account.username, &page).await?;
+    let gravatar_url = account
+        .use_gravatar
+        .then(|| format!("/api/user/{}/gravatar", account.username));
+    Ok(Json(PublicProfile {
+        username: account.username,
+        avatar: account.avatar,
+        banner: account.banner,
+        gravatar_url,
+        history,
+    }))
 }

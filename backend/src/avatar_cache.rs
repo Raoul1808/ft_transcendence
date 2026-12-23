@@ -1,6 +1,7 @@
 use std::{
     io::ErrorKind,
-    path::Path,
+    path::{Path, PathBuf},
+    sync::OnceLock,
     time::{Duration, SystemTime},
 };
 
@@ -27,32 +28,53 @@ pub enum AvatarCacheError {
     Image(#[from] image::ImageError),
 }
 
+fn client() -> &'static reqwest::Client {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .timeout(Duration::from_secs(5))
+            .build()
+            .expect("failed to build http client")
+    })
+}
+
+fn resource_path(resource_name: &str) -> Result<PathBuf, AvatarCacheError> {
+    if resource_name.is_empty()
+        || !resource_name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_')
+    {
+        return Err(AvatarCacheError::NotFound);
+    }
+    Ok(Path::new(".avatar_cache").join(resource_name))
+}
+
 pub async fn is_resource_valid(
     resource_name: &str,
     expiry: Duration,
 ) -> Result<bool, AvatarCacheError> {
-    let file = match tokio::fs::File::open(Path::new(".avatar_cache").join(resource_name)).await {
-        Ok(f) => f,
+    let metadata = match tokio::fs::metadata(resource_path(resource_name)?).await {
+        Ok(m) => m,
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(false),
         Err(e) => return Err(e.into()),
     };
-    let metadata = file.metadata().await?;
-
-    let time = metadata.modified()?;
-    Ok(time
-        .duration_since(SystemTime::now())
-        .is_ok_and(|t| t < expiry))
+    let age = SystemTime::now()
+        .duration_since(metadata.modified()?)
+        .unwrap_or_default();
+    Ok(age < expiry)
 }
 
 pub async fn download_and_cache_avatar(
     resource_name: &str,
     url: &str,
 ) -> Result<(), AvatarCacheError> {
-    let res = reqwest::get(url).await?;
-    // TODO: handle more error codes!!
+    let path = resource_path(resource_name)?;
+
+    let res = client().get(url).send().await?;
     if res.status() == reqwest::StatusCode::NOT_FOUND {
         return Err(AvatarCacheError::NotFound);
     }
+    let res = res.error_for_status()?;
 
     let header = res
         .headers()
@@ -61,7 +83,11 @@ pub async fn download_and_cache_avatar(
     let mime_type = header
         .to_str()
         .map_err(|_| AvatarCacheError::GravatarInvalidResponse)?
-        .to_string();
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
 
     let img_bytes = res.bytes().await?.to_vec();
 
@@ -81,7 +107,6 @@ pub async fn download_and_cache_avatar(
         .await??
     };
 
-    let path = Path::new(".avatar_cache").join(resource_name);
     tokio::fs::write(path, img_bytes).await?;
 
     Ok(())
@@ -90,6 +115,9 @@ pub async fn download_and_cache_avatar(
 pub async fn get_avatar_from_cache(
     resource_name: &str,
 ) -> Result<tokio::fs::File, AvatarCacheError> {
-    let file = tokio::fs::File::open(Path::new(".avatar_cache").join(resource_name)).await?;
-    Ok(file)
+    match tokio::fs::File::open(resource_path(resource_name)?).await {
+        Ok(f) => Ok(f),
+        Err(e) if e.kind() == ErrorKind::NotFound => Err(AvatarCacheError::NotFound),
+        Err(e) => Err(e.into()),
+    }
 }

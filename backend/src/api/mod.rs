@@ -63,6 +63,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
 
     Router::new()
         .route("/matches", get(game::matches))
+        .route("/users/{username}", get(game::user_profile))
         .route("/users/{username}/matches", get(game::user_matches))
         .route("/register", post(auth::register))
         .route("/login", post(auth::login))
@@ -84,6 +85,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/me", get(auth::me))
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
+        .route("/me/appearance", put(auth::set_appearance))
         .route("/me/password", put(auth::change_password))
         .route("/user/{username}/gravatar", get(gravatar::get_gravatar))
         .route("/friends", get(friends::list))

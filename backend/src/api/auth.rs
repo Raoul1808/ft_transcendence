@@ -28,6 +28,10 @@ pub struct Credentials {
     password: String,
 }
 
+pub fn valid_email(raw: &str) -> bool {
+    raw.len() <= 254 && EmailAddress::is_valid(raw)
+}
+
 pub fn validate_username(raw: &str) -> Result<String, crate::Error> {
     let username = raw.trim().to_string();
     if username.is_empty() || username.chars().count() > 32 {
@@ -48,7 +52,7 @@ pub async fn register(
 
     let password = creds.password;
     let email = creds.email;
-    if !EmailAddress::is_valid(&email) {
+    if !valid_email(&email) {
         return Err(crate::Error::InvalidEmail);
     }
     let hash = tokio::task::spawn_blocking(move || hash_password(&password)).await??;
@@ -126,6 +130,8 @@ struct MeResponse {
     password: bool,
     totp: bool,
     gravatar_url: Option<String>,
+    avatar: i32,
+    banner: i32,
 }
 
 pub async fn me(
@@ -149,6 +155,8 @@ pub async fn me(
         password: account.password_hash.is_some(),
         totp: account.totp_secret.is_some(),
         gravatar_url,
+        avatar: account.avatar,
+        banner: account.banner,
     })
     .into_response())
 }
@@ -171,7 +179,60 @@ pub async fn set_gravatar(
         .ok_or(crate::Error::Unauthorized)?;
     db::set_use_gravatar(&state.db, account.id, enable).await?;
     let gravatar_url = enable.then(|| format!("/api/user/{}/gravatar", user.username));
-    Ok(Json(json!({"gravatar_url": gravatar_url})).into_response())
+    let avatar = if enable {
+        0
+    } else if account.avatar == 0 {
+        1
+    } else {
+        account.avatar
+    };
+    Ok(Json(json!({"gravatar_url": gravatar_url, "avatar": avatar})).into_response())
+}
+
+const MAX_AVATAR_ID: i32 = 20;
+const MAX_BANNER_ID: i32 = 20;
+
+#[derive(Deserialize)]
+pub struct SetAppearance {
+    avatar: Option<i32>,
+    banner: Option<i32>,
+}
+
+pub async fn set_appearance(
+    State(state): State<Arc<AppState>>,
+    session: Session,
+    Json(body): Json<SetAppearance>,
+) -> Result<Response, crate::Error> {
+    let user = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    if body.avatar.is_none() && body.banner.is_none() {
+        return Err(crate::Error::InvalidAppearance);
+    }
+    if body
+        .avatar
+        .is_some_and(|a| !(0..=MAX_AVATAR_ID).contains(&a))
+        || body
+            .banner
+            .is_some_and(|b| !(0..=MAX_BANNER_ID).contains(&b))
+    {
+        return Err(crate::Error::InvalidAppearance);
+    }
+    if !db::set_appearance(&state.db, user.id, body.avatar, body.banner).await? {
+        return Err(crate::Error::Unauthorized);
+    }
+    let account = db::find_account_by_id(&state.db, user.id)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+    let gravatar_url = account
+        .use_gravatar
+        .then(|| format!("/api/user/{}/gravatar", user.username));
+    Ok(Json(json!({
+        "avatar": account.avatar,
+        "banner": account.banner,
+        "gravatar_url": gravatar_url,
+    }))
+    .into_response())
 }
 
 #[derive(Deserialize)]

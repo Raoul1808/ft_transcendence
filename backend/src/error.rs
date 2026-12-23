@@ -19,6 +19,9 @@ pub enum Error {
     #[error("invalid e-mail address")]
     InvalidEmail,
 
+    #[error("invalid avatar or banner")]
+    InvalidAppearance,
+
     #[error("unauthorized")]
     Unauthorized,
 
@@ -36,6 +39,9 @@ pub enum Error {
 
     #[error("reqwest error")]
     Reqwest(#[from] reqwest::Error),
+
+    #[error("invalid input")]
+    InvalidInput,
 
     #[error("no access token")]
     NoAccessToken,
@@ -85,7 +91,6 @@ pub enum Error {
     #[error("totp setup expired")]
     TotpExpired,
 
-    // TODO: implement status codes for avatar cache errors!
     #[error("avatar cache error: {0}")]
     AvatarCache(#[from] AvatarCacheError),
 }
@@ -99,9 +104,15 @@ impl Error {
             Self::InvalidUsernameLength
             | Self::InvalidPasswordLength
             | Self::InvalidEmail
+            | Self::InvalidAppearance
             | Self::SelfTarget
+            | Self::InvalidInput
             | Self::InvalidTotpCode => StatusCode::BAD_REQUEST,
-            Self::Unauthorized => StatusCode::UNAUTHORIZED,
+            Self::Unauthorized | Self::NoPassword | Self::No42Profile | Self::NoAccessToken => {
+                StatusCode::UNAUTHORIZED
+            }
+            Self::Reqwest(_) => StatusCode::BAD_GATEWAY,
+            Self::Session(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::UsernameOrEmailTaken
             | Self::IntraTaken
             | Self::AlreadyLinked
@@ -109,6 +120,13 @@ impl Error {
             | Self::TotpNotSetup => StatusCode::CONFLICT,
             Self::WrongPassword => StatusCode::FORBIDDEN,
             Self::TotpExpired => StatusCode::FAILED_DEPENDENCY,
+            Self::AvatarCache(e) => match e {
+                AvatarCacheError::NotFound => StatusCode::NOT_FOUND,
+                AvatarCacheError::GravatarInvalidResponse | AvatarCacheError::Reqwest(_) => {
+                    StatusCode::BAD_GATEWAY
+                }
+                _ => StatusCode::INTERNAL_SERVER_ERROR,
+            },
             _ => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -116,7 +134,12 @@ impl Error {
 
 impl IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
-        tracing::error!("{}", self.to_string());
+        let status = self.status_code();
+        if status.is_server_error() {
+            tracing::error!("{}", self.to_string());
+        } else {
+            tracing::debug!("{status}: {}", self.to_string());
+        }
         match &self {
             Self::Sqlx(e) => {
                 tracing::error!("{e}");
@@ -142,7 +165,7 @@ impl IntoResponse for Error {
             }
             _ => {}
         };
-        let mut response = (self.status_code(), self.to_string()).into_response();
+        let mut response = (status, self.to_string()).into_response();
         response.extensions_mut().insert(Arc::new(self));
         response
     }
@@ -152,6 +175,11 @@ impl From<sqlx::Error> for Error {
     fn from(value: sqlx::Error) -> Self {
         match value {
             sqlx::Error::RowNotFound => Self::NotFound,
+            sqlx::Error::Database(ref db)
+                if matches!(db.code().as_deref(), Some("22021" | "22001" | "22003")) =>
+            {
+                Self::InvalidInput
+            }
             _ => Self::Sqlx(value),
         }
     }

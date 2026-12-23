@@ -51,6 +51,8 @@ pub struct AccountRow {
     pub intra_42_id: Option<i32>,
     pub totp_secret: Option<String>,
     pub use_gravatar: bool,
+    pub avatar: i32,
+    pub banner: i32,
 }
 
 pub async fn create_account_with_password(
@@ -230,12 +232,38 @@ pub async fn set_use_gravatar(
     user_id: i64,
     use_gravatar: bool,
 ) -> Result<(), sqlx::Error> {
-    sqlx::query("UPDATE players SET use_gravatar = $2 WHERE id = $1")
-        .bind(user_id)
-        .bind(use_gravatar)
-        .execute(pool)
-        .await?;
+    sqlx::query(
+        "UPDATE players
+         SET use_gravatar = $2,
+             avatar = CASE WHEN $2 THEN 0 WHEN avatar = 0 THEN 1 ELSE avatar END
+         WHERE id = $1",
+    )
+    .bind(user_id)
+    .bind(use_gravatar)
+    .execute(pool)
+    .await?;
     Ok(())
+}
+
+pub async fn set_appearance(
+    pool: &PgPool,
+    user_id: i64,
+    avatar: Option<i32>,
+    banner: Option<i32>,
+) -> Result<bool, sqlx::Error> {
+    let res = sqlx::query(
+        "UPDATE players
+         SET avatar = COALESCE($2, avatar),
+             banner = COALESCE($3, banner),
+             use_gravatar = (COALESCE($2, avatar) = 0)
+         WHERE id = $1",
+    )
+    .bind(user_id)
+    .bind(avatar)
+    .bind(banner)
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() == 1)
 }
 
 pub async fn save_match(
@@ -294,6 +322,8 @@ pub async fn list_matches(pool: &PgPool) -> Result<Vec<MatchRow>, sqlx::Error> {
 pub struct FriendRow {
     pub id: i64,
     pub username: String,
+    pub avatar: i32,
+    pub banner: i32,
 }
 
 pub async fn find_player_id(pool: &PgPool, username: &str) -> Result<Option<i64>, sqlx::Error> {
@@ -378,7 +408,7 @@ pub async fn remove_friendship(pool: &PgPool, me: i64, other: i64) -> Result<boo
 
 pub async fn list_friends(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT p.id, p.username
+        "SELECT p.id, p.username, p.avatar, p.banner
          FROM friendships f
          JOIN players p
            ON p.id = CASE WHEN f.requester_id = $1 THEN f.addressee_id ELSE f.requester_id END
@@ -392,7 +422,7 @@ pub async fn list_friends(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx
 
 pub async fn list_incoming_requests(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT p.id, p.username
+        "SELECT p.id, p.username, p.avatar, p.banner
          FROM friendships f
          JOIN players p ON p.id = f.requester_id
          WHERE f.addressee_id = $1 AND f.status = 'pending'
@@ -405,7 +435,7 @@ pub async fn list_incoming_requests(pool: &PgPool, me: i64) -> Result<Vec<Friend
 
 pub async fn list_sent_requests(pool: &PgPool, me: i64) -> Result<Vec<FriendRow>, sqlx::Error> {
     sqlx::query_as(
-        "SELECT p.id, p.username
+        "SELECT p.id, p.username, p.avatar, p.banner
          FROM friendships f
          JOIN players p ON p.id = f.addressee_id
          WHERE f.requester_id = $1 AND f.status = 'pending'
