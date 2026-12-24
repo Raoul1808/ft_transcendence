@@ -105,6 +105,8 @@ func start_round():
 	if (not Network.not_client_player_ins == null):
 		Network.not_client_player_ins.show()
 	#load map
+	if (get_tree().current_scene.get_node("map_container").get_child_count() != 0):
+		get_tree().current_scene.get_node("map_container").get_node("map").queue_free()
 	var map_ins = map.instantiate()
 	if (night_mode == true):
 		map_ins.dark_mode()
