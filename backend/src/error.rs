@@ -19,6 +19,9 @@ pub enum Error {
     #[error("invalid e-mail address")]
     InvalidEmail,
 
+    #[error("this username is reserved")]
+    ReservedUsername,
+
     #[error("invalid avatar or banner")]
     InvalidAppearance,
 
@@ -91,6 +94,15 @@ pub enum Error {
     #[error("totp setup expired")]
     TotpExpired,
 
+    #[error("json serialization error")]
+    Serialize(#[from] serde_json::Error),
+
+    #[error("stored totp secret is invalid")]
+    InvalidTotpSecret,
+
+    #[error("42 login is not configured")]
+    IntraNotConfigured,
+
     #[error("avatar cache error: {0}")]
     AvatarCache(#[from] AvatarCacheError),
 }
@@ -100,10 +112,13 @@ impl Error {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::FriendshipExists | Self::InvitePending => StatusCode::CONFLICT,
-            Self::CacheUnavailable => StatusCode::SERVICE_UNAVAILABLE,
+            Self::CacheUnavailable | Self::IntraNotConfigured | Self::Session(_) => {
+                StatusCode::SERVICE_UNAVAILABLE
+            }
             Self::InvalidUsernameLength
             | Self::InvalidPasswordLength
             | Self::InvalidEmail
+            | Self::ReservedUsername
             | Self::InvalidAppearance
             | Self::SelfTarget
             | Self::InvalidInput
@@ -112,7 +127,6 @@ impl Error {
                 StatusCode::UNAUTHORIZED
             }
             Self::Reqwest(_) => StatusCode::BAD_GATEWAY,
-            Self::Session(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::UsernameOrEmailTaken
             | Self::IntraTaken
             | Self::AlreadyLinked
@@ -125,9 +139,16 @@ impl Error {
                 AvatarCacheError::GravatarInvalidResponse | AvatarCacheError::Reqwest(_) => {
                     StatusCode::BAD_GATEWAY
                 }
-                _ => StatusCode::INTERNAL_SERVER_ERROR,
+                AvatarCacheError::Io(_)
+                | AvatarCacheError::TokioTaskJoin(_)
+                | AvatarCacheError::Image(_) => StatusCode::INTERNAL_SERVER_ERROR,
             },
-            _ => StatusCode::INTERNAL_SERVER_ERROR,
+            Self::Sqlx(_)
+            | Self::Argon2PasswordHash(_)
+            | Self::TokioJoin(_)
+            | Self::Totp(_)
+            | Self::Serialize(_)
+            | Self::InvalidTotpSecret => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }
@@ -136,35 +157,23 @@ impl IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
         let status = self.status_code();
         if status.is_server_error() {
-            tracing::error!("{}", self.to_string());
+            match &self {
+                Self::Sqlx(e) => tracing::error!("{self}: {e}"),
+                Self::Argon2PasswordHash(e) => tracing::error!("{self}: {e}"),
+                Self::TokioJoin(e) => tracing::error!("{self}: {e}"),
+                Self::Session(e) => tracing::error!("{self}: {e}"),
+                Self::Reqwest(e) => tracing::error!("{self}: {e}"),
+                Self::Totp(e) => tracing::error!("{self}: {e}"),
+                Self::Serialize(e) => tracing::error!("{self}: {e}"),
+                Self::AvatarCache(e) => {
+                    tracing::error!("{self}");
+                    tracing::debug!("{e:?}");
+                }
+                _ => tracing::error!("{self}"),
+            }
         } else {
-            tracing::debug!("{status}: {}", self.to_string());
+            tracing::debug!("{status}: {self}");
         }
-        match &self {
-            Self::Sqlx(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Argon2PasswordHash(e) => {
-                tracing::error!("{e}");
-            }
-            Self::TokioJoin(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Session(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Reqwest(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Totp(e) => {
-                tracing::error!("{e}");
-            }
-            Self::AvatarCache(e) => {
-                tracing::error!("{e}");
-                tracing::debug!("{e:?}");
-            }
-            _ => {}
-        };
         let mut response = (status, self.to_string()).into_response();
         response.extensions_mut().insert(Arc::new(self));
         response

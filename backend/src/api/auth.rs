@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::{
     Json,
+    body::Bytes,
     extract::State,
     http::StatusCode,
     response::{IntoResponse, Response},
@@ -28,14 +29,21 @@ pub struct Credentials {
     password: String,
 }
 
+pub const DELETED_USERNAME_PREFIX: &str = "deleted_user_";
+
 pub fn valid_email(raw: &str) -> bool {
-    raw.len() <= 254 && EmailAddress::is_valid(raw)
+    let lower = raw.to_lowercase();
+    let reserved = lower.starts_with("deleted.") && lower.ends_with("@wizarena.com");
+    raw.len() <= 254 && !reserved && EmailAddress::is_valid(raw)
 }
 
 pub fn validate_username(raw: &str) -> Result<String, crate::Error> {
     let username = raw.trim().to_string();
     if username.is_empty() || username.chars().count() > 32 {
         return Err(crate::Error::InvalidUsernameLength);
+    }
+    if username.starts_with(DELETED_USERNAME_PREFIX) {
+        return Err(crate::Error::ReservedUsername);
     }
     Ok(username)
 }
@@ -279,6 +287,54 @@ pub async fn update_username(
     session.insert(SESSION_USER_KEY, user.clone()).await?;
     cache::invalidate(&state.redis, cache::MATCHES_KEY).await;
     Ok(Json(user).into_response())
+}
+
+#[derive(Deserialize)]
+pub struct DeleteAccount {
+    current_password: Option<String>,
+}
+
+pub async fn delete_account(
+    State(state): State<Arc<AppState>>,
+    session: Session,
+    body: Bytes,
+) -> Result<StatusCode, crate::Error> {
+    let me = current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    let account = db::find_account_by_id(&state.db, me.id)
+        .await?
+        .ok_or(crate::Error::Unauthorized)?;
+
+    let current_password = if body.is_empty() {
+        None
+    } else {
+        serde_json::from_slice::<DeleteAccount>(&body)
+            .map_err(|_| crate::Error::InvalidInput)?
+            .current_password
+    };
+
+    if let Some(stored_hash) = account.password_hash {
+        let password = current_password.ok_or(crate::Error::WrongPassword)?;
+        let ok = tokio::task::spawn_blocking(move || verify_password(&password, &stored_hash))
+            .await
+            .unwrap_or(false);
+        if !ok {
+            return Err(crate::Error::WrongPassword);
+        }
+    }
+
+    match db::delete_player(&state.db, me.id).await {
+        Ok(true) => {}
+        Ok(false) => return Err(crate::Error::NotFound),
+        Err(e) if db::is_unique_violation(&e) => return Err(crate::Error::UsernameOrEmailTaken),
+        Err(e) => return Err(e.into()),
+    }
+
+    cache::mark_deleted(&state.redis, me.id).await;
+    cache::invalidate(&state.redis, cache::MATCHES_KEY).await;
+    session.flush().await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[derive(Deserialize)]

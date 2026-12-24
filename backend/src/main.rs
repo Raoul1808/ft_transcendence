@@ -8,6 +8,7 @@ use axum::{
     Router,
     extract::ws::Message,
     http::Method,
+    middleware::from_fn_with_state,
     response::{Html, IntoResponse},
     routing::get,
 };
@@ -105,7 +106,8 @@ async fn main() -> io::Result<()> {
         .route("/ws", get(ws::websocket_handler))
         .nest("/api", api::build_router())
         .fallback_service(ServeDir::new("static"))
-        .with_state(state)
+        .with_state(state.clone())
+        .layer(from_fn_with_state(state, auth::reject_deleted))
         .layer(session_layer)
         .layer(cors)
         .layer(tower_http::trace::TraceLayer::new_for_http());
@@ -113,9 +115,12 @@ async fn main() -> io::Result<()> {
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await?;
 
     info!("server listening on {}", listener.local_addr().unwrap());
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
 }
 
 async fn shutdown_signal() {

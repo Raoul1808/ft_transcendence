@@ -149,6 +149,31 @@ pub async fn rename_player(
     Ok(res.rows_affected() == 1)
 }
 
+pub async fn delete_player(pool: &PgPool, user_id: i64) -> Result<bool, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    sqlx::query("DELETE FROM friendships WHERE requester_id = $1 OR addressee_id = $1")
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+    let res = sqlx::query(
+        "UPDATE players
+         SET username = 'deleted_user_' || id,
+             email = 'deleted.' || id || '@wizarena.com',
+             password_hash = NULL,
+             intra_42_id = NULL,
+             totp_secret = NULL,
+             use_gravatar = false,
+             avatar = 1,
+             banner = 1
+         WHERE id = $1",
+    )
+    .bind(user_id)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(res.rows_affected() == 1)
+}
+
 pub async fn update_password_hash(
     pool: &PgPool,
     user_id: i64,
