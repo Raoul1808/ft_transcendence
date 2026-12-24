@@ -105,6 +105,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/oauth/42/link", post(intra42::link))
         .route("/oauth/42/complete", post(intra42::complete))
         .route("/me", get(auth::me).delete(auth::delete_account))
+        .route("/me/ping", post(auth::ping))
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
         .route("/me/appearance", put(auth::set_appearance))

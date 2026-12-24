@@ -12,6 +12,7 @@ use tower_sessions::Session;
 use crate::{
     AppState,
     auth::{SessionUser, current_user},
+    cache,
     db::{self, FriendRow, RequestOutcome},
 };
 
@@ -31,12 +32,28 @@ async fn target_id(state: &AppState, me: i64, username: &str) -> Result<i64, cra
     Ok(id)
 }
 
+#[derive(Serialize)]
+pub struct OnlineFriend {
+    #[serde(flatten)]
+    friend: FriendRow,
+    online: bool,
+}
+
 pub async fn list(
     State(state): State<Arc<AppState>>,
     session: Session,
-) -> Result<Json<Vec<FriendRow>>, crate::Error> {
+) -> Result<Json<Vec<OnlineFriend>>, crate::Error> {
     let me = require_user(&session).await?;
-    Ok(Json(db::list_friends(&state.db, me.id).await?))
+    let friends = db::list_friends(&state.db, me.id).await?;
+    let ids: Vec<i64> = friends.iter().map(|f| f.id).collect();
+    let online = cache::online_status(&state.redis, &ids).await;
+    Ok(Json(
+        friends
+            .into_iter()
+            .zip(online)
+            .map(|(friend, online)| OnlineFriend { friend, online })
+            .collect(),
+    ))
 }
 
 #[derive(Serialize)]

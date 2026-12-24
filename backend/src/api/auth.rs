@@ -289,6 +289,13 @@ pub async fn update_username(
     Ok(Json(user).into_response())
 }
 
+pub async fn ping(session: Session) -> Result<StatusCode, crate::Error> {
+    current_user(&session)
+        .await
+        .ok_or(crate::Error::Unauthorized)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[derive(Deserialize)]
 pub struct DeleteAccount {
     current_password: Option<String>,

@@ -33,17 +33,19 @@ pub async fn current_totp_login(session: &Session) -> Option<SessionTotpLogin> {
     session.get(SESSION_TOTP_LOGIN_KEY).await.ok().flatten()
 }
 
-pub async fn reject_deleted(
+pub async fn track_session(
     State(state): State<Arc<AppState>>,
     session: Session,
     request: Request,
     next: Next,
 ) -> Result<Response, crate::Error> {
-    if let Some(user) = current_user(&session).await
-        && cache::is_deleted(&state.redis, user.id).await
-    {
-        let _ = session.flush().await;
-        return Err(crate::Error::Unauthorized);
+    if let Some(user) = current_user(&session).await {
+        if cache::is_deleted(&state.redis, user.id).await {
+            let _ = session.flush().await;
+            return Err(crate::Error::Unauthorized);
+        }
+        let redis = state.redis.clone();
+        tokio::spawn(async move { cache::mark_online(&redis, user.id).await });
     }
     Ok(next.run(request).await)
 }

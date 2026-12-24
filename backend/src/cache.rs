@@ -75,6 +75,39 @@ pub async fn is_deleted(pool: &Pool, user_id: i64) -> bool {
     get(pool, &deleted_key(user_id)).await.is_some()
 }
 
+const ONLINE_TTL_SECS: i64 = 30;
+
+fn online_key(user_id: i64) -> String {
+    format!("online:{user_id}")
+}
+
+pub async fn mark_online(pool: &Pool, user_id: i64) {
+    set_with_ttl(pool, &online_key(user_id), "1", ONLINE_TTL_SECS).await
+}
+
+pub async fn online_status(pool: &Pool, user_ids: &[i64]) -> Vec<bool> {
+    if user_ids.is_empty() {
+        return Vec::new();
+    }
+    let keys: Vec<String> = user_ids.iter().map(|id| online_key(*id)).collect();
+    match tokio::time::timeout(
+        Duration::from_millis(300),
+        pool.mget::<Vec<Option<String>>, _>(keys),
+    )
+    .await
+    {
+        Ok(Ok(values)) => values.into_iter().map(|v| v.is_some()).collect(),
+        Ok(Err(e)) => {
+            tracing::warn!("redis online_status failed: {e}");
+            vec![false; user_ids.len()]
+        }
+        Err(_) => {
+            tracing::warn!("redis online_status timed out");
+            vec![false; user_ids.len()]
+        }
+    }
+}
+
 pub async fn invalidate(pool: &Pool, key: &str) {
     match tokio::time::timeout(Duration::from_millis(300), pool.del::<(), _>(key)).await {
         Ok(Ok(())) => {}

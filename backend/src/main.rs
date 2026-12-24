@@ -5,12 +5,7 @@ use std::{
 };
 
 use axum::{
-    Router,
-    extract::ws::Message,
-    http::Method,
-    middleware::from_fn_with_state,
-    response::{Html, IntoResponse},
-    routing::get,
+    Router, extract::ws::Message, http::Method, middleware::from_fn_with_state, routing::get,
 };
 use sqlx::PgPool;
 use tokio::sync::broadcast;
@@ -32,10 +27,6 @@ mod error;
 mod ws;
 
 pub use error::Error;
-
-async fn test_ws() -> impl IntoResponse {
-    Html(include_str!("../static/wstest.html"))
-}
 
 pub struct AppState {
     pub rooms: Mutex<HashMap<String, RoomState>>,
@@ -102,12 +93,11 @@ async fn main() -> io::Result<()> {
         .allow_methods(vec![Method::GET]);
 
     let app = Router::new()
-        .route("/test-ws", get(test_ws))
         .route("/ws", get(ws::websocket_handler))
         .nest("/api", api::build_router())
         .fallback_service(ServeDir::new("static"))
         .with_state(state.clone())
-        .layer(from_fn_with_state(state, auth::reject_deleted))
+        .layer(from_fn_with_state(state, auth::track_session))
         .layer(session_layer)
         .layer(cors)
         .layer(tower_http::trace::TraceLayer::new_for_http());
