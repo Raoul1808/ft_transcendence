@@ -29,6 +29,10 @@ const FriendApiFetch = ({ compact = false }) => {
         }
     }
 
+    const openProfile = (username) => {
+        navigate(`/Profile/${encodeURIComponent(username)}`)
+    }
+
     const handleInviteFriend = (username) => {
         navigate(`/Game?invited=${encodeURIComponent(username)}`)
     }
@@ -72,7 +76,7 @@ const FriendApiFetch = ({ compact = false }) => {
 
     if (compact) {
         return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5">
                 {items.map((item) => (
                     <div
                         key={item.id}
@@ -92,8 +96,15 @@ const FriendApiFetch = ({ compact = false }) => {
                         </p>
                         <button
                             type="button"
+                            onClick={() => openProfile(item.username)}
+                            className="px-2 py-1.5 bg-black/40 border border-amber-300 hover:bg-black/60 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition shrink-0"
+                        >
+                            Profile
+                        </button>
+                        <button
+                            type="button"
                             onClick={() => handleInviteFriend(item.username)}
-                            className="px-3 py-1.5 bg-black/40 border border-amber-300 hover:bg-black/60 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition shrink-0"
+                            className="px-2 py-1.5 bg-black/40 border border-amber-300 hover:bg-black/60 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition shrink-0"
                         >
                             Invite
                         </button>
@@ -115,38 +126,48 @@ const FriendApiFetch = ({ compact = false }) => {
                         src={resolveBannerSrc(item.banner)}
                         alt=""
                     />
-                    <div className="absolute top-2 right-2 z-10 flex gap-1.5">
-                        <button
-                            type="button"
-                            onClick={() => handleInviteFriend(item.username)}
-                            className="px-3 py-1 bg-black/70 border border-amber-300 hover:bg-black/90 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition"
-                        >
-                            Invite
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => handleRemoveFriend(item.username)}
-                            className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold rounded cursor-pointer transition"
-                        >
-                            Remove
-                        </button>
-                    </div>
-                    <div className="flex flex-col h-full justify-between pointer-events-none relative">
-                        <div className="flex items-center p-2">
-                            <img
-                                src={resolveAvatarSrc({
-                                    avatar: item.avatar,
-                                    gravatar_url: item.gravatar_url,
-                                    preferGravatar: Boolean(item.gravatar_url),
-                                })}
-                                alt=""
-                                className="w-12 h-12 rounded-lg object-cover border border-amber-300 bg-wizard-purple/80"
-                            />
+                    <div className="relative z-10 flex items-start justify-between gap-2 p-2">
+                        <img
+                            src={resolveAvatarSrc({
+                                avatar: item.avatar,
+                                gravatar_url: item.gravatar_url,
+                                preferGravatar: Boolean(item.gravatar_url),
+                            })}
+                            alt=""
+                            className="w-12 h-12 rounded-lg object-cover border border-amber-300 bg-wizard-purple/80 shrink-0"
+                        />
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => openProfile(item.username)}
+                                className="px-2.5 py-1 bg-black/75 border border-amber-300 hover:bg-black/95 text-white text-xs font-bold rounded cursor-pointer transition"
+                            >
+                                Profile
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handleInviteFriend(item.username)
+                                }
+                                className="px-2.5 py-1 bg-black/75 border border-amber-300 hover:bg-black/95 text-white text-xs font-bold rounded cursor-pointer transition"
+                            >
+                                Invite
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handleRemoveFriend(item.username)
+                                }
+                                className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded cursor-pointer transition"
+                            >
+                                Remove
+                            </button>
                         </div>
-                        <div className="flex items-center justify-center px-3 py-2 bg-black/60">
-                            <div className="font-bold text-white truncate max-w-full">
-                                {item.username}
-                            </div>
+                    </div>
+
+                    <div className="relative z-10 flex items-center justify-center px-3 py-2 bg-black/65">
+                        <div className="font-bold text-white truncate max-w-full">
+                            {item.username}
                         </div>
                     </div>
                 </div>

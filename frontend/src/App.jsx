@@ -21,39 +21,32 @@ import Terms from "./pages/TOS.jsx"
 const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
     return (
         <Routes>
-            <Route
-                exact
-                path="/"
-                element={<Home isLoggedIn={isLoggedIn} />}
-            ></Route>
-            <Route exact path="/Game" element={<Game />}></Route>
-            <Route exact path="/Friends" element={<Friends />}></Route>
-            <Route exact path="/Profile" element={<Profile />}></Route>
-            <Route exact path="/Settings" element={<Settings />}></Route>
-            <Route exact path="/2FA" element={<Totp />}></Route>
-            <Route exact path="/TermsOfServices" element={<Terms />}></Route>
-            <Route
-                exact
-                path="/PrivacyPolicy"
-                element={<PrivacyPolicy />}
-            ></Route>
+            <Route exact path="/" element={<Home isLoggedIn={isLoggedIn} />} />
+            <Route exact path="/Game" element={<Game />} />
+            <Route exact path="/Friends" element={<Friends />} />
+            <Route exact path="/Profile" element={<Profile />} />
+            <Route path="/Profile/:username" element={<Profile />} />
+            <Route exact path="/Settings" element={<Settings />} />
+            <Route exact path="/2FA" element={<Totp />} />
+            <Route exact path="/TermsOfServices" element={<Terms />} />
+            <Route exact path="/PrivacyPolicy" element={<PrivacyPolicy />} />
             <Route
                 exact
                 path="/Auth"
                 element={<Auth onLoginSuccess={() => setIsLoggedIn(true)} />}
-            ></Route>
+            />
             <Route
                 exact
                 path="/Callback"
                 element={
                     <Callback onLoginSuccess={() => setIsLoggedIn(true)} />
                 }
-            ></Route>
+            />
             <Route
                 exact
                 path="/ChooseUser"
                 element={<ChooseUser onComplete={() => setIsLoggedIn(true)} />}
-            ></Route>
+            />
         </Routes>
     )
 }
