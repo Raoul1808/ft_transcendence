@@ -91,9 +91,17 @@ const FriendApiFetch = ({ compact = false }) => {
                             alt=""
                             className="w-10 h-10 rounded-lg object-cover border border-amber-300 bg-wizard-purple shrink-0"
                         />
-                        <p className="font-bold text-white truncate flex-1 text-left min-w-0">
-                            {item.username}
-                        </p>
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <span
+                                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                                    item.online ? "bg-green-400" : "bg-gray-500"
+                                }`}
+                                title={item.online ? "Online" : "Offline"}
+                            />
+                            <p className="font-bold text-white truncate text-left min-w-0">
+                                {item.username}
+                            </p>
+                        </div>
                         <button
                             type="button"
                             onClick={() => openProfile(item.username)}
@@ -118,11 +126,11 @@ const FriendApiFetch = ({ compact = false }) => {
         <div className="w-full mt-3 grid gap-3 grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
             {items.map((item) => (
                 <div
-                    className="border border-amber-300 rounded-lg h-32 relative w-full overflow-hidden"
+                    className="border border-amber-300 rounded-lg min-h-32 relative w-full overflow-hidden bg-wizard-purple/50 flex flex-col justify-between"
                     key={item.id}
                 >
                     <img
-                        className="left-0 top-0 absolute opacity-70 rounded-lg h-full w-full object-cover [image-rendering:pixelated]"
+                        className="left-0 top-0 absolute opacity-70 h-full w-full object-cover [image-rendering:pixelated]"
                         src={resolveBannerSrc(item.banner)}
                         alt=""
                     />
@@ -130,6 +138,7 @@ const FriendApiFetch = ({ compact = false }) => {
                         <img
                             src={resolveAvatarSrc({
                                 avatar: item.avatar,
+                                username: item.username,
                                 gravatar_url: item.gravatar_url,
                                 preferGravatar: Boolean(item.gravatar_url),
                             })}
@@ -165,7 +174,13 @@ const FriendApiFetch = ({ compact = false }) => {
                         </div>
                     </div>
 
-                    <div className="relative z-10 flex items-center justify-center px-3 py-2 bg-black/65">
+                    <div className="relative z-10 flex items-center justify-center gap-2 px-3 py-2 bg-black/65">
+                        <span
+                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                                item.online ? "bg-green-400" : "bg-gray-500"
+                            }`}
+                            title={item.online ? "Online" : "Offline"}
+                        />
                         <div className="font-bold text-white truncate max-w-full">
                             {item.username}
                         </div>

@@ -26,7 +26,6 @@ const MatchesApiFetch = ({ username }) => {
                     const json = await res.json()
                     const list = json.matches
                     setMatches(list)
-                    console.log("matches? ", matches)
                 }
             } catch (err) {
                 console.error("Failed to fetch matches:", err)

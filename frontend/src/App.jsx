@@ -4,6 +4,7 @@ import { Routes, Route } from "react-router-dom"
 import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import useCurrentUser from "./hooks/useCurrentUser.js"
+import usePing from "./hooks/usePing.js"
 import StarryBackground from "./components/StarryBackground.jsx"
 import Navbar from "./Navbar.jsx"
 import Home from "./pages/Home.jsx"
@@ -51,6 +52,12 @@ const RoutingTable = ({ isLoggedIn, setIsLoggedIn }) => {
     )
 }
 
+const Ping = () => {
+    const { user } = useCurrentUser()
+    usePing(Boolean(user))
+    return null
+}
+
 function App() {
     const { user } = useCurrentUser()
     const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -62,6 +69,7 @@ function App() {
     return (
         <div className="flex flex-col border-box min-h-svh">
             <StarryBackground />
+            <Ping />
             <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
             <main className="flex-1 flex flex-col min-w-0">
                 <RoutingTable
