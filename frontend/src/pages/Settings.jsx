@@ -70,6 +70,8 @@ const Settings = () => {
 
             if (response.status === 401) {
                 toast.error("You need to be connected to delete your account.")
+                navigate("/Auth")
+                return
             } else if (response.status === 403) {
                 toast.error("Wrong password :(")
             } else {
@@ -106,6 +108,8 @@ const Settings = () => {
             }
             if (response.status === 401) {
                 toast.error("You need to be connected to change your username.")
+                navigate("/Auth")
+                return
             } else if (response.status === 403) {
                 toast.error("Wrong password :(")
             } else if (response.status === 409) {
@@ -143,6 +147,8 @@ const Settings = () => {
             }
             if (response.status === 401) {
                 toast.error("You need to be connected to change your password.")
+                navigate("/Auth")
+                return
             } else if (response.status === 403) {
                 toast.error("Wrong password :(")
             } else if (response.status === 409) {
@@ -191,6 +197,8 @@ const Settings = () => {
             }
             if (response.status === 401) {
                 toast.error("You need to be connected to link your account.")
+                navigate("/Auth")
+                return
             } else {
                 toast.error("Could not start linking this account")
             }
@@ -214,6 +222,8 @@ const Settings = () => {
             }
             if (response.status === 401) {
                 toast.error("You need to be connected to put 2fa.")
+                navigate("/Auth")
+                return
             } else if (response.status === 409) {
                 toast.error("2fa is already set up.")
             } else {

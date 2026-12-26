@@ -29,6 +29,8 @@ const Totp = () => {
                 toast.error("The code is wrong.")
             } else if (response.status === 401) {
                 toast.error("You need to be connected.")
+                navigate("/Auth")
+                return
             } else if (response.status === 424) {
                 toast.error("2fa expired, try again.")
                 navigate("/Settings")

@@ -167,6 +167,8 @@ const Auth = ({ onLoginSuccess }) => {
                 )
             } else if (response.status === 401) {
                 toast.error("You need to connect first.")
+                navigate("/Auth")
+                return
             } else if (response.status === 429) {
                 toast.error(
                     "Too many requests! Please wait a few moments before trying again",
