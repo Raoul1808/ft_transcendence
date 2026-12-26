@@ -5,7 +5,6 @@ const MatchesApiFetch = ({ username }) => {
     const [matches, setMatches] = useState([])
     const [isLoaded, setIsLoaded] = useState(false)
 
-    //biome-ignore lint: matches unnessessary
     useEffect(() => {
         const fetchMatches = async () => {
             try {
