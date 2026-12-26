@@ -61,11 +61,11 @@ ReactBridge="*res://addons/react_bridge/ReactBridge.gd"
 ```gdscript
 # Receive from React
 func _ready():
-    ReactBridge.on_react_event.connect(_on_event)
+	ReactBridge.on_react_event.connect(_on_event)
 
 func _on_event(event: String, data: Dictionary):
-    if event == "jump":
-        $Player.position.y += data.get("height", 1.0)
+	if event == "jump":
+		$Player.position.y += data.get("height", 1.0)
 
 # Send to React
 ReactBridge.emit_to_react("player_died", { "score": 1500 })
@@ -82,9 +82,9 @@ React                              Godot (iframe)
 ──────                             ──────────────
 emit("jump", { height: 2 })
   → postMessage(envelope)    →     ReactBridge._on_message()
-                                     on_react_event.emit("jump", data)
-                                       $Player.position.y += data.height
-                                     ReactBridge.emit_to_react("pong", {...})
+									 on_react_event.emit("jump", data)
+									   $Player.position.y += data.height
+									 ReactBridge.emit_to_react("pong", {...})
   on("pong", cb) ←           ←       window.parent.postMessage(envelope)
 ```
 

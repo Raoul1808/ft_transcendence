@@ -225,32 +225,29 @@ async fn handle_socket(
     };
 
     let mut rooms = state.rooms.lock().unwrap();
-    rooms
-        .get_mut(&channel)
-        .unwrap()
-        .users
-        .lock()
-        .unwrap()
-        .remove(&username);
-
-    let _ = rooms
-        .get_mut(&channel)
-        .unwrap()
-        .tx
-        .send((None, Message::from(r#"{"type":"opponent_left"}"#)));
-
-    if rooms
-        .get_mut(&channel)
-        .unwrap()
-        .users
-        .lock()
-        .unwrap()
-        .is_empty()
-    {
-        rooms.remove(&channel);
+    if let Some(room) = rooms.get_mut(&channel) {
+        let now_empty = {
+            let mut users = room.users.lock().unwrap();
+            users.remove(&username);
+            users.is_empty()
+        };
+        room.results.clear();
+        let _ = room
+            .tx
+            .send((None, Message::from(r#"{"type":"opponent_left"}"#)));
+        if now_empty {
+            rooms.remove(&channel);
+        }
     }
 
     tracing::info!("user {username} left");
+}
+
+fn reject_result(tx: &broadcast::Sender<RoomMessage>, slot: usize) {
+    let _ = tx.send((
+        Some(1 - slot),
+        Message::from(r#"{"type":"error","reason":"invalid_result"}"#),
+    ));
 }
 
 async fn handle_text(
@@ -262,9 +259,11 @@ async fn handle_text(
     raw: &str,
 ) {
     let Ok(ClientText::GameResult { score }) = serde_json::from_str(raw) else {
+        reject_result(tx, slot);
         return;
     };
     if score.iter().any(|s| *s < 0) {
+        reject_result(tx, slot);
         return;
     }
 
@@ -308,6 +307,10 @@ async fn handle_text(
                     tracing::info!("match {id} saved: {p1} {} - {} {p2}", score[0], score[1]);
                     // Im chaching matches only for the cqche test
                     cache::invalidate(&state.redis, cache::MATCHES_KEY).await;
+                    if let Some(room) = state.rooms.lock().unwrap().get_mut(channel) {
+                        room.saved = false;
+                        room.results.clear();
+                    }
                     let _ = tx.send((
                         None,
                         Message::from(format!(r#"{{"type":"saved","match_id":{id}}}"#)),

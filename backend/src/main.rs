@@ -5,11 +5,7 @@ use std::{
 };
 
 use axum::{
-    Router,
-    extract::ws::Message,
-    http::Method,
-    response::{Html, IntoResponse},
-    routing::get,
+    Router, extract::ws::Message, http::Method, middleware::from_fn_with_state, routing::get,
 };
 use sqlx::PgPool;
 use tokio::sync::broadcast;
@@ -31,10 +27,6 @@ mod error;
 mod ws;
 
 pub use error::Error;
-
-async fn test_ws() -> impl IntoResponse {
-    Html(include_str!("../static/wstest.html"))
-}
 
 pub struct AppState {
     pub rooms: Mutex<HashMap<String, RoomState>>,
@@ -101,11 +93,11 @@ async fn main() -> io::Result<()> {
         .allow_methods(vec![Method::GET]);
 
     let app = Router::new()
-        .route("/test-ws", get(test_ws))
         .route("/ws", get(ws::websocket_handler))
         .nest("/api", api::build_router())
         .fallback_service(ServeDir::new("static"))
-        .with_state(state)
+        .with_state(state.clone())
+        .layer(from_fn_with_state(state, auth::track_session))
         .layer(session_layer)
         .layer(cors)
         .layer(tower_http::trace::TraceLayer::new_for_http());
@@ -113,9 +105,12 @@ async fn main() -> io::Result<()> {
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await?;
 
     info!("server listening on {}", listener.local_addr().unwrap());
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
 }
 
 async fn shutdown_signal() {

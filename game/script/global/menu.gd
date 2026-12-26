@@ -124,7 +124,6 @@ func _on_start_pressed() -> void:
 	Main.start_game(true)
 	$CanvasLayer.hide()
 	get_tree().current_scene.get_node("HUD").get_node("CanvasLayer").show()
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func _on_night_pressed() -> void:
 	Main.change_night(true, not Main.night_mode)
@@ -239,7 +238,6 @@ func _on_next_pal_pressed() -> void:
 	#print(get_tree().current_scene.get_node("player").lvl)
 	if (player_palette_id == PlayerSkin.player_skin[player_skin_id][1].size()):
 		player_palette_id = 0
-	$CanvasLayer/client_info/TextureRect/lock/Label.text = "unlock at lv" + str(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4])
 	$CanvasLayer/client_info/skin_selection/Label.text = PlayerSkin.player_skin[player_skin_id][1][player_palette_id][0]
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	if (PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4] > get_tree().current_scene.get_node("player").lvl):
@@ -247,7 +245,6 @@ func _on_next_pal_pressed() -> void:
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][5]))
 		true_player_palette_id = 0
 	else:
-		$CanvasLayer/client_info/TextureRect/lock.hide()
 		true_player_palette_id = player_palette_id
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
@@ -295,7 +292,6 @@ func _on_next_pressed() -> void:
 	player_palette_id = 0
 	true_player_palette_id = player_palette_id
 	player_skin_id += 1
-	$CanvasLayer/client_info/TextureRect/lock.hide()
 	if (player_skin_id == PlayerSkin.player_skin.size()):
 		player_skin_id = 0
 	$CanvasLayer/client_info/TextureRect.texture.atlas = load(PlayerSkin.player_skin[player_skin_id][0])

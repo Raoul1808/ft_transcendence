@@ -28,12 +28,21 @@ func _process(_delta: float) -> void:
 		$CanvasLayer/Control3.show()
 	$CanvasLayer/Control3/ninleft.text = "x" + type_convert(Network.client_player_ins.nin_left, TYPE_STRING)
 	$CanvasLayer/Control2/healthbar.material.set_shader_parameter("health", healt)
-	$CanvasLayer/Control/client_point.text = str(Main.p1_point)
-	$CanvasLayer/Control/not_client_point.text = str(Main.p2_point)
+
+	if (Network.client_player_ins.player_id == 1):
+		$CanvasLayer/Control/client_point.text = str(Main.p2_point)
+		$CanvasLayer/Control/not_client_point.text = str(Main.p1_point)
+	else:
+		$CanvasLayer/Control/client_point.text = str(Main.p1_point)
+		$CanvasLayer/Control/not_client_point.text = str(Main.p2_point)
+	$CanvasLayer/Control/p1.text = Network.client_player_ins.username
+	if (not Network.not_client_player_ins == null):
+		$CanvasLayer/Control/p2.text = Network.not_client_player_ins.username
+	
 	$CanvasLayer/Control2/healthbar/Sprite2D2.scale.x = $CanvasLayer/Control2/healthbar/Timer.time_left * health_to_remove / 100
 	health_to_remove *= $CanvasLayer/Control2/healthbar/Timer.time_left
 	#print(Network.client_player_ins.healt)
-	$CanvasLayer/timer.text = str(int(floor($CanvasLayer/timer/Timer.time_left)))
+	$CanvasLayer/timer_control/timer.text = str(int(floor($CanvasLayer/timer_control/timer/Timer.time_left)))
 	
 	if (Network.client_player_ins.weapon != -1):
 		$CanvasLayer/weapon/TextureRect.texture = load(WeaponData.weapon_data[Network.client_player_ins.weapon][3])

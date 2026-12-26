@@ -1,7 +1,6 @@
-import { useCallback, useState } from "react"
+import { useCallback, useState, useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "react-toastify"
-import MobileLobbyHeader from "../components/MobileLobbyHeader"
 import LobbyHeader from "../components/LobbyHeader"
 import LobbyChat from "../components/LobbyChat"
 import GodotGameFrame from "../components/GodotGameFrame"
@@ -21,14 +20,34 @@ const Game = () => {
     const [matchmakingReconnectSignal, setMatchmakingReconnectSignal] =
         useState(0)
 
-    const { user } = useCurrentUser()
+    const { user, loading } = useCurrentUser()
     const username = user?.username ?? ""
-
-    const [mobileTab, setMobileTab] = useState("game")
     const [isReady, setIsReady] = useState(false)
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== "undefined"
+            ? window.matchMedia("(max-width: 1023px)").matches
+            : false,
+    )
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
     const wsUrl = `${protocol}//${window.location.host}/ws`
+
+    useEffect(() => {
+        if (!loading && !user) {
+            toast.error("You can't access this page.", {
+                toastId: "totp-auth-required",
+            })
+            navigate("/")
+        }
+    }, [loading, user, navigate])
+
+    useEffect(() => {
+        const mq = window.matchMedia("(max-width: 1023px)")
+        const onChange = () => setIsMobile(mq.matches)
+        onChange()
+        mq.addEventListener("change", onChange)
+        return () => mq.removeEventListener("change", onChange)
+    }, [])
 
     const chat = useGameChat(username)
     const invite = useInviteFlow({
@@ -56,7 +75,7 @@ const Game = () => {
     }, [])
 
     const matchmaking = useMatchmakingFlow({
-        enabled: isMatchmaking,
+        enabled: isMatchmaking && !isMobile,
         username,
         onRoomReady: handleMatchmakingRoomReady,
         onCloseWs: handleMatchmakingCloseWs,
@@ -117,22 +136,34 @@ const Game = () => {
         [invite, navigate],
     )
 
-    return (
-        <div className="flex flex-col lg:flex-row w-full min-h-[calc(100svh-4.5rem)] max-lg:landscape:min-h-0 max-lg:landscape:h-auto max-lg:landscape:overflow-visible lg:h-[calc(100svh-4.5rem)] lg:overflow-hidden">
-            <MobileLobbyHeader
-                mobileTab={mobileTab}
-                setMobileTab={setMobileTab}
-                isWaitingForInvite={isWaitingForInvite}
-                invitedUser={headerTargetUser}
-                timeLeft={headerTimeLeft}
-                onLeave={handleLeave}
-            />
+    if (loading || !user) return null
 
-            <div
-                className={`${
-                    mobileTab === "game" ? "flex" : "hidden"
-                } lg:flex flex-1 lg:w-3/4 h-full min-h-0`}
-            >
+    if (isMobile) {
+        return (
+            <div className="flex-1 w-full flex items-center justify-center p-6 bg-[#0d0718] text-white">
+                <div className="max-w-md w-full p-6 rounded-2xl bg-wizard-purple border border-amber-300 shadow-lg text-center flex flex-col gap-4">
+                    <h1 className="text-2xl sm:text-3xl font-kiwi-soda">
+                        Desktop Required
+                    </h1>
+                    <p className="text-sm sm:text-base text-gray-200">
+                        Get back on PC to play the game — mobile screens
+                        aren&apos;t supported for the arena.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        className="px-4 py-2.5 bg-black/50 hover:bg-black/70 border border-amber-300 rounded-lg font-bold cursor-pointer transition"
+                    >
+                        Back to Home
+                    </button>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="flex flex-row w-full h-[calc(100svh-4.5rem)] overflow-hidden">
+            <div className="flex w-3/4 h-full min-h-0">
                 {username && wsUrl && activeRoom ? (
                     <GodotGameFrame
                         username={username}
@@ -158,20 +189,14 @@ const Game = () => {
                 )}
             </div>
 
-            <div
-                className={`${
-                    mobileTab === "chat" ? "flex" : "hidden"
-                } lg:flex flex-col w-full lg:w-1/4 h-[calc(100svh-7.5rem)] max-lg:landscape:min-h-75 max-lg:landscape:h-auto lg:h-full min-h-0 bg-[#0d0718] lg:border-l border-amber-300 text-white overflow-hidden`}
-            >
-                <div className="hidden lg:block">
-                    <LobbyHeader
-                        isWaitingForInvite={isWaitingForInvite}
-                        isReady={isReady}
-                        invitedUser={headerTargetUser}
-                        timeLeft={headerTimeLeft}
-                        onLeave={handleLeave}
-                    />
-                </div>
+            <div className="flex flex-col w-1/4 h-full min-h-0 bg-[#0d0718] border-l border-amber-300 text-white overflow-hidden">
+                <LobbyHeader
+                    isWaitingForInvite={isWaitingForInvite}
+                    isReady={isReady}
+                    invitedUser={headerTargetUser}
+                    timeLeft={headerTimeLeft}
+                    onLeave={handleLeave}
+                />
                 <LobbyChat
                     username={username}
                     messages={chat.messages}

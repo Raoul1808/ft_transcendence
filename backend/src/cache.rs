@@ -43,7 +43,6 @@ pub async fn get(pool: &Pool, key: &str) -> Option<String> {
             None
         }
     }
-    //pool.get(key).await.unwrap_or(None)
 }
 
 pub async fn set(pool: &Pool, key: &str, value: &str) {
@@ -57,13 +56,56 @@ pub async fn set_with_ttl(pool: &Pool, key: &str, value: &str, ttl: i64) {
         Ok(Err(e)) => tracing::warn!("redis set failed: {e}"),
         Err(_) => tracing::warn!("redis set timed out"),
     }
-    /*let res: Result<(), _> = pool
-        .set(key, value, Some(Expiration::EX(30)), None, false)
-        .await;
-    //timeout
-    if let Err(e) = res {
-        println!("redis set err: {e}");
-    }*/
+}
+
+fn deleted_key(user_id: i64) -> String {
+    format!("deleted:{user_id}")
+}
+
+pub async fn mark_deleted(pool: &Pool, user_id: i64) {
+    let fut = pool.set::<(), _, _>(deleted_key(user_id), "1", None, None, false);
+    match tokio::time::timeout(Duration::from_millis(300), fut).await {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => tracing::warn!("redis mark_deleted failed: {e}"),
+        Err(_) => tracing::warn!("redis mark_deleted timed out"),
+    }
+}
+
+pub async fn is_deleted(pool: &Pool, user_id: i64) -> bool {
+    get(pool, &deleted_key(user_id)).await.is_some()
+}
+
+const ONLINE_TTL_SECS: i64 = 30;
+
+fn online_key(user_id: i64) -> String {
+    format!("online:{user_id}")
+}
+
+pub async fn mark_online(pool: &Pool, user_id: i64) {
+    set_with_ttl(pool, &online_key(user_id), "1", ONLINE_TTL_SECS).await
+}
+
+pub async fn online_status(pool: &Pool, user_ids: &[i64]) -> Vec<bool> {
+    if user_ids.is_empty() {
+        return Vec::new();
+    }
+    let keys: Vec<String> = user_ids.iter().map(|id| online_key(*id)).collect();
+    match tokio::time::timeout(
+        Duration::from_millis(300),
+        pool.mget::<Vec<Option<String>>, _>(keys),
+    )
+    .await
+    {
+        Ok(Ok(values)) => values.into_iter().map(|v| v.is_some()).collect(),
+        Ok(Err(e)) => {
+            tracing::warn!("redis online_status failed: {e}");
+            vec![false; user_ids.len()]
+        }
+        Err(_) => {
+            tracing::warn!("redis online_status timed out");
+            vec![false; user_ids.len()]
+        }
+    }
 }
 
 pub async fn invalidate(pool: &Pool, key: &str) {
@@ -72,7 +114,6 @@ pub async fn invalidate(pool: &Pool, key: &str) {
         Ok(Err(e)) => tracing::warn!("redis del failed: {e}"),
         Err(_) => tracing::warn!("redis del timed out"),
     }
-    //let _: Result<(), _> = pool.del(key).await;
 }
 
 pub const INVITE_TTL_SECS: i64 = 60;

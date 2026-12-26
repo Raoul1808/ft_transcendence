@@ -3,6 +3,7 @@ use std::{sync::Arc, time::Duration};
 use axum::{
     Json, Router,
     extract::Request,
+    http::header,
     middleware::{Next, from_fn},
     response::{IntoResponse, Response},
     routing::{delete, get, post, put},
@@ -31,16 +32,37 @@ struct Message {
 async fn jsonize(request: Request, next: Next) -> Response {
     let response = next.run(request).await;
     if let Some(err) = response.extensions().get::<Arc<crate::Error>>() {
-        (
+        return (
             err.status_code(),
             Json(Message {
                 message: err.to_string(),
             }),
         )
-            .into_response()
-    } else {
-        response
+            .into_response();
     }
+
+    let status = response.status();
+    let is_json = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .is_some_and(|v| v.as_bytes().starts_with(b"application/json"));
+    if !(status.is_client_error() || status.is_server_error()) || is_json {
+        return response;
+    }
+
+    let (mut parts, body) = response.into_parts();
+    let text = match axum::body::to_bytes(body, 4096).await {
+        Ok(bytes) => String::from_utf8_lossy(&bytes).trim().to_owned(),
+        Err(_) => String::new(),
+    };
+    let message = if text.is_empty() {
+        status.canonical_reason().unwrap_or("error").to_lowercase()
+    } else {
+        text
+    };
+    parts.headers.remove(header::CONTENT_TYPE);
+    parts.headers.remove(header::CONTENT_LENGTH);
+    (parts, Json(Message { message })).into_response()
 }
 
 pub fn build_router() -> Router<Arc<AppState>> {
@@ -63,6 +85,7 @@ pub fn build_router() -> Router<Arc<AppState>> {
 
     Router::new()
         .route("/matches", get(game::matches))
+        .route("/users/{username}", get(game::user_profile))
         .route("/users/{username}/matches", get(game::user_matches))
         .route("/register", post(auth::register))
         .route("/login", post(auth::login))
@@ -81,9 +104,11 @@ pub fn build_router() -> Router<Arc<AppState>> {
         .route("/totp/remove", post(totp::remove))
         .route("/oauth/42/link", post(intra42::link))
         .route("/oauth/42/complete", post(intra42::complete))
-        .route("/me", get(auth::me))
+        .route("/me", get(auth::me).delete(auth::delete_account))
+        .route("/me/ping", post(auth::ping))
         .route("/me/username", put(auth::update_username))
         .route("/me/gravatar", put(auth::set_gravatar))
+        .route("/me/appearance", put(auth::set_appearance))
         .route("/me/password", put(auth::change_password))
         .route("/user/{username}/gravatar", get(gravatar::get_gravatar))
         .route("/friends", get(friends::list))
