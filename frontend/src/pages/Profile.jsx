@@ -3,8 +3,11 @@ import { useNavigate, useParams } from "react-router-dom"
 import FriendApiFetch from "../components/FriendApiFetch"
 import MatchesApiFetch from "../components/MatchesApiFetch"
 import setting_icon from "./../assets/setting_icon.png"
-import { resolveAvatarSrc } from "../utils/appearanceHelpers"
-import { resolveBannerSrc } from "../utils/appearanceHelpers"
+import {
+    AVATAR_OPTIONS,
+    resolveAvatarSrc,
+    resolveBannerSrc,
+} from "../utils/appearanceHelpers"
 import useCurrentUser from "../hooks/useCurrentUser"
 
 const Profile = () => {
@@ -16,11 +19,7 @@ const Profile = () => {
     const { username } = useParams()
     const navigate = useNavigate()
 
-    const isOwnProfile =
-        !username ||
-        (currentUser &&
-            currentUser.username.toLowerCase() === username.toLowerCase())
-
+    const isOwnProfile = !username
     const [profileUser, setProfileUser] = useState(null)
     const [loading, setLoading] = useState(!isOwnProfile)
     const [error, setError] = useState("")
@@ -86,6 +85,13 @@ const Profile = () => {
         )
     }
 
+    const isCurrentUserProfile = Boolean(
+        profileUser?.username === currentUser?.username,
+    )
+    const isOnline =
+        isOwnProfile || isCurrentUserProfile
+            ? true
+            : Boolean(profileUser.online)
     const bannerSrc = resolveBannerSrc(profileUser.banner)
     const avatarSrc = resolveAvatarSrc({
         avatar: profileUser.avatar,
@@ -128,13 +134,39 @@ const Profile = () => {
                             className="w-full h-full object-cover [image-rendering:pixelated]"
                             src={avatarSrc}
                             alt="avatar"
+                            onError={(e) => {
+                                e.currentTarget.onerror = null
+                                e.currentTarget.src = AVATAR_OPTIONS[1].src
+                            }}
                         />
                     </div>
                     <div className="flex items-center justify-between flex-1 gap-3 ml-1 sm:ml-2 min-w-0 pb-1 sm:py-2">
-                        <h1 className="font-medium text-3xl sm:text-4xl md:text-5xl text-white m-0 min-w-0 truncate p-0">
-                            {profileUser.username}
-                        </h1>
-                        {!isOwnProfile && (
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                                className={`w-3 h-3 rounded-full shrink-0 ${
+                                    isOnline
+                                        ? "bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.8)]"
+                                        : "bg-gray-500"
+                                }`}
+                                title={isOnline ? "Online" : "Offline"}
+                            />
+                            <h1 className="font-medium text-3xl sm:text-4xl md:text-5xl text-white m-0 min-w-0 truncate p-0">
+                                {profileUser.username}
+                            </h1>
+                        </div>
+                        {isOwnProfile ? (
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    navigate(
+                                        `/Profile/${encodeURIComponent(profileUser.username)}`,
+                                    )
+                                }
+                                className="px-4 py-2 bg-wizard-purple hover:bg-wizard-purple/80 border border-amber-300 text-white font-bold text-sm sm:text-base rounded-lg cursor-pointer transition shrink-0"
+                            >
+                                Public Profile
+                            </button>
+                        ) : profileUser.username !== currentUser?.username ? (
                             <button
                                 type="button"
                                 onClick={() =>
@@ -145,6 +177,14 @@ const Profile = () => {
                                 className="px-4 py-2 bg-wizard-purple hover:bg-wizard-purple/80 border border-amber-300 text-white font-bold text-sm sm:text-base rounded-lg cursor-pointer transition shrink-0"
                             >
                                 Invite
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => navigate("/Profile")}
+                                className="px-4 py-2 bg-wizard-purple hover:bg-wizard-purple/80 border border-amber-300 text-white font-bold text-sm sm:text-base rounded-lg cursor-pointer transition shrink-0"
+                            >
+                                Back to profile
                             </button>
                         )}
                     </div>

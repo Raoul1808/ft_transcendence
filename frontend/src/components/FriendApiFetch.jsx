@@ -8,6 +8,16 @@ const FriendApiFetch = ({ compact = false }) => {
     const [items, setItems] = useState([])
     const [isLoaded, setIsLoaded] = useState(false)
     const navigate = useNavigate()
+    const [confirmUsername, setConfirmUsername] = useState(null)
+
+    const handleRemoveClick = (username) => {
+        if (confirmUsername !== username) {
+            setConfirmUsername(username)
+            return
+        }
+        setConfirmUsername(null)
+        handleRemoveFriend(username)
+    }
 
     const handleRemoveFriend = async (username) => {
         try {
@@ -164,12 +174,16 @@ const FriendApiFetch = ({ compact = false }) => {
                             </button>
                             <button
                                 type="button"
-                                onClick={() =>
-                                    handleRemoveFriend(item.username)
-                                }
+                                onClick={() => handleRemoveClick(item.username)}
+                                onMouseLeave={() => {
+                                    if (confirmUsername === item.username)
+                                        setConfirmUsername(null)
+                                }}
                                 className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded cursor-pointer transition"
                             >
-                                Remove
+                                {confirmUsername === item.username
+                                    ? "Confirm?"
+                                    : "Remove"}
                             </button>
                         </div>
                     </div>

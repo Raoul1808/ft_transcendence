@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
 import QRCode from "react-qr-code"
 import { useState } from "react"
+import useCurrentUser from "../hooks/useCurrentUser"
 
 const Totp = () => {
+    const { user, loading } = useCurrentUser()
     const [searchParams] = useSearchParams()
     const navigate = useNavigate()
     const qrCodeUrl = searchParams.get("link")
@@ -43,6 +45,17 @@ const Totp = () => {
             toast.error("Server error, try again")
         }
     }
+
+    useEffect(() => {
+        if (!loading && !user) {
+            toast.error("You can't access this page.", {
+                toastId: "auth-required",
+            })
+            navigate("/")
+        }
+    }, [loading, user, navigate])
+
+    if (loading || !user) return null
 
     return (
         <div className="flex flex-col items-center justify-center flex-1 w-full px-4 py-8 sm:py-10">

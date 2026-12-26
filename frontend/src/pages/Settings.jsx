@@ -31,7 +31,7 @@ const Settings = () => {
 
     useEffect(() => {
         if (!user) return
-        setUsername(user.username || "")
+        setUsername("")
         setIsLinked(user.intra42)
         setIsPass(user.password)
         setIsTotp(user.totp)
@@ -166,16 +166,23 @@ const Settings = () => {
                 method: "PUT",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ enable: enable }),
+                body: JSON.stringify({ enable }),
             })
 
-            if (response.ok) {
-                const data = await response.json()
-                console.log(data)
-                setGravatar(data.gravatar_url)
-                console.log(gravatar)
-                toast.success(`${enable ? "Enabled" : "Disabled"} gravatar`)
+            if (response.status === 401) {
+                toast.error("You need to be connected to change Gravatar.")
+                navigate("/Auth")
+                return
             }
+
+            if (!response.ok) {
+                toast.error("Could not update Gravatar.")
+                return
+            }
+
+            const data = await response.json().catch(() => ({}))
+            setGravatar(enable ? data.gravatar_url || "" : "")
+            toast.success(`${enable ? "Enabled" : "Disabled"} gravatar`)
         } catch (err) {
             console.log(err)
             toast.error("Server error, try again")
@@ -326,6 +333,11 @@ const Settings = () => {
         }
     }
 
+    const avatarSrc = resolveAvatarSrc({
+        avatar: avatarId,
+        gravatar_url: gravatar,
+        preferGravatar: Boolean(gravatar),
+    })
     const bannerSrc = resolveBannerSrc(bannerId)
 
     if (!user)
@@ -348,12 +360,12 @@ const Settings = () => {
                     </h2>
                     <div className="flex flex-col items-center gap-2.5">
                         <img
-                            src={resolveAvatarSrc({
-                                avatar: avatarId,
-                                gravatar_url: gravatar,
-                                preferGravatar: Boolean(gravatar),
-                            })}
-                            alt=""
+                            src={avatarSrc}
+                            alt="avatar"
+                            onError={(e) => {
+                                e.currentTarget.onerror = null
+                                e.currentTarget.src = AVATAR_OPTIONS[1].src
+                            }}
                             className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-amber-300 object-cover bg-black/40 [image-rendering:pixelated]"
                         />
                         <button
@@ -381,23 +393,19 @@ const Settings = () => {
                                                 : "border-amber-300/35"
                                         }`}
                                     >
-                                        {option.src ? (
+                                        {option.src && (
                                             <img
                                                 src={option.src}
                                                 alt={option.label}
                                                 className="w-full aspect-square rounded-md object-cover [image-rendering:pixelated]"
                                             />
-                                        ) : (
-                                            <div className="w-full aspect-square rounded-md border border-dashed border-amber-300/50 flex items-center justify-center text-xs text-gray-200">
-                                                Gravatar
-                                            </div>
                                         )}
                                     </button>
                                 ))}
                             </div>
                         )}
                     </div>
-                    <div className="w-full flex flex-col mt-4 items-center gap-2.5">
+                    <div className=" border-t border-amber-300/40 pt-5 w-full flex flex-col mt-4 items-center gap-2.5">
                         {bannerSrc ? (
                             <img
                                 src={bannerSrc}
@@ -434,23 +442,19 @@ const Settings = () => {
                                                 : "border-amber-300/35"
                                         }`}
                                     >
-                                        {option.src ? (
+                                        {option.src && (
                                             <img
                                                 src={option.src}
                                                 alt={option.label}
                                                 className="w-full h-full object-cover [image-rendering:pixelated]"
                                             />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-xs text-gray-300">
-                                                None
-                                            </div>
                                         )}
                                     </button>
                                 ))}
                             </div>
                         )}
                     </div>
-                    <div className="w-full flex flex-col mt-4 items-center gap-2.5">
+                    <div className=" border-t border-amber-300/40 pt-5 w-full flex flex-col mt-4 items-center gap-2.5">
                         <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                             Gravatar
                         </h2>
@@ -466,7 +470,7 @@ const Settings = () => {
                             type="button"
                             onClick={() => handleGravatar(!gravatar)}
                         >
-                            {gravatar === "" ? "Enable" : "Disable"} gravatar
+                            {Boolean(gravatar) ? "Disable" : "Enable"} gravatar
                         </button>
                     </div>
                 </div>
@@ -479,8 +483,8 @@ const Settings = () => {
                         Account Info
                     </h2>
                     <div className="flex flex-col gap-2 text-left">
-                        <div className="text-sm text-gray-200 self-center">
-                            Username
+                        <div className="text-md text-gray-200 self-center">
+                            Change your username
                         </div>
                         <input
                             type="text"
@@ -509,56 +513,109 @@ const Settings = () => {
                     </button>
                 </form>
 
-                <form
-                    onSubmit={handlePassChange}
-                    className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-4"
-                >
+                <div className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-5">
                     <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                         Security
                     </h2>
-                    <div className="flex flex-col gap-2 text-left">
-                        <div className="text-sm text-gray-200 self-center">
-                            Password
-                        </div>
-                        {isPass && (
+
+                    <form
+                        onSubmit={handlePassChange}
+                        className="flex flex-col gap-4"
+                    >
+                        <div className="flex flex-col gap-2 text-left">
+                            <div className="text-md text-gray-200 self-center">
+                                Change your password
+                            </div>
+                            {isPass && (
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => {
+                                        setPassword(e.target.value)
+                                    }}
+                                    placeholder="Current password.."
+                                    className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                                />
+                            )}
+
                             <input
                                 type="password"
-                                value={password}
+                                value={newPassword}
                                 onChange={(e) => {
-                                    setPassword(e.target.value)
+                                    setNewPassword(e.target.value)
                                 }}
-                                placeholder="Current password.."
+                                placeholder="New password.."
                                 className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
                             />
-                        )}
-
-                        <input
-                            type="password"
-                            value={newPassword}
-                            onChange={(e) => {
-                                setNewPassword(e.target.value)
-                            }}
-                            placeholder="New password.."
-                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
-                        />
-                        <input
-                            type="password"
-                            value={checkNewPassword}
-                            onChange={(e) => {
-                                setCheckNewPassword(e.target.value)
-                            }}
-                            placeholder="Confirm new password.."
-                            className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
-                        />
+                            <input
+                                type="password"
+                                value={checkNewPassword}
+                                onChange={(e) => {
+                                    setCheckNewPassword(e.target.value)
+                                }}
+                                placeholder="Confirm new password.."
+                                className="w-full p-2.5 text-base sm:text-lg bg-black/40 border border-amber-300 rounded-lg text-white"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
+                        >
+                            Save New Password
+                        </button>
+                    </form>
+                    <div className="border-t border-amber-300/40 pt-5 flex flex-col gap-3">
+                        <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
+                            Two Factor Authentication
+                        </h2>
+                        <p className="text-sm sm:text-base">
+                            Connect your 2FA app to sign-in more securely
+                        </p>
+                        <p className="text-xs sm:text-sm text-gray-300">
+                            (Code asked only when logging in with a password)
+                        </p>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-black/40 border border-amber-300 rounded-xl">
+                            <div className="flex items-center gap-3 text-left">
+                                <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg shrink-0">
+                                    <img
+                                        src={totp_icon}
+                                        className="w-8 h-8 [image-rendering:pixelated]"
+                                        alt="2fa"
+                                    />
+                                </div>
+                                <div>
+                                    <p className="font-bold text-white">2FA</p>
+                                    {isTotp ? (
+                                        <p className="text-xs text-green-400">
+                                            Activated
+                                        </p>
+                                    ) : (
+                                        <p className="text-xs text-gray-400">
+                                            Not activated
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                            {isTotp ? (
+                                <button
+                                    type="button"
+                                    onClick={handleTotpRemove}
+                                    className="w-full sm:w-auto px-4 py-2 bg-red-500 hover:bg-red-700 text-white font-bold text-sm rounded-lg cursor-pointer transition"
+                                >
+                                    Remove 2FA
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={handleTotp}
+                                    className="w-full sm:w-auto px-4 py-2 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
+                                >
+                                    Add 2FA
+                                </button>
+                            )}
+                        </div>
                     </div>
-                    <button
-                        type="submit"
-                        className="px-4 py-2 bg-black/40 border border-amber-300 text-white text-sm sm:text-base rounded-lg cursor-pointer hover:bg-black/60 hover:text-gray-300 transition"
-                    >
-                        Save New Password
-                    </button>
-                </form>
-
+                </div>
                 <div className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-3">
                     <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
                         Link Account
@@ -599,58 +656,6 @@ const Settings = () => {
                                 className="w-full sm:w-auto px-4 py-2 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
                             >
                                 Link 42 Account
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="p-4 sm:p-6 bg-wizard-purple border border-amber-300 rounded-xl shadow-lg flex flex-col gap-3">
-                    <h2 className="text-xl sm:text-2xl font-kiwi-soda text-white">
-                        Two Factor Authentication
-                    </h2>
-                    <p className="text-sm sm:text-base">
-                        Connect your 2FA app to sign-in more securely
-                    </p>
-                    <p className="text-xs sm:text-sm text-gray-300">
-                        (Code asked only when logging in with a password)
-                    </p>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-black/40 border border-amber-300 rounded-xl">
-                        <div className="flex items-center gap-3 text-left">
-                            <div className="w-10 h-10 rounded-lg bg-black text-white font-bold flex items-center justify-center text-lg shrink-0">
-                                <img
-                                    src={totp_icon}
-                                    className="w-8 h-8 [image-rendering:pixelated]"
-                                    alt="2fa"
-                                />
-                            </div>
-                            <div>
-                                <p className="font-bold text-white">2FA</p>
-                                {isTotp ? (
-                                    <p className="text-xs text-green-400">
-                                        Activated
-                                    </p>
-                                ) : (
-                                    <p className="text-xs text-gray-400">
-                                        Not activated
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                        {isTotp ? (
-                            <button
-                                type="button"
-                                onClick={handleTotpRemove}
-                                className="w-full sm:w-auto px-4 py-2 bg-red-500 hover:bg-red-700 text-white font-bold text-sm rounded-lg cursor-pointer transition"
-                            >
-                                Remove 2FA
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleTotp}
-                                className="w-full sm:w-auto px-4 py-2 bg-black/40 text-white font-bold text-sm rounded-lg cursor-pointer hover:bg-black/60 border border-amber-300 transition"
-                            >
-                                Add 2FA
                             </button>
                         )}
                     </div>
