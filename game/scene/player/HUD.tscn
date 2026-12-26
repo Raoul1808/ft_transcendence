@@ -30,6 +30,14 @@ width = 128
 atlas = ExtResource("8_v1hmg")
 region = Rect2(0, 0, 32, 32)
 
+[sub_resource type="Gradient" id="Gradient_j0cax"]
+offsets = PackedFloat32Array(0, 0.22891566, 0.8192771, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.54509807, 0, 0, 0, 0.54509807, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ouq3m"]
+gradient = SubResource("Gradient_j0cax")
+width = 200
+
 [node name="HUD" type="Control" unique_id=641997604]
 layout_mode = 3
 anchors_preset = 15
@@ -210,28 +218,6 @@ offset_top = -40.0
 offset_right = -33.0
 texture = SubResource("AtlasTexture_o1fny")
 
-[node name="timer" type="Label" parent="CanvasLayer" unique_id=1184040928]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_fonts/font = ExtResource("2_g2gd0")
-theme_override_font_sizes/font_size = 80
-text = "3"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Timer" type="Timer" parent="CanvasLayer/timer" unique_id=1593475245]
-wait_time = 4.0
-one_shot = true
-
 [node name="weapon_cooldown" type="Label" parent="CanvasLayer" unique_id=464083219]
 visible = false
 offset_right = 40.0
@@ -263,13 +249,24 @@ grow_vertical = 2
 texture = ExtResource("11_a3br0")
 
 [node name="win" type="Control" parent="CanvasLayer" unique_id=80393453]
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/win" unique_id=74465805]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -127.0
+offset_bottom = -63.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ouq3m")
 
 [node name="Label" type="Label" parent="CanvasLayer/win" unique_id=189722554]
 layout_mode = 1
@@ -287,5 +284,48 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("2_g2gd0")
 theme_override_font_sizes/font_size = 80
 text = "username WIN"
+
+[node name="timer_control" type="Control" parent="CanvasLayer" unique_id=1193865263]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="CanvasLayer/timer_control" unique_id=2016919668]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -35.0
+offset_bottom = 29.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_ouq3m")
+
+[node name="timer" type="Label" parent="CanvasLayer/timer_control" unique_id=1184040928]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -22.5
+offset_top = -40.0
+offset_right = 22.5
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_g2gd0")
+theme_override_font_sizes/font_size = 80
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Timer" type="Timer" parent="CanvasLayer/timer_control/timer" unique_id=1593475245]
+wait_time = 4.0
+one_shot = true
 
 [connection signal="timeout" from="CanvasLayer/Control2/healthbar/Timer" to="." method="_on_timer_timeout"]

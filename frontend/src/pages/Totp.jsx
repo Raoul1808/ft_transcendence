@@ -4,6 +4,7 @@ import { toast } from "react-toastify"
 import QRCode from "react-qr-code"
 import { useState } from "react"
 import useCurrentUser from "../hooks/useCurrentUser"
+import { useEffect } from "react"
 
 const Totp = () => {
     const { user, loading } = useCurrentUser()

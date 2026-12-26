@@ -470,7 +470,7 @@ const Settings = () => {
                             type="button"
                             onClick={() => handleGravatar(!gravatar)}
                         >
-                            {Boolean(gravatar) ? "Disable" : "Enable"} gravatar
+                            {gravatar ? "Disable" : "Enable"} gravatar
                         </button>
                     </div>
                 </div>
