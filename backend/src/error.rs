@@ -165,10 +165,7 @@ impl IntoResponse for Error {
                 Self::Reqwest(e) => tracing::error!("{self}: {e}"),
                 Self::Totp(e) => tracing::error!("{self}: {e}"),
                 Self::Serialize(e) => tracing::error!("{self}: {e}"),
-                Self::AvatarCache(e) => {
-                    tracing::error!("{self}");
-                    tracing::debug!("{e:?}");
-                }
+                Self::AvatarCache(e) => tracing::error!("{self} ({e:?})"),
                 _ => tracing::error!("{self}"),
             }
         } else {

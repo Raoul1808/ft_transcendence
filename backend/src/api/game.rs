@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::{
     Json,
     extract::{Path, Query, State},
-    http::{StatusCode, header},
+    http::header,
     response::IntoResponse,
 };
 use serde::{Deserialize, Serialize};
@@ -13,20 +13,16 @@ use crate::{
     db::{self, MatchRow},
 };
 
-pub async fn matches(State(state): State<Arc<AppState>>) -> Result<impl IntoResponse, StatusCode> {
+pub async fn matches(
+    State(state): State<Arc<AppState>>,
+) -> Result<impl IntoResponse, crate::Error> {
     if let Some(json) = cache::get(&state.redis, cache::MATCHES_KEY).await {
         tracing::debug!("matches: cache hit");
         return Ok(([(header::CONTENT_TYPE, "application/json")], json));
     }
 
-    let rows = db::list_matches(&state.db).await.map_err(|e| {
-        tracing::error!("list_matches: {e}");
-        StatusCode::INTERNAL_SERVER_ERROR
-    })?;
-    let json = serde_json::to_string(&rows).map_err(|e| {
-        tracing::error!("serialize matches: {e}");
-        StatusCode::INTERNAL_SERVER_ERROR
-    })?;
+    let rows = db::list_matches(&state.db).await?;
+    let json = serde_json::to_string(&rows)?;
 
     cache::set(&state.redis, cache::MATCHES_KEY, &json).await;
     Ok(([(header::CONTENT_TYPE, "application/json")], json))
