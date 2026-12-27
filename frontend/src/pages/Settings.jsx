@@ -110,10 +110,12 @@ const Settings = () => {
                 toast.error("You need to be connected to change your username.")
                 navigate("/Auth")
                 return
-            } else if (response.status === 403) {
+            } else if (response.status === 400) {
+                toast.error("You can't have this username.")
+            }else if (response.status === 403) {
                 toast.error("Wrong password :(")
             } else if (response.status === 409) {
-                toast.error("This username is already taken")
+                toast.error("This username is already taken.")
             }
         } catch (err) {
             console.log(err)
@@ -206,6 +208,8 @@ const Settings = () => {
                 toast.error("You need to be connected to link your account.")
                 navigate("/Auth")
                 return
+            } else if (response.status === 503) {
+                toast.error("42 app is unavailable. Try again later.")
             } else {
                 toast.error("Could not start linking this account")
             }

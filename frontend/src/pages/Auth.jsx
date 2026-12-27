@@ -119,7 +119,11 @@ const Auth = ({ onLoginSuccess }) => {
             if (response.status === 400) {
                 setError("Invalid registration request, check your inputs!")
             } else if (response.status === 401) {
-                setError("Username or password is wrong :(")
+                const data = await response.json()
+                console.log(data)
+                if (data.message === "unauthorized")
+                    setError("Username or password is wrong :(")
+                else setError(data.message)
             } else if (response.status === 409) {
                 setError("Username already taken!")
             } else {
@@ -139,9 +143,25 @@ const Auth = ({ onLoginSuccess }) => {
     }
 
     const handle42Login = async () => {
-        await fetch("/api/oauth/42/login")
-            .then((res) => res.json())
-            .then((res) => (window.location.href = res.url))
+        try {
+            const response = await fetch("/api/oauth/42/login")
+
+            if (response.ok) {
+                const res = await response.json()
+                window.location.href = res.url
+                return
+            }
+            if (response.status === 503) {
+                toast.error(
+                    "42 app is unavailable. Try again later.",
+                )
+            } else {
+                toast.error("Could not connect. Try again")
+            }
+        } catch (err) {
+            console.log(err)
+            toast.error("Server error, try again")
+        }
     }
 
     const handleTotp = async (e) => {

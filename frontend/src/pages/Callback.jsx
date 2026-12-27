@@ -42,14 +42,24 @@ const Callback = ({ onLoginSuccess }) => {
                 navigate("/ChooseUser")
                 return
             }
+            if (response.status === 401 && intent === "link") {
+                toast.error("You need to be connected to link your account.")
+                navigate("/Auth")
+                return
+            }
             if (response.status === 401) {
-                toast.error("You're disconnected")
+                toast.error("no token received. try again")
                 navigate("/Auth")
                 return
             }
             if (response.status === 409) {
                 toast.error("This account is already linked")
                 navigate("/Settings")
+                return
+            }
+            if (response.status === 502) {
+                toast.error("42 app is unavailable. try again later.")
+                navigate("/Auth")
                 return
             }
         } catch (err) {
