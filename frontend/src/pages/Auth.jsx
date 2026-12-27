@@ -152,9 +152,7 @@ const Auth = ({ onLoginSuccess }) => {
                 return
             }
             if (response.status === 503) {
-                toast.error(
-                    "42 app is unavailable. Try again later.",
-                )
+                toast.error("42 app is unavailable. Try again later.")
             } else {
                 toast.error("Could not connect. Try again")
             }

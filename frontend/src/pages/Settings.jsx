@@ -112,7 +112,7 @@ const Settings = () => {
                 return
             } else if (response.status === 400) {
                 toast.error("You can't have this username.")
-            }else if (response.status === 403) {
+            } else if (response.status === 403) {
                 toast.error("Wrong password :(")
             } else if (response.status === 409) {
                 toast.error("This username is already taken.")

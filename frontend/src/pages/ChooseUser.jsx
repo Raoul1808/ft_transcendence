@@ -48,7 +48,7 @@ function ChooseUser({ onComplete }) {
                 setError("This session has expired. Please log in again.")
                 navigate("/auth")
                 return
-            }else if (response.status === 400) {
+            } else if (response.status === 400) {
                 setError("Invalid email. Check your input!")
             } else if (response.status === 409) {
                 setError("Username or email already taken!")
