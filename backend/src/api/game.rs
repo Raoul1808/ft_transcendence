@@ -104,7 +104,7 @@ pub struct PublicProfile {
     avatar: i32,
     banner: i32,
     gravatar_url: Option<String>,
-	online:Vec<bool>,
+    online: Vec<bool>,
     #[serde(flatten)]
     history: UserMatches,
 }
@@ -122,12 +122,12 @@ pub async fn user_profile(
     let gravatar_url = account
         .use_gravatar
         .then(|| format!("/api/user/{}/gravatar", account.username));
-	let online = cache::online_status(&state.redis, &[account.id]).await;
+    let online = cache::online_status(&state.redis, &[account.id]).await;
     Ok(Json(PublicProfile {
         username: account.username,
         avatar: account.avatar,
         banner: account.banner,
-		online,
+        online,
         gravatar_url,
         history,
     }))
