@@ -67,6 +67,27 @@ const Home = ({ isLoggedIn }) => {
                     Start Playing
                 </button>
             )}
+            <footer>
+                <a
+                    href="/TermsOfServices"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                >
+                    Terms and Conditions
+                </a>{" "}
+                and{" "}
+                <a
+                    href="/PrivacyPolicy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                >
+                    Privacy Policy
+                </a>
+            </footer>
         </div>
     )
 }
