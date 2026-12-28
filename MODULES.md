@@ -14,12 +14,11 @@ Minor modules:
 - [Backend framework](#backend-framework)
 - [Support for additional browsers](#support-for-additional-browsers)
 - [Complete Notification System](#complete-notification-system)
-- [Game stats and history](#game-stats-and-history)
 - [Remote authentication](#remote-authentication)
 - [Two-Factor authentication](#two-factor-authentication)
 - [Game customization options](#game-customization-options)
 
-Module points total: 19
+Module points total: 17
 
 ## Frontend framework
 
@@ -69,10 +68,6 @@ Authors: jlegoube, authomas
 
 Users can update their profile, change their username and password, link and unlink a 42 profile and enable or disable 2FA.
 
-## Game stats and history
-
-TODO: game stats and history
-
 ## Remote authentication
 
 Authors: rdesprez, authomas
@@ -101,4 +96,4 @@ Players can play online in 1v1 matches. Online functionality is implemented usin
 
 Authors: rrobin, gchauvet
 
-TODO: game customization options
+Players can change skins and maps before playing.
