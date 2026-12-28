@@ -59,7 +59,7 @@ The website uses PostgreSQL as a backing database. It was chosen for its speed a
 
 ## Database Schema
 
-TODO: database schema
+![Database schema](img/db-diagram.png)
 
 ## Features list
 
