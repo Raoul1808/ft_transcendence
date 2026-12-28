@@ -134,10 +134,10 @@ func _process(_delta: float) -> void:
 			#from other client
 			#=========================================
 			
-			if (data["type"] == "result"):
+			#if (data["type"] == "result"):
 				#print(packet_text)
 			
-			if (data["type"] == "saved"):
+			#if (data["type"] == "saved"):
 				#print(packet_text)
 			
 			if (data["type"] == "joined"):
