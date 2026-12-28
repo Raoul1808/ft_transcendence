@@ -32,21 +32,20 @@ pub async fn get_gravatar(
         .await?
         .ok_or(crate::Error::NotFound)?;
     if !user.use_gravatar {
-        // TODO: maybe change error
         return Err(crate::Error::NotFound);
     }
     let Size { size } = size;
-    let resource_name = format!("avatar_{username}_{size}");
+    let hash = {
+        let digest = Sha256::digest(user.email.as_bytes());
+        digest.into_iter().fold(String::new(), |mut acc, b| {
+            let _ = write!(acc, "{b:02x}");
+            acc
+        })
+    };
+    let resource_name = format!("avatar_{hash}_{size}");
     if !avatar_cache::is_resource_valid(&resource_name, Duration::from_hours(2)).await? {
         tracing::info!("caching avatar");
-        let gravatar_url = {
-            let digest = Sha256::digest(user.email.as_bytes());
-            let str = digest.into_iter().fold(String::new(), |mut acc, b| {
-                let _ = write!(acc, "{b:02x}");
-                acc
-            });
-            format!("https://gravatar.com/avatar/{str}?s={size}&d=404")
-        };
+        let gravatar_url = format!("https://gravatar.com/avatar/{hash}?s={size}&d=404");
         avatar_cache::download_and_cache_avatar(&resource_name, &gravatar_url).await?;
     }
     tracing::info!("returning avatar");

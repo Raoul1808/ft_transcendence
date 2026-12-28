@@ -19,6 +19,12 @@ pub enum Error {
     #[error("invalid e-mail address")]
     InvalidEmail,
 
+    #[error("this username is reserved")]
+    ReservedUsername,
+
+    #[error("invalid avatar or banner")]
+    InvalidAppearance,
+
     #[error("unauthorized")]
     Unauthorized,
 
@@ -36,6 +42,9 @@ pub enum Error {
 
     #[error("reqwest error")]
     Reqwest(#[from] reqwest::Error),
+
+    #[error("invalid input")]
+    InvalidInput,
 
     #[error("no access token")]
     NoAccessToken,
@@ -85,7 +94,15 @@ pub enum Error {
     #[error("totp setup expired")]
     TotpExpired,
 
-    // TODO: implement status codes for avatar cache errors!
+    #[error("json serialization error")]
+    Serialize(#[from] serde_json::Error),
+
+    #[error("stored totp secret is invalid")]
+    InvalidTotpSecret,
+
+    #[error("42 login is not configured")]
+    IntraNotConfigured,
+
     #[error("avatar cache error: {0}")]
     AvatarCache(#[from] AvatarCacheError),
 }
@@ -95,13 +112,21 @@ impl Error {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::FriendshipExists | Self::InvitePending => StatusCode::CONFLICT,
-            Self::CacheUnavailable => StatusCode::SERVICE_UNAVAILABLE,
+            Self::CacheUnavailable | Self::IntraNotConfigured | Self::Session(_) => {
+                StatusCode::SERVICE_UNAVAILABLE
+            }
             Self::InvalidUsernameLength
             | Self::InvalidPasswordLength
             | Self::InvalidEmail
+            | Self::ReservedUsername
+            | Self::InvalidAppearance
             | Self::SelfTarget
+            | Self::InvalidInput
             | Self::InvalidTotpCode => StatusCode::BAD_REQUEST,
-            Self::Unauthorized => StatusCode::UNAUTHORIZED,
+            Self::Unauthorized | Self::NoPassword | Self::No42Profile | Self::NoAccessToken => {
+                StatusCode::UNAUTHORIZED
+            }
+            Self::Reqwest(_) => StatusCode::BAD_GATEWAY,
             Self::UsernameOrEmailTaken
             | Self::IntraTaken
             | Self::AlreadyLinked
@@ -109,40 +134,44 @@ impl Error {
             | Self::TotpNotSetup => StatusCode::CONFLICT,
             Self::WrongPassword => StatusCode::FORBIDDEN,
             Self::TotpExpired => StatusCode::FAILED_DEPENDENCY,
-            _ => StatusCode::INTERNAL_SERVER_ERROR,
+            Self::AvatarCache(e) => match e {
+                AvatarCacheError::NotFound => StatusCode::NOT_FOUND,
+                AvatarCacheError::GravatarInvalidResponse | AvatarCacheError::Reqwest(_) => {
+                    StatusCode::BAD_GATEWAY
+                }
+                AvatarCacheError::Io(_)
+                | AvatarCacheError::TokioTaskJoin(_)
+                | AvatarCacheError::Image(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            },
+            Self::Sqlx(_)
+            | Self::Argon2PasswordHash(_)
+            | Self::TokioJoin(_)
+            | Self::Totp(_)
+            | Self::Serialize(_)
+            | Self::InvalidTotpSecret => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }
 
 impl IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
-        tracing::error!("{}", self.to_string());
-        match &self {
-            Self::Sqlx(e) => {
-                tracing::error!("{e}");
+        let status = self.status_code();
+        if status.is_server_error() {
+            match &self {
+                Self::Sqlx(e) => tracing::error!("{self}: {e}"),
+                Self::Argon2PasswordHash(e) => tracing::error!("{self}: {e}"),
+                Self::TokioJoin(e) => tracing::error!("{self}: {e}"),
+                Self::Session(e) => tracing::error!("{self}: {e}"),
+                Self::Reqwest(e) => tracing::error!("{self}: {e}"),
+                Self::Totp(e) => tracing::error!("{self}: {e}"),
+                Self::Serialize(e) => tracing::error!("{self}: {e}"),
+                Self::AvatarCache(e) => tracing::error!("{self} ({e:?})"),
+                _ => tracing::error!("{self}"),
             }
-            Self::Argon2PasswordHash(e) => {
-                tracing::error!("{e}");
-            }
-            Self::TokioJoin(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Session(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Reqwest(e) => {
-                tracing::error!("{e}");
-            }
-            Self::Totp(e) => {
-                tracing::error!("{e}");
-            }
-            Self::AvatarCache(e) => {
-                tracing::error!("{e}");
-                tracing::debug!("{e:?}");
-            }
-            _ => {}
-        };
-        let mut response = (self.status_code(), self.to_string()).into_response();
+        } else {
+            tracing::debug!("{status}: {self}");
+        }
+        let mut response = (status, self.to_string()).into_response();
         response.extensions_mut().insert(Arc::new(self));
         response
     }
@@ -152,6 +181,11 @@ impl From<sqlx::Error> for Error {
     fn from(value: sqlx::Error) -> Self {
         match value {
             sqlx::Error::RowNotFound => Self::NotFound,
+            sqlx::Error::Database(ref db)
+                if matches!(db.code().as_deref(), Some("22021" | "22001" | "22003")) =>
+            {
+                Self::InvalidInput
+            }
             _ => Self::Sqlx(value),
         }
     }

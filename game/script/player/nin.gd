@@ -23,7 +23,7 @@ func _on_timer_timeout() -> void:
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
 	if (armed == true):
-		body.get_hit(25, false)
+		body.get_hit(34, false)
 		var ex: PackedScene = load("res://scene/item/explotion.tscn")
 		var ex_ins: Node2D = ex.instantiate()
 		ex_ins.global_position = global_position

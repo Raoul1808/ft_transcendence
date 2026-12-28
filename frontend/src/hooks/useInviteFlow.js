@@ -80,9 +80,13 @@ const useInviteFlow = ({
             }
 
             toast.error(getInviteErrorMessage(res.status, targetUsername))
+            if (res.status === 401) {
+                navigate("/Auth")
+                return null
+            }
             return null
         },
-        [],
+        [navigate],
     )
 
     useEffect(() => {

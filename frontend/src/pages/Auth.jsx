@@ -11,6 +11,7 @@ const Auth = ({ onLoginSuccess }) => {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [passcheckstr, setPassCheckStr] = useState("")
+    const [acceptedPolicies, setAcceptedPolicies] = useState(false)
 
     const [code, setCode] = useState("")
     const [needTotp, setNeedTotp] = useState(false)
@@ -53,6 +54,13 @@ const Auth = ({ onLoginSuccess }) => {
                 setError("Please fill all the fields properly!")
                 return
             }
+            if (!acceptedPolicies) {
+                setSubmitted(false)
+                setError(
+                    "Please accept the Terms and Conditions and Privacy Policy.",
+                )
+                return
+            }
         } else {
             if (name === "" || password === "") {
                 setSubmitted(false)
@@ -76,7 +84,6 @@ const Auth = ({ onLoginSuccess }) => {
                 body: JSON.stringify(body),
             })
 
-            console.log(response)
             if (response.ok) {
                 if (isSignUp) {
                     const loginRes = await fetch("/api/login", {
@@ -111,9 +118,16 @@ const Auth = ({ onLoginSuccess }) => {
             if (response.status === 400) {
                 setError("Invalid registration request, check your inputs!")
             } else if (response.status === 401) {
-                setError("Username or password is wrong :(")
+                const data = await response.json()
+                if (data.message === "unauthorized")
+                    setError("Username or password is wrong :(")
+                else setError(data.message)
             } else if (response.status === 409) {
                 setError("Username already taken!")
+            } else if (response.status === 429) {
+                toast.error(
+                    "Too many requests! Please wait a few moments before trying again",
+                )
             } else {
                 const data = await response.json().catch(() => ({}))
                 setError(
@@ -131,9 +145,23 @@ const Auth = ({ onLoginSuccess }) => {
     }
 
     const handle42Login = async () => {
-        await fetch("/api/oauth/42/login")
-            .then((res) => res.json())
-            .then((res) => (window.location.href = res.url))
+        try {
+            const response = await fetch("/api/oauth/42/login")
+
+            if (response.ok) {
+                const res = await response.json()
+                window.location.href = res.url
+                return
+            }
+            if (response.status === 503) {
+                toast.error("42 app is unavailable. Try again later.")
+            } else {
+                toast.error("Could not connect. Try again")
+            }
+        } catch (err) {
+            console.log(err)
+            toast.error("Server error, try again")
+        }
     }
 
     const handleTotp = async (e) => {
@@ -159,6 +187,8 @@ const Auth = ({ onLoginSuccess }) => {
                 )
             } else if (response.status === 401) {
                 toast.error("You need to connect first.")
+                navigate("/Auth")
+                return
             } else if (response.status === 429) {
                 toast.error(
                     "Too many requests! Please wait a few moments before trying again",
@@ -269,6 +299,44 @@ const Auth = ({ onLoginSuccess }) => {
                                 value={passcheckstr}
                                 placeholder="Confirm password"
                             />
+                        )}
+                        {isSignUp && (
+                            <label className="flex items-start gap-2.5 px-3 py-2.5 bg-wizard-purple border border-amber-300 rounded-md text-xs sm:text-sm text-gray-100 cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    checked={acceptedPolicies}
+                                    required
+                                    onChange={(e) => {
+                                        setAcceptedPolicies(e.target.checked)
+                                        setError("")
+                                        setSubmitted(false)
+                                    }}
+                                    className="mt-0.5 h-4 w-4 shrink-0 accent-amber-300 cursor-pointer"
+                                />
+                                <span>
+                                    I have read and agree to the{" "}
+                                    <a
+                                        href="/TermsOfServices"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                                    >
+                                        Terms and Conditions
+                                    </a>{" "}
+                                    and{" "}
+                                    <a
+                                        href="/PrivacyPolicy"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={(e) => e.stopPropagation()}
+                                        className="text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                                    >
+                                        Privacy Policy
+                                    </a>
+                                    .
+                                </span>
+                            </label>
                         )}
                         <button
                             type="submit"

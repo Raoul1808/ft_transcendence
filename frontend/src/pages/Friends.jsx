@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react"
 import { toast } from "react-toastify"
 import FriendApiFetch from "../components/FriendApiFetch"
+import { useNavigate } from "react-router-dom"
 
 const Friends = () => {
     const [targetUser, setTargetUser] = useState("")
     const [sentRequests, setSentRequests] = useState([])
     const [refreshKey, setRefreshKey] = useState(0)
+    const navigate = useNavigate()
 
     const fetchSentRequests = async () => {
         try {
@@ -58,6 +60,8 @@ const Friends = () => {
                 toast.error("You cannot add yourself!")
             } else if (response.status === 401) {
                 toast.error("You need to be connected to add friends!")
+                navigate("/Auth")
+                return
             } else if (response.status === 404) {
                 toast.error("This user doesn't exist!")
             } else if (response.status === 409) {

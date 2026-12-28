@@ -91,24 +91,24 @@ func _on_react_event(event: String, data: Dictionary):
 		room = data["room"]
 		var err = socket.connect_to_url(websocket_url)
 		if err == OK:
-			print("Connecting...")
+			#print("Connecting...")
 
 			while socket.get_ready_state() == WebSocketPeer.STATE_CONNECTING:
 				socket.poll()
 				await get_tree().create_timer(0.1).timeout
 
 			if socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
-				print("Connected to %s!" % websocket_url)
+				#print("Connected to %s!" % websocket_url)
 				socket.send_text("{\"channel\":\"" + room +"\"}")
 				socket_open = true
 				set_process(true)
 				player_list.push_back(client_player_ins.player_id)
 				player_ins_list.push_back(client_player_ins)
 			else:
-				print("Connection failed!")
+				#print("Connection failed!")
 				socket_open = false
 		else:
-			print("failed to connect :(")
+			#print("failed to connect :(")
 			socket_open = false
 			set_process(false)
 
@@ -129,17 +129,19 @@ func _process(_delta: float) -> void:
 			var packet_json = JSON.new()
 			var error = packet_json.parse(packet_text)
 			var data: Dictionary = packet_json.data
-			if (error != OK):
-				print("je me bute")
-			
-			print(packet_text)
-			
+				
 			#=========================================
 			#from other client
 			#=========================================
 			
+			#if (data["type"] == "result"):
+				#print(packet_text)
+			
+			#if (data["type"] == "saved"):
+				#print(packet_text)
+			
 			if (data["type"] == "joined"):
-				print("joined recv")
+				#print("joined recv")
 				if (data["slot"] == 0):
 					#var new_player = load("res://scene/player/player.tscn")
 					#var player_ins : CharacterBody2D = new_player.instantiate()
@@ -156,6 +158,7 @@ func _process(_delta: float) -> void:
 					load_player()
 			
 			if (data["type"] == "error"):
+				#print("error: " + data["reason"])
 				ReactBridge.emit_to_react("error", {"reason": data["reason"]})
 			
 			if (data["type"] == "opponent_left"):
@@ -238,7 +241,7 @@ func _process(_delta: float) -> void:
 				nin_ins.name = data["name"]
 				Main.nin_id += 1
 				get_tree().current_scene.get_node("nin").add_child(nin_ins)
-				print(nin_ins.name)
+				#print(nin_ins.name)
 			
 			if (data["type"] == "del_nin"):
 				for child in get_tree().current_scene.get_node("body").get_children():
@@ -344,5 +347,5 @@ func _process(_delta: float) -> void:
 		
 	elif (state == WebSocketPeer.STATE_CLOSED):
 		var code = socket.get_close_code()
-		print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
+		#print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
 		set_process(false)

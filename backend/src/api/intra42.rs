@@ -10,7 +10,7 @@ use serde::Deserialize;
 use serde_json::json;
 use tower_sessions::Session;
 
-use super::auth::validate_username;
+use super::auth::{valid_email, validate_username};
 use crate::{
     AppState,
     auth::{SESSION_USER_KEY, SessionUser, current_user},
@@ -21,23 +21,25 @@ const PENDING_INTRA_KEY: &str = "pending_intra_id";
 const MODE_KEY: &str = "oauth_mode";
 const MODE_LINK: &str = "link";
 
-#[inline]
-fn var(name: &str) -> String {
-    std::env::var(name).unwrap()
+fn var(name: &str) -> Result<String, crate::Error> {
+    std::env::var(name).map_err(|_| {
+        tracing::error!("{name} is not set");
+        crate::Error::IntraNotConfigured
+    })
 }
 
-fn authorize_url() -> String {
-    let client_id = var("FT_CLIENT_ID");
-    let redirect_url = var("FT_REDIRECT_URL");
-    format!(
+fn authorize_url() -> Result<String, crate::Error> {
+    let client_id = var("FT_CLIENT_ID")?;
+    let redirect_url = var("FT_REDIRECT_URL")?;
+    Ok(format!(
         "https://api.intra.42.fr/oauth/authorize?client_id={}&redirect_uri={}&response_type=code",
         client_id, redirect_url
-    )
+    ))
 }
 
-pub async fn login(session: Session) -> impl IntoResponse {
+pub async fn login(session: Session) -> Result<impl IntoResponse, crate::Error> {
     let _ = session.remove::<String>(MODE_KEY).await;
-    Json(json!({"url": authorize_url()}))
+    Ok(Json(json!({"url": authorize_url()?})))
 }
 
 pub async fn link(session: Session) -> Result<Response, crate::Error> {
@@ -45,7 +47,7 @@ pub async fn link(session: Session) -> Result<Response, crate::Error> {
         .await
         .ok_or(crate::Error::Unauthorized)?;
     session.insert(MODE_KEY, MODE_LINK).await?;
-    Ok(Json(json!({"url": authorize_url()})).into_response())
+    Ok(Json(json!({"url": authorize_url()?})).into_response())
 }
 
 pub async fn link_account(
@@ -74,7 +76,15 @@ pub async fn link_account(
 }
 
 pub async fn callback_get(Query(callback): Query<Callback>) -> impl IntoResponse {
-    Html(callback.code)
+    Html(escape_html(&callback.code))
+}
+
+fn escape_html(raw: &str) -> String {
+    raw.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
 }
 
 #[derive(Deserialize)]
@@ -89,9 +99,9 @@ pub async fn callback(
 ) -> Result<impl IntoResponse, crate::Error> {
     let Callback { code } = callback;
     let linking = session.remove::<String>(MODE_KEY).await?.as_deref() == Some(MODE_LINK);
-    let client_id = var("FT_CLIENT_ID");
-    let client_secret = var("FT_CLIENT_SECRET");
-    let redirect_url = var("FT_REDIRECT_URL");
+    let client_id = var("FT_CLIENT_ID")?;
+    let client_secret = var("FT_CLIENT_SECRET")?;
+    let redirect_url = var("FT_REDIRECT_URL")?;
 
     tracing::debug!("42 api callback");
     let token_resp: serde_json::Value = reqwest::Client::new()
@@ -120,8 +130,7 @@ pub async fn callback(
         .json()
         .await?;
 
-    // TODO: change errors!!!!
-    let user_id = user_info["id"].as_i64().ok_or(crate::Error::NotFound)? as i32;
+    let user_id = user_info["id"].as_i64().ok_or(crate::Error::No42Profile)? as i32;
 
     if linking {
         return link_account(&state, &session, user_id).await;
@@ -160,6 +169,9 @@ pub async fn complete(
         .await?
         .ok_or(crate::Error::Unauthorized)?;
     let username = validate_username(&body.username)?;
+    if !valid_email(&body.email) {
+        return Err(crate::Error::InvalidEmail);
+    }
 
     let id =
         match db::create_account_with_intra_id(&state.db, &username, &body.email, intra_id).await {

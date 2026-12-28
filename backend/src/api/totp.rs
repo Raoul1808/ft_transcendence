@@ -74,15 +74,16 @@ pub async fn validate(
         .await
         .ok_or(crate::Error::TotpExpired)?;
 
-    // TODO: REMOVE UNWRAP!!!!!!!!!
     let totp = Builder::new()
         .with_algorithm(totp_rs::Algorithm::SHA1)
-        .with_secret(totp_rs::Secret::try_from_base32(&secret).unwrap())
+        .with_secret(
+            totp_rs::Secret::try_from_base32(&secret)
+                .map_err(|_| crate::Error::InvalidTotpSecret)?,
+        )
         .with_account_name(account.email.as_str())
         .with_issuer(Some("wizarena"))
         .build()?;
 
-    // TODO: rate limit
     let opt = totp.check_current(&token.token);
     if opt.is_none() {
         return Err(crate::Error::InvalidTotpCode);
@@ -109,15 +110,16 @@ pub async fn verify(
         return Err(crate::Error::TotpNotSetup);
     };
 
-    // TODO: REMOVE UNWRAP!!!!!!!!!
     let totp = Builder::new()
         .with_algorithm(totp_rs::Algorithm::SHA1)
-        .with_secret(totp_rs::Secret::try_from_base32(&secret).unwrap())
+        .with_secret(
+            totp_rs::Secret::try_from_base32(&secret)
+                .map_err(|_| crate::Error::InvalidTotpSecret)?,
+        )
         .with_account_name(account.email.as_str())
         .with_issuer(Some("wizarena"))
         .build()?;
 
-    // TODO: rate limit
     let opt = totp.check_current(&token.token);
     if opt.is_none() {
         return Err(crate::Error::InvalidTotpCode);

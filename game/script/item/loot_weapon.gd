@@ -12,7 +12,7 @@ func _on_body_exited(body: Node2D) -> void:
 		$PointLight2D.enabled = false
 
 func _ready() -> void:
-	print(weapon_id)
+	#print(weapon_id)
 	$Sprite2D.texture = load(WeaponData.weapon_data[weapon_id][3])
 	$PointLight2D.texture = load(WeaponData.weapon_data[weapon_id][3])
 	self.add_to_group("weapon_loot")
