@@ -17,8 +17,9 @@ Minor modules:
 - [Remote authentication](#remote-authentication)
 - [Two-Factor authentication](#two-factor-authentication)
 - [Game customization options](#game-customization-options)
+- [Custom module: Gravatar integration](#custom-module-gravatar-integration)
 
-Module points total: 17
+Module points total: 18
 
 ## Frontend framework
 
@@ -97,3 +98,11 @@ Players can play online in 1v1 matches. Online functionality is implemented usin
 Authors: rrobin, gchauvet
 
 Players can change skins and maps before playing.
+
+## Custom module: Gravatar integration
+
+Authors: rdesprez
+
+Users can enable or disable gravatar integration. If the user has an account on gravatar with the same email address, the avatar they set on gravatar will be pulled and displayed on the website.
+
+Gravatar avatars are downloaded, cached and served from the backend for security purposes.
