@@ -83,12 +83,31 @@ pub fn build_router() -> Router<Arc<AppState>> {
         }
     });
 
+    let login_rate_limiter_conf = GovernorConfigBuilder::default()
+        .burst_size(20)
+        .per_second(3)
+        .key_extractor(SmartIpKeyExtractor)
+        .use_headers()
+        .finish()
+        .unwrap();
+
+    let governor_limiter = login_rate_limiter_conf.limiter().clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(interval).await;
+            governor_limiter.retain_recent();
+        }
+    });
+
     Router::new()
         .route("/matches", get(game::matches))
         .route("/users/{username}", get(game::user_profile))
         .route("/users/{username}/matches", get(game::user_matches))
         .route("/register", post(auth::register))
-        .route("/login", post(auth::login))
+        .route(
+            "/login",
+            post(auth::login).layer(GovernorLayer::new(login_rate_limiter_conf)),
+        )
         .route("/logout", post(auth::logout))
         .route("/oauth/42/login", get(intra42::login))
         .route(
