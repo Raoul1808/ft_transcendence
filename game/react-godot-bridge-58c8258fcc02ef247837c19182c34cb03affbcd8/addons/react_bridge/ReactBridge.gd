@@ -24,7 +24,7 @@ func _ready() -> void:
 		_window = JavaScriptBridge.get_interface("window")
 		_msg_callback = JavaScriptBridge.create_callback(_on_message)
 		_window.addEventListener("message", _msg_callback)
-		print("[ReactBridge] Listening for postMessage events.")
+		#print("[ReactBridge] Listening for postMessage events.")
 
 ## Called by JavaScriptBridge when the iframe receives a postMessage.
 func _on_message(args) -> void:
@@ -50,18 +50,18 @@ func _on_message(args) -> void:
 	if app_key != "":
 		var meta = envelope.get("metadata", {})
 		if typeof(meta) != TYPE_DICTIONARY or meta.get("secret", "") != app_key:
-			print("[ReactBridge] Message rejected: secret key mismatch.")
+			#print("[ReactBridge] Message rejected: secret key mismatch.")
 			return
 
 	var event_name: String = envelope["event"]
 	var payload: Dictionary = envelope.get("payload", {})
-	print("[ReactBridge] Event received: ", event_name, " | payload: ", payload)
+	#print("[ReactBridge] Event received: ", event_name, " | payload: ", payload)
 	on_react_event.emit(event_name, payload)
 
 ## Send an event from Godot to the React parent window.
 func emit_to_react(event_name: String, payload: Dictionary = {}) -> void:
 	if not OS.has_feature("web"):
-		print("[ReactBridge] emit_to_react('%s') skipped — not a web build." % event_name)
+		#print("[ReactBridge] emit_to_react('%s') skipped — not a web build." % event_name)
 		return
 
 	var envelope = {
