@@ -291,7 +291,6 @@ const Settings = () => {
                 toast.error("Could not update avatar.")
                 return
             }
-            const json = await response.json()
             toast.success("Avatar updated!")
         } catch (err) {
             console.error(err)
@@ -324,7 +323,6 @@ const Settings = () => {
                 toast.error("Could not update banner.")
                 return
             }
-            const json = await response.json()
             toast.success("Banner updated!")
         } catch (err) {
             console.error(err)
