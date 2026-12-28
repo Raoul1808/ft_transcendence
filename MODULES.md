@@ -67,7 +67,7 @@ for all creation, update, and deletion actions.
 
 Authors: jlegoube, authomas
 
-Users can update their profile, change their username and password, link and unlink a 42 profile and enable or disable 2FA.
+Users can update their profile, change their username and password, link and unlink a 42 profile and enable or disable 2FA. They can also set one of multiple profile pictures and banners, or use their Gravatar profile picture (see [Custom module: Gravatar integration](#custom-module-gravatar-integration))
 
 ## Remote authentication
 
