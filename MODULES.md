@@ -18,8 +18,9 @@ Minor modules:
 - [Two-Factor authentication](#two-factor-authentication)
 - [Game customization options](#game-customization-options)
 - [Custom module: Gravatar integration](#custom-module-gravatar-integration)
+- [Custom module: Game shaders](#custom-module-game-shaders)
 
-Module points total: 18
+Module points total: 19
 
 ## Frontend framework
 
@@ -105,4 +106,10 @@ Authors: rdesprez
 
 Users can enable or disable gravatar integration. If the user has an account on gravatar with the same email address, the avatar they set on gravatar will be pulled and displayed on the website.
 
-Gravatar avatars are downloaded, cached and served from the backend for security purposes.
+Gravatar avatars are downloaded, cached and served from the backend to prevent email address hashes from leaking.
+
+## Custom module: Game shaders
+
+Authors: rrobin
+
+Use of custom-made shaders for palette swaps, animated textures and create normal maps for lights.
