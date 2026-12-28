@@ -2,11 +2,9 @@
 
 # Wizarena - ft_transcendence
 
-TODO: game description
-
 ## Description
 
-TODO: game and project description
+A website in single page application featuring an arena game. The game is playable with friends via an invite system or with random people via a matchmaking system. In order to be able to play the game, creating an account is mandatory. You can also customise your profile with banner and avatar options (or gravatar) and see your friends' profiles.
 
 ## Instructions
 
