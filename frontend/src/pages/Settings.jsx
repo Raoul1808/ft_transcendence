@@ -12,7 +12,7 @@ import {
 } from "../utils/appearanceHelpers"
 
 const Settings = () => {
-    const { user } = useCurrentUser()
+    const { loading, user } = useCurrentUser()
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     const [newPassword, setNewPassword] = useState("")
@@ -28,6 +28,15 @@ const Settings = () => {
     const [showAvatars, setShowAvatars] = useState(false)
     const [showBanners, setShowBanners] = useState(false)
     const [savingAppearance, setSavingAppearance] = useState(false)
+
+    useEffect(() => {
+        if (!loading && !user) {
+            toast.error("You can't access this page.", {
+                toastId: "auth-required",
+            })
+            navigate("/")
+        }
+    }, [loading, user, navigate])
 
     useEffect(() => {
         if (!user) return
