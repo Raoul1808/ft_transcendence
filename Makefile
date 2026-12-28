@@ -15,6 +15,6 @@ vdown:
 	docker compose down --volumes
 
 logs:
-	docker compose logs
+	docker compose logs -f
 
 .PHONY: all up game down vdown logs
