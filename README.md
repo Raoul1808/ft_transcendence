@@ -65,7 +65,7 @@ TODO: database schema
 
 ## Features list
 
-TODO: features list
+See [FEATURES.md](FEATURES.md)
 
 ## Modules
 
