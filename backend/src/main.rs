@@ -9,7 +9,7 @@ use axum::{
 };
 use sqlx::PgPool;
 use tokio::sync::broadcast;
-use tower_http::{cors::CorsLayer, services::ServeDir};
+use tower_http::cors::CorsLayer;
 use tower_sessions::{
     Expiry, SessionManagerLayer,
     cookie::{SameSite, time::Duration},
@@ -95,7 +95,6 @@ async fn main() -> io::Result<()> {
     let app = Router::new()
         .route("/ws", get(ws::websocket_handler))
         .nest("/api", api::build_router())
-        .fallback_service(ServeDir::new("static"))
         .with_state(state.clone())
         .layer(from_fn_with_state(state, auth::track_session))
         .layer(session_layer)
