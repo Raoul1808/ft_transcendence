@@ -2,7 +2,6 @@ extends Control
 
 var player_skin_id : int = 0;
 var player_palette_id : int = 0;
-var true_player_palette_id : int = 0;
 var player_kill : int = 0;
 var not_player_kill : int = 0;
 
@@ -77,12 +76,12 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 
 	if (Network.lobby_full == true):
-		#$CanvasLayer/game_leader/start.disabled = false
+		$CanvasLayer/game_leader/start.disabled = false
 		$CanvasLayer/not_client_info/player_connected.show()
 		$CanvasLayer/not_client_info/waiting_for_player.hide()
 		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button.png"))
 	else:
-		#$CanvasLayer/game_leader/start.disabled = true
+		$CanvasLayer/game_leader/start.disabled = true
 		$CanvasLayer/not_client_info/player_connected.hide()
 		$CanvasLayer/not_client_info/waiting_for_player.show()
 		$CanvasLayer/game_leader/start/AnimatedSprite2D.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_button_3.png"))
@@ -241,20 +240,19 @@ func _on_next_pal_pressed() -> void:
 	$CanvasLayer/client_info/skin_selection/Label.text = PlayerSkin.player_skin[player_skin_id][1][player_palette_id][0]
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	if (PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4] > get_tree().current_scene.get_node("player").lvl):
-		$CanvasLayer/client_info/TextureRect/lock.show()
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][5]))
-		true_player_palette_id = 0
+		player_palette_id = 0
 	else:
-		true_player_palette_id = player_palette_id
+		player_palette_id = player_palette_id
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = true_player_palette_id
+	Network.client_player_ins.player_palette_id = player_palette_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": true_player_palette_id,
+					"pal": player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -263,24 +261,20 @@ func _on_prev_pal_pressed() -> void:
 	player_palette_id -= 1
 	if (player_palette_id == -1):
 		player_palette_id = PlayerSkin.player_skin[player_skin_id][1].size() - 1
-	$CanvasLayer/client_info/TextureRect/lock/Label.text = "unlock at lv" + str(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4])
-	$CanvasLayer/client_info/TextureRect/lock.hide()
 	$CanvasLayer/client_info/skin_selection/Label.text = PlayerSkin.player_skin[player_skin_id][1][player_palette_id][0]
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	if (PlayerSkin.player_skin[player_skin_id][1][player_palette_id][4] > get_tree().current_scene.get_node("player").lvl):
-		$CanvasLayer/client_info/TextureRect/lock.show()
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][5]))
 	else:
-		$CanvasLayer/client_info/TextureRect/lock.hide()
 		$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	#$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = true_player_palette_id
+	Network.client_player_ins.player_palette_id = player_palette_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": true_player_palette_id,
+					"pal": player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -290,7 +284,7 @@ func _on_next_pressed() -> void:
 	#var t : AtlasTexture
 	#t.
 	player_palette_id = 0
-	true_player_palette_id = player_palette_id
+	player_palette_id = player_palette_id
 	player_skin_id += 1
 	if (player_skin_id == PlayerSkin.player_skin.size()):
 		player_skin_id = 0
@@ -299,22 +293,21 @@ func _on_next_pressed() -> void:
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = true_player_palette_id
+	Network.client_player_ins.player_palette_id = player_palette_id
 	Network.client_player_ins.player_skin_id = player_skin_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": true_player_palette_id,
+					"pal": player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
 
 func _on_prev_pressed() -> void:
 	player_palette_id = 0
-	true_player_palette_id = player_palette_id
+	player_palette_id = player_palette_id
 	player_skin_id -= 1
-	$CanvasLayer/client_info/TextureRect/lock.hide()
 	if (player_skin_id == -1):
 		player_skin_id = PlayerSkin.player_skin.size() - 1
 	$CanvasLayer/client_info/TextureRect.texture.atlas = load(PlayerSkin.player_skin[player_skin_id][0])
@@ -322,13 +315,13 @@ func _on_prev_pressed() -> void:
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("original_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][1]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("new_palettes", load(PlayerSkin.player_skin[player_skin_id][1][player_palette_id][2]))
 	$CanvasLayer/client_info/TextureRect.material.set_shader_parameter("colors_counts", PlayerSkin.player_skin[player_skin_id][1][player_palette_id][3])
-	Network.client_player_ins.player_palette_id = true_player_palette_id
+	Network.client_player_ins.player_palette_id = player_palette_id
 	Network.client_player_ins.player_skin_id = player_skin_id
 	Network.client_player_ins.update_skin()
 	Network.send_text(JSON.stringify(
 				{
 					"type": "player_skin_update",
-					"pal": true_player_palette_id,
+					"pal": player_palette_id,
 					"skin_id": player_skin_id
 				}
 			))
@@ -415,15 +408,6 @@ func _on_badge_2_mouse_entered() -> void:
 
 func _on_badge_2_mouse_exited() -> void:
 	$CanvasLayer/not_client_info/badge2/not_nb_kill.hide()
-
-
-func _on_lock_mouse_entered() -> void:
-	$CanvasLayer/client_info/TextureRect/lock/Label.show()
-
-
-func _on_lock_mouse_exited() -> void:
-	$CanvasLayer/client_info/TextureRect/lock/Label.hide()
-
 
 
 #==============================================
