@@ -24,7 +24,6 @@ RUN addgroup -S backend && adduser -S backend -G backend
 RUN mkdir /app
 WORKDIR /app
 COPY --from=build /app/target/release/tr-back server
-COPY static ./static
 
 USER backend
 EXPOSE 8080

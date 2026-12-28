@@ -16,12 +16,23 @@ An SSL certificate is required to play the game in your web browser. You can eit
 1. Run `export DOMAIN_NAME=<ip address of this machine>`
 2. Run `./gen_ssl.sh`
 
-A 42 intra API application is required for 42 logins. Create an API application, set `https://<ip address of this machine>:8080/Callback` as the callback URL, then add these variables to your `.env` file:
+Copy the file `.env.template` to a new file named `.env`.
+
+A 42 intra API application is required for 42 logins. Create an API application, set `https://<ip address of this machine>:8080/Callback` as the callback URL, then set these variables in your `.env` file:
 - `FT_CLIENT_ID`: intra app client ID
 - `FT_CLIENT_SECRET`: intra app client secret
 - `FT_REDIRECT_URL`: intra app redirect URL
 
 Finally, run `make all` to build the game and run all services.
+
+### Makefile rules
+
+- `all`: build the game and run all services
+- `up`: build and run all services
+- `game`: build the game
+- `down`: stops all services
+- `vdown`: stops all services and deletes attached volumes
+- `logs`: view all services logs in real-time
 
 ## Resources
 
