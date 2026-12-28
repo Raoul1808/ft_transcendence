@@ -25,6 +25,7 @@ RUN mkdir /app
 WORKDIR /app
 COPY --from=build /app/target/release/tr-back server
 
+RUN chown -R backend:backend /app
 USER backend
 EXPOSE 8080
 ENTRYPOINT ["/app/server"]

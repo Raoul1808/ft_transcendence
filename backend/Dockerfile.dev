@@ -15,4 +15,4 @@ COPY . .
 
 EXPOSE 8080
 
-ENTRYPOINT ["watchexec", "-w", "src", "-w", "static", "-w", "migrations", "-r", "--", "cargo", "run"]
+ENTRYPOINT ["watchexec", "-w", "src", "-w", "migrations", "-r", "--", "cargo", "run"]

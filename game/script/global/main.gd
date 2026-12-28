@@ -86,7 +86,8 @@ func end_round(point: int, b: bool):
 	timer_control.show()
 	await timer.timeout
 	timer_control.hide()
-	get_tree().current_scene.get_node("map_container").get_node("map").free()
+	if (get_tree().current_scene.get_node("map_container").get_child_count() > 0):
+		get_tree().current_scene.get_node("map_container").get_node("map").free()
 	for child in get_tree().current_scene.get_node("nin").get_children():
 		child.free()
 	if (p1_point == point_rec || p2_point == point_rec):

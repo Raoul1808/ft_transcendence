@@ -89,9 +89,8 @@ const Profile = () => {
         profileUser?.username === currentUser?.username,
     )
     const isOnline =
-        isOwnProfile || isCurrentUserProfile
-            ? true
-            : Boolean(profileUser.online)
+        isOwnProfile || isCurrentUserProfile ? true : profileUser.online[0]
+
     const bannerSrc = resolveBannerSrc(profileUser.banner)
     const avatarSrc = resolveAvatarSrc({
         avatar: profileUser.avatar,
