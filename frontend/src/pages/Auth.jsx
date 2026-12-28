@@ -84,7 +84,6 @@ const Auth = ({ onLoginSuccess }) => {
                 body: JSON.stringify(body),
             })
 
-            console.log(response)
             if (response.ok) {
                 if (isSignUp) {
                     const loginRes = await fetch("/api/login", {
@@ -120,7 +119,6 @@ const Auth = ({ onLoginSuccess }) => {
                 setError("Invalid registration request, check your inputs!")
             } else if (response.status === 401) {
                 const data = await response.json()
-                console.log(data)
                 if (data.message === "unauthorized")
                     setError("Username or password is wrong :(")
                 else setError(data.message)

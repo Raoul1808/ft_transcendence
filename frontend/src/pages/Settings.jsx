@@ -292,7 +292,6 @@ const Settings = () => {
                 return
             }
             const json = await response.json()
-            console.log(json)
             toast.success("Avatar updated!")
         } catch (err) {
             console.error(err)
@@ -326,7 +325,6 @@ const Settings = () => {
                 return
             }
             const json = await response.json()
-            console.log(json)
             toast.success("Banner updated!")
         } catch (err) {
             console.error(err)
