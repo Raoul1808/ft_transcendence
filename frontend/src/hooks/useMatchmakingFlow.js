@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "react-toastify"
 
-const RETRY_DELAY_MS = 30_100
+const RETRY_DELAY_MS = 35_000
 
 const useMatchmakingFlow = ({
     enabled,
