@@ -104,7 +104,6 @@ function ChooseUser({ onComplete }) {
                         onChange={(e) => {
                             setAcceptedPolicies(e.target.checked)
                             setError("")
-                            setSubmitted(false)
                         }}
                         className="mt-0.5 h-4 w-4 shrink-0 accent-amber-300 cursor-pointer"
                     />
