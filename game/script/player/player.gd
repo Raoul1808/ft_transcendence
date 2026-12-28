@@ -78,7 +78,7 @@ func interact_with_loot():
 	if ($loot_zone.has_overlapping_areas()):
 		if (Input.is_action_just_pressed("loot")):
 			for body in $loot_zone.get_overlapping_areas():
-				print(body.name)
+				#(body.name)
 				if (body.is_in_group("weapon_loot")):
 					in_loot_zone = false
 					
@@ -91,7 +91,7 @@ func interact_with_loot():
 func interact_with_loot_not_client():
 	if ($loot_zone.has_overlapping_areas()):
 		for body in $loot_zone.get_overlapping_areas():
-			print(body.name)
+			#print(body.name)
 			if (body.is_in_group("weapon_loot")):
 				in_loot_zone = false
 				
