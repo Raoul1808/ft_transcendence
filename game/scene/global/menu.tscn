@@ -837,6 +837,55 @@ text = "game start soon..."
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="tuto_button" type="Button" parent="CanvasLayer" unique_id=2121570190]
+offset_left = 344.0
+offset_top = 5.0
+offset_right = 408.0
+offset_bottom = 69.0
+theme_override_fonts/font = ExtResource("1_flhli")
+theme_override_font_sizes/font_size = 20
+text = "how to 
+play"
+
+[node name="tuto" type="Control" parent="CanvasLayer" unique_id=1132131697]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 409.0
+offset_right = 726.0
+offset_bottom = 203.0
+
+[node name="NinePatchRect" type="NinePatchRect" parent="CanvasLayer/tuto" unique_id=706440733]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_b5xf3")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Label" type="Label" parent="CanvasLayer/tuto" unique_id=1098697613]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = 10.0
+offset_right = -7.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("1_flhli")
+theme_override_font_sizes/font_size = 25
+text = "[W][A][S][D] to move
+[E] interact/equip weapon
+[A] drop weapon
+[space] magic mine
+[LMB] use weapon"
+
 [connection signal="pressed" from="CanvasLayer/game_leader/logo" to="." method="_on_texture_button_pressed"]
 [connection signal="mouse_entered" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/game_leader/map_select/map1" to="." method="_on_map_1_mouse_exited"]
@@ -880,3 +929,4 @@ vertical_alignment = 1
 [connection signal="mouse_entered" from="CanvasLayer/client_info/skin_selection/next_pal" to="." method="_on_next_pal_mouse_entered"]
 [connection signal="mouse_exited" from="CanvasLayer/client_info/skin_selection/next_pal" to="." method="_on_next_pal_mouse_exited"]
 [connection signal="pressed" from="CanvasLayer/client_info/skin_selection/next_pal" to="." method="_on_next_pal_pressed"]
+[connection signal="pressed" from="CanvasLayer/tuto_button" to="." method="_on_tuto_button_pressed"]

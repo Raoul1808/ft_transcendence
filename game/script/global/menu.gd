@@ -1,5 +1,7 @@
 extends Control
 
+var tuto:bool = false
+
 var player_skin_id : int = 0;
 var player_palette_id : int = 0;
 var player_kill : int = 0;
@@ -74,6 +76,11 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
+
+	if (tuto):
+		$CanvasLayer/tuto.visible = true
+	else:
+		$CanvasLayer/tuto.visible = false
 
 	if (Network.lobby_full == true):
 		#$CanvasLayer/game_leader/start.disabled = false
@@ -515,3 +522,7 @@ func _on_nin_pressed() -> void:
 func _on_texture_button_pressed() -> void:
 	$CanvasLayer/game_leader/logo.material.set_shader_parameter("new_palettes", load("res://assets/palette/UI/palette_logo_2.png"))
 	
+
+
+func _on_tuto_button_pressed() -> void:
+	tuto = not tuto
